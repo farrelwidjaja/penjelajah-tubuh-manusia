@@ -104,14 +104,14 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 32px; }
 .chip-layers { color: var(--accent-2); }
 
 /* ---------- panel ---------- */
-.sheet { position: absolute; z-index: 25; background: rgba(23,19,17,0.97); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0,0,0,0.55); overflow-y: auto; overscroll-behavior: contain; animation: sheet-in 260ms var(--ease); }
+.sheet { position: absolute; z-index: 25; background: #171311; border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0,0,0,0.55); overflow-y: auto; overscroll-behavior: contain; animation: sheet-in 260ms var(--ease); }
 .app:not(.is-mobile) .sheet { top: 80px; right: 16px; bottom: 16px; width: min(420px, 40vw); border-radius: 20px; }
 .app.is-mobile .sheet { left: 0; right: 0; bottom: 0; max-height: 52vh; max-height: 52dvh; border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom); }
 .app.is-mobile .sheet-menu, .app.is-mobile .sheet-quiz, .app.is-mobile .sheet-settings, .app.is-mobile .sheet-learn, .app.is-mobile .sheet-list { max-height: 72vh; max-height: 72dvh; }
 @keyframes sheet-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .grabber { width: 44px; height: 5px; border-radius: 4px; background: #4a3d35; margin: 10px auto 0; }
 .sheet-body { padding: 18px 20px 24px; display: grid; gap: 18px; }
-.sheet-head { display: flex; align-items: flex-start; gap: 12px; justify-content: space-between; position: sticky; top: -18px; margin: -18px -20px 0; padding: 18px 20px 10px; background: linear-gradient(to bottom, rgba(23,19,17,1) 75%, rgba(23,19,17,0)); z-index: 2; }
+.sheet-head { display: flex; align-items: flex-start; gap: 12px; justify-content: space-between; position: sticky; top: -10px; margin: -18px -20px 0; padding: 18px 20px 12px; background: #171311; box-shadow: 0 12px 14px -10px rgba(0,0,0,0.7); z-index: 2; }
 .sheet-titles { display: grid; gap: 4px; min-width: 0; }
 .sheet-head h2 { font-size: 26px; letter-spacing: -0.015em; }
 .kicker { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-2); }
@@ -235,7 +235,7 @@ h3 { font-size: 16px; font-weight: 750; margin-bottom: 8px; color: var(--accent-
 .app.is-mobile .systembar { left: 0; right: 0; transform: none; max-width: none; border-radius: 0; border-width: 1px 0 0; bottom: 0; padding: 8px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
 .app.is-mobile .sheet-head h2 { font-size: 23px; }
 .app.is-mobile .sheet-body { padding: 14px 16px 22px; gap: 16px; }
-.app.is-mobile .sheet-head { margin: -14px -16px 0; padding: 14px 16px 10px; top: -14px; }
+.app.is-mobile .sheet-head { margin: -14px -16px 0; padding: 14px 16px 12px; top: -8px; }
 @media (max-width: 360px) {
   .brand-text { font-size: 16px; }
   .fact { grid-template-columns: 1fr; gap: 2px; }

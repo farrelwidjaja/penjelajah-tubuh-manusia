@@ -94,7 +94,7 @@ export function BloodFlow() {
     const rm = reducedMotion(s)
     const vessel = REGISTRY.find((m) => md(m).part === 'pembuluh')
     const op = vessel ? md(vessel).cur : 0
-    const show = op > 0.3 && (!rm || s.system === 'peredaran')
+    const show = !!vessel && vessel.visible && op > 0.3 && (!rm || s.system === 'peredaran')
     for (const [ref, mm] of [[red, mRed], [blue, mBlue]] as const) {
       if (!ref.current) continue
       ref.current.visible = show

@@ -21,7 +21,7 @@ export function openSystem(id: SystemId) {
   s.setLayers({ ...layers, kulit: true }, true)
   s.setXray(true)
   s.setSystem(id)
-  useStore.setState({ digest: { playing: false, t: 0 }, nerve: { t0: null }, breath: 'normal' })
+  useStore.setState({ digest: { playing: false, t: 0 }, nerve: { t0: null }, breath: 'normal', tourDone: false })
   const view = SYSTEM_VIEW[id]
   if (view) s.cam({ kind: 'view', ...view })
   else s.cam({ kind: 'reset' })

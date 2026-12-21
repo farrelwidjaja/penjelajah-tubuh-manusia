@@ -15,11 +15,16 @@ const SOFT = TEST.has('uji3d') || !hasWebGL()
 export function App() {
   const mobile = useMedia('(max-width: 760px)')
   const sheet = useStore((s) => s.sheet)
+  const selected = useStore((s) => s.selected)
+  const system = useStore((s) => s.system)
   const sheetRef = useRef<HTMLElement>(null)
   const [, force] = useState(0)
 
   useEffect(() => { useStore.setState({ softMode: SOFT }) }, [])
   useEffect(() => { if (useStore.getState().sound) { const on = () => { setSound(true); window.removeEventListener('pointerdown', on) }; window.addEventListener('pointerdown', on) } }, [])
+
+  // isi panel baru selalu dibaca dari atas
+  useEffect(() => { if (sheetRef.current) sheetRef.current.scrollTop = 0 }, [sheet, selected, system])
 
   // ukur bagian layar yang tertutup panel supaya kamera menghindarinya
   useLayoutEffect(() => {

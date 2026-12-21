@@ -26,6 +26,7 @@ type State = Settings & {
   sheet: Sheet
   welcome: boolean
   tour: { active: boolean; step: number }
+  tourDone: boolean
   pace: Pace
   bpm: number
   breath: Breath
@@ -67,6 +68,7 @@ export const useStore = create<State>((set, get) => ({
   sheet: null,
   welcome: !load<boolean>('sambutan-dilihat', false),
   tour: { active: false, step: 0 },
+  tourDone: false,
   pace: 'istirahat',
   bpm: BPM.istirahat,
   breath: 'normal',

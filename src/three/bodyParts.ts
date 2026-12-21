@@ -116,7 +116,7 @@ export function bodyParts(): Part[] {
   skull.push(moved(blob([0.072, 0.078, 0.09], (n) => (n.y < -0.3 && n.z < 0.3 ? -0.015 : 0)), [0, 1.668, -0.002]))
   skull.push(moved(blob([0.056, 0.048, 0.042], (n) => (n.y < -0.2 ? -0.01 * Math.abs(n.x) : 0)), [0, 1.61, 0.045]))
   skull.push(taperTube([[0.052, 1.6, -0.005], [0.05, 1.57, 0.03], [0.03, 1.555, 0.07], [0, 1.552, 0.082], [-0.03, 1.555, 0.07], [-0.05, 1.57, 0.03], [-0.052, 1.6, -0.005]], (t) => 0.01 + 0.004 * Math.sin(Math.PI * t), 30, 10))
-  for (const s of [1, -1] as const) skull.push(moved(blob([0.02, 0.008, 0.02]), [s * 0.058, 1.625, 0.03], [0, s * 0.4, 0]))
+  for (const s of [1, -1] as const) skull.push(moved(blob([0.01, 0.007, 0.024]), [s * 0.062, 1.622, 0.022], [0, s * 0.25, 0]))
   add('tengkorak', merge(skull), mTengkorak, { order: 4 })
   const holes: THREE.BufferGeometry[] = []
   for (const s of [1, -1] as const) holes.push(moved(new THREE.CircleGeometry(0.016, 20), [s * 0.03, 1.638, 0.0855], [0, s * 0.3, 0]))
@@ -208,7 +208,7 @@ export function bodyParts(): Part[] {
   const mOtak = mat('otak', C.otak, 'organ', { organ: 'otak', roughness: 0.55, map: tO })
   const br: THREE.BufferGeometry[] = []
   for (const s of [1, -1] as const) {
-    br.push(moved(blob([0.034, 0.054, 0.078], (n) => 0.0035 * Math.sin(n.x * 31 + n.y * 17) * Math.sin(n.y * 29 - n.z * 23) + 0.002 * Math.sin(n.z * 47 + n.x * 13) - (n.x * s < -0.5 ? 0.006 : 0), 40, 30), [s * 0.0365, 1.676, -0.004]))
+    br.push(moved(blob([0.031, 0.05, 0.074], (n) => 0.0016 * Math.sin(n.x * 46 + n.y * 31) * Math.sin(n.y * 43 - n.z * 37) + 0.0009 * Math.sin(n.z * 71 + n.x * 23) - (n.x * s < -0.6 ? 0.002 : 0), 48, 36), [s * 0.0325, 1.678, -0.004]))
   }
   br.push(moved(blob([0.048, 0.024, 0.03], (n) => 0.0015 * Math.sin(n.y * 60)), [0, 1.617, -0.05]))
   br.push(taperTube([[0, 1.64, -0.025], [0, 1.6, -0.03], [0, 1.575, -0.032]], () => 0.011, 8, 10))

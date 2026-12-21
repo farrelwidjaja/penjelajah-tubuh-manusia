@@ -194,12 +194,10 @@ export function LabelTracker() {
         el.style.opacity = String(c.alpha)
         el.style.pointerEvents = 'auto'
         el.dataset.slot = String(chosen)
-        const [sx, sy] = SLOTS[chosen]
         const dot = el.firstElementChild as HTMLElement
         dot.style.transform = `translate(${Math.round(c.x - box.x0 - 4)}px, ${Math.round(c.y - box.y0 - 4)}px)`
-        void sx; void sy
-      } else if (st.shown && st.badFrames < 8 && box === null && placed.length >= 0) {
-        // tetap di tempat lama sebentar, tapi jangan menumpuk: sembunyikan bila tempat lamanya kini terpakai
+      } else if (st.shown && box === null) {
+        // tempat lamanya kini terpakai: sembunyikan supaya label tidak menumpuk
         st.shown = false
       }
     }

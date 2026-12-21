@@ -157,8 +157,9 @@ export function SystemBar({ mobile }: { mobile: boolean }) {
   const system = useStore((s) => s.system)
   const sheet = useStore((s) => s.sheet)
   const tour = useStore((s) => s.tour.active)
-  const coverRight = useStore((s) => (s.sheet ? s.cover.right : 0))
-  if (tour || (mobile && sheet)) return null
+  const tourDone = useStore((s) => s.tourDone)
+  const coverRight = useStore((s) => s.cover.right)
+  if (tour || (mobile && (sheet || tourDone))) return null
   const style = !mobile && coverRight ? { left: `calc((100% - ${coverRight}px) / 2)`, maxWidth: `calc(100% - ${coverRight}px - 32px)` } : undefined
   return (
     <nav className="systembar" data-block aria-label="Sistem tubuh" style={style}>
@@ -172,8 +173,9 @@ export function SystemBar({ mobile }: { mobile: boolean }) {
 
 export function TourCard() {
   const tour = useStore((s) => s.tour)
-  const [finished, setFinished] = useState(false)
-  useEffect(() => { if (tour.active) setFinished(false) }, [tour.active])
+  const finished = useStore((s) => s.tourDone)
+  const setFinished = (v: boolean) => useStore.setState({ tourDone: v })
+  useEffect(() => { if (tour.active) useStore.setState({ tourDone: false }) }, [tour.active])
   if (!tour.active && !finished) return null
   if (finished) {
     return (
