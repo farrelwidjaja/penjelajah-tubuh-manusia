@@ -1,0 +1,9 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><title>uji layar</title>
+<style>body{margin:0;background:#333;color:#fff;font:14px sans-serif;display:flex;gap:12px;padding:8px}iframe{border:0;background:#000}#info{white-space:pre}</style></head>
+<body><iframe id="f"></iframe><div id="info"></div>
+<script>
+const q=new URLSearchParams(location.search);const w=+(q.get('w')||360),h=+(q.get('h')||740);
+const f=document.getElementById('f');f.width=w;f.height=h;f.src='/'+(q.get('p')||'');
+setInterval(()=>{try{const d=f.contentDocument.documentElement;const b=f.contentDocument.body;
+document.getElementById('info').textContent='lebar '+w+'\nscrollWidth '+d.scrollWidth+'\nclientWidth '+d.clientWidth+'\nbody scrollWidth '+b.scrollWidth+'\ngeser mendatar: '+(d.scrollWidth>d.clientWidth||b.scrollWidth>w?'YA':'tidak')}catch(e){document.getElementById('info').textContent=String(e)}},500);
+</script></body></html>
