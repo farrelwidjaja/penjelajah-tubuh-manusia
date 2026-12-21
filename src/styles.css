@@ -150,7 +150,7 @@ h3 { font-size: 16px; font-weight: 750; margin-bottom: 8px; color: var(--accent-
 .seg-btn { flex: 1 1 auto; min-height: 44px; padding: 0 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--panel); font-weight: 600; font-size: 15px; }
 .seg-btn[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .anim-card { display: grid; gap: 12px; }
-.readout { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0; }
+.readout { display: block; line-height: 1.2; }
 .readout strong { font-size: 40px; font-weight: 800; color: var(--accent-2); letter-spacing: -0.02em; line-height: 1; }
 .readout span { color: var(--muted); }
 .legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 15px; }
@@ -170,7 +170,7 @@ h3 { font-size: 16px; font-weight: 750; margin-bottom: 8px; color: var(--accent-
 .list-btn:hover { border-color: #5a4a40; }
 .list-btn .sw { grid-row: span 2; }
 .list-name { font-weight: 700; }
-.list-sub { font-size: 14px; color: var(--muted); }
+.list-sub { font-size: 14px; color: var(--muted); word-spacing: 0.12em; letter-spacing: 0.01em; }
 .concepts { display: grid; gap: 10px; }
 .concept { display: grid; gap: 8px; }
 .field { display: grid; gap: 6px; font-size: 15px; color: var(--muted); }
@@ -199,7 +199,7 @@ h3 { font-size: 16px; font-weight: 750; margin-bottom: 8px; color: var(--accent-
 .feedback.ok { border-color: rgba(111,211,154,0.6); }
 .feedback.no { border-color: rgba(255,123,107,0.6); }
 .quiz-end { display: grid; gap: 14px; }
-.big-score { display: flex; align-items: baseline; }
+.big-score { display: block; line-height: 1.1; }
 .big-score strong { font-size: 64px; font-weight: 800; line-height: 1; color: var(--accent-2); }
 .big-score span { font-size: 20px; color: var(--muted); }
 .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

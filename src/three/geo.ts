@@ -134,3 +134,71 @@ export function rng(seed: number) {
 }
 
 export const mirrorX = (p: V3): V3 => [-p[0], p[1], p[2]]
+
+/** Salinan cermin terhadap bidang tengah tubuh (x menjadi -x), arah muka segitiga ikut dibalik. */
+export function mirrorGeo(g0: THREE.BufferGeometry): THREE.BufferGeometry {
+  const g = g0.clone()
+  g.scale(-1, 1, 1)
+  if (g.index) {
+    const a = g.index.array as Uint16Array | Uint32Array
+    for (let i = 0; i < a.length; i += 3) { const t = a[i + 1]; a[i + 1] = a[i + 2]; a[i + 2] = t }
+    g.index.needsUpdate = true
+  }
+  g.computeVertexNormals()
+  return g
+}
+
+/** Lempeng tebal mengikuti permukaan P(u, v): dua muka dan tepi yang tertutup (untuk tulang pipih seperti tulang usus). */
+export function slab(P: (u: number, v: number) => THREE.Vector3, thick: (u: number, v: number) => number, nu = 24, nv = 14, flip = false): THREE.BufferGeometry {
+  const pos: number[] = []
+  const idx: number[] = []
+  const e = 1e-3
+  const N = new THREE.Vector3(), du = new THREE.Vector3(), dv = new THREE.Vector3()
+  const grid = (side: number) => {
+    const base = pos.length / 3
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+      const u = i / nu, w = j / nv
+      const p = P(u, w)
+      du.subVectors(P(Math.min(1, u + e), w), P(Math.max(0, u - e), w))
+      dv.subVectors(P(u, Math.min(1, w + e)), P(u, Math.max(0, w - e)))
+      N.crossVectors(du, dv).normalize()
+      p.addScaledVector(N, side * thick(u, w) / 2)
+      pos.push(p.x, p.y, p.z)
+    }
+    return base
+  }
+  const A = grid(1), B = grid(-1)
+  const at = (b: number, i: number, j: number) => b + j * (nu + 1) + i
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
+    idx.push(at(A, i, j), at(A, i + 1, j), at(A, i + 1, j + 1), at(A, i, j), at(A, i + 1, j + 1), at(A, i, j + 1))
+    idx.push(at(B, i, j), at(B, i + 1, j + 1), at(B, i + 1, j), at(B, i, j), at(B, i, j + 1), at(B, i + 1, j + 1))
+  }
+  // tepi: empat sisi menyambung kedua muka
+  const edge = (pts: [number, number][]) => {
+    for (let k = 0; k < pts.length - 1; k++) {
+      const [i0, j0] = pts[k], [i1, j1] = pts[k + 1]
+      idx.push(at(A, i0, j0), at(B, i0, j0), at(B, i1, j1), at(A, i0, j0), at(B, i1, j1), at(A, i1, j1))
+    }
+  }
+  const ring: [number, number][] = []
+  for (let i = 0; i <= nu; i++) ring.push([i, 0])
+  for (let j = 1; j <= nv; j++) ring.push([nu, j])
+  for (let i = nu - 1; i >= 0; i--) ring.push([i, nv])
+  for (let j = nv - 1; j >= 0; j--) ring.push([0, j])
+  edge(ring)
+  if (flip) for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  const uv: number[] = []
+  for (let k = 0; k < pos.length / 3; k++) uv.push((k % (nu + 1)) / nu, Math.floor((k % ((nu + 1) * (nv + 1))) / (nu + 1)) / nv)
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
+  g.setIndex(idx)
+  g.computeVertexNormals()
+  return g
+}
+
+/** Titik di kurva halus melalui beberapa titik, t dari 0 sampai 1. */
+export function along(pts: V3[]): (t: number) => THREE.Vector3 {
+  const c = new THREE.CatmullRomCurve3(pts.map(v), false, 'centripetal')
+  return (t) => c.getPoint(Math.min(1, Math.max(0, t)))
+}

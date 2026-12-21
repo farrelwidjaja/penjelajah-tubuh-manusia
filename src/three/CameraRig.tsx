@@ -31,27 +31,38 @@ export function CameraRig() {
   const tween = useRef<gsap.core.Tween | null>(null)
   /** Tujuan kamera terakhir; perbesar dan perkecil selalu dihitung dari sini, bukan dari posisi di tengah gerak. */
   const goal = useRef({ target: HOME_TARGET.clone(), pos: new THREE.Vector3() })
+  /** Ayunan pelan saat diam: tubuh bergoyang sedikit ke kiri dan kanan, tidak pernah berputar sampai punggungnya menghadap layar. */
+  const swing = useRef({ active: false, base: 0, t: 0 })
 
+  /** Terbang ke pose baru. Arah pandang diputar lewat sudut (bukan garis lurus), jadi kamera yang sedang di belakang tubuh benar-benar berputar kembali ke depan. */
   const flyTo = (target: THREE.Vector3, pos: THREE.Vector3, instant = false) => {
     const c = controls.current
     if (!c) return
     const rm = reducedMotion(useStore.getState())
     goal.current.target.copy(target); goal.current.pos.copy(pos)
-    const proxy = { px: camera.position.x, py: camera.position.y, pz: camera.position.z, tx: c.target.x, ty: c.target.y, tz: c.target.z }
     tween.current?.kill()
+    swing.current.active = false
+    const from = new THREE.Spherical().setFromVector3(camera.position.clone().sub(c.target))
+    const to = new THREE.Spherical().setFromVector3(pos.clone().sub(target))
+    let dTheta = to.theta - from.theta
+    while (dTheta > Math.PI) dTheta -= Math.PI * 2
+    while (dTheta < -Math.PI) dTheta += Math.PI * 2
+    const t0 = c.target.clone()
+    const proxy = { k: 0 }
+    const sph = new THREE.Spherical()
+    const off = new THREE.Vector3()
     const apply = () => {
-      camera.position.set(proxy.px, proxy.py, proxy.pz)
-      c.target.set(proxy.tx, proxy.ty, proxy.tz)
+      const k = proxy.k
+      sph.set(from.radius + (to.radius - from.radius) * k, from.phi + (to.phi - from.phi) * k, from.theta + dTheta * k)
+      c.target.lerpVectors(t0, target, k)
+      off.setFromSpherical(sph)
+      camera.position.copy(c.target).add(off)
       c.update()
       invalidate()
     }
-    if (instant || rm) {
-      Object.assign(proxy, { px: pos.x, py: pos.y, pz: pos.z, tx: target.x, ty: target.y, tz: target.z })
-      apply()
-      return
-    }
+    if (instant || rm) { proxy.k = 1; apply(); camInfo.tweening = false; return }
     camInfo.tweening = true
-    tween.current = gsap.to(proxy, { px: pos.x, py: pos.y, pz: pos.z, tx: target.x, ty: target.y, tz: target.z, duration: 1.15, ease: 'power3.inOut', onUpdate: apply, onComplete: () => { camInfo.tweening = false } })
+    tween.current = gsap.to(proxy, { k: 1, duration: 1.15, ease: 'power3.inOut', onUpdate: apply, onComplete: () => { camInfo.tweening = false } })
   }
 
   const homePose = () => {
@@ -124,8 +135,20 @@ export function CameraRig() {
     }
     if (c) {
       const rm = reducedMotion(s)
-      c.autoRotate = s.autoRotate && !rm && !s.selected && !s.tour.active && !interacting.current && !camInfo.tweening && !s.sheet && !s.welcome
-      c.autoRotateSpeed = 0.55
+      c.autoRotate = false
+      const idle = s.autoRotate && !rm && !s.softMode && !s.selected && !s.tour.active && !interacting.current && !camInfo.tweening && !s.sheet && !s.welcome
+      const sw = swing.current
+      if (idle) {
+        const off = camera.position.clone().sub(c.target)
+        const sph = new THREE.Spherical().setFromVector3(off)
+        if (!sw.active) { sw.active = true; sw.base = sph.theta; sw.t = 0 }
+        sw.t += Math.min(dt, 0.1)
+        // naik pelan dari nol supaya tidak menyentak, lalu berayun sekitar 26 derajat ke tiap sisi
+        const amp = 0.45 * Math.min(1, sw.t / 4)
+        sph.theta = sw.base + amp * Math.sin(sw.t * 0.35)
+        camera.position.copy(c.target).add(off.setFromSpherical(sph))
+        c.update()
+      } else sw.active = false
       // jaga titik pusat tetap di sekitar tubuh
       c.target.x = THREE.MathUtils.clamp(c.target.x, -0.5, 0.5)
       c.target.y = THREE.MathUtils.clamp(c.target.y, 0.0, 1.8)

@@ -158,7 +158,7 @@ export function QuizSheet() {
         </div>
       ) : (
         <div className="quiz-end">
-          <p className="big-score nw"><strong>{score}</strong><span>{` dari ${qs.length}`}</span></p>
+          <p className="big-score nw"><strong>{score}</strong>{' '}<span>{`dari ${qs.length}`}</span></p>
           <p className="lead">{score === qs.length ? 'Sempurna! Kamu sudah mengenal tubuhmu dengan sangat baik.' : score >= qs.length * 0.7 ? 'Hebat! Tinggal sedikit lagi untuk nilai sempurna.' : score >= qs.length * 0.4 ? 'Lumayan. Coba jelajahi organnya lagi, lalu ulangi kuis.' : 'Tidak apa-apa, semua orang mulai dari sini. Ikuti tur dulu, lalu coba lagi.'}</p>
           {best !== null && <p className="small">Skor terbaikmu di perangkat ini: <span className="nw">{`${Math.max(best, score)} dari ${qs.length}`}</span></p>}
           <div className="row-btns">

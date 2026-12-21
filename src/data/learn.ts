@@ -79,7 +79,7 @@ export const TOUR: TourStop[] = ([
     teks: 'Di bawah otot ada 206 tulang. Tulang paha atau femur adalah yang terpanjang dan terkuat, sekitar seperempat tinggi badan.' },
   { id: 'jantung', judul: 'Jantung, pompa tanpa henti', organ: 'jantung', lapisan: ['tulang', 'organ', 'pembuluh'], xray: true,
     teks: 'Di balik tulang rusuk, jantung seberat sekitar 300 gram berdetak sekitar 100.000 kali sehari. Lihat aliran merah keluar dan biru kembali.' },
-  { id: 'paru', judul: 'Paru-paru, pertukaran udara', organ: 'paru', lapisan: ['organ'],
+  { id: 'paru', judul: 'Paru-paru, pertukaran udara', organ: 'paru', lapisan: ['organ'], view: { pusat: [0, 1.3, 0.02], arah: [0.2, 0.1, 1], ukuran: 0.22 },
     teks: 'Paru-paru menampung sekitar 300 juta alveoli, kantong udara mungil tempat oksigen masuk ke darah. Diafragma di bawahnya menjadi penggeraknya.' },
   { id: 'otak', judul: 'Otak, pusat kendali', organ: 'otak', lapisan: ['organ', 'saraf'],
     teks: 'Otak seberat sekitar 1,4 kg berisi sekitar 86 miliar sel saraf. Dari sini perintah dikirim lewat sumsum tulang belakang ke seluruh tubuh.' },

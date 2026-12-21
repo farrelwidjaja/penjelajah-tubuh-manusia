@@ -109,7 +109,7 @@ function BloodControls() {
           <button key={p.id} className="seg-btn" aria-pressed={pace === p.id} onClick={() => useStore.setState({ pace: p.id })}>{p.nama}</button>
         ))}
       </div>
-      <p className="readout nw" aria-live="polite"><strong>{bpm}</strong><span>{' detak per menit'}</span></p>
+      <p className="readout nw" aria-live="polite"><strong>{bpm}</strong>{' '}<span>detak per menit</span></p>
       <p className="small">Target sekitar <span className="nw">{`${BPM[pace]} detak`}</span> per menit. Saat bergerak, otot butuh lebih banyak oksigen, jadi jantung berdetak lebih cepat.</p>
       <ul className="legend">
         <li><span className="sw red" />Merah: darah kaya oksigen keluar dari jantung lewat arteri.</li>
@@ -134,7 +134,7 @@ function BreathControls() {
         <button className="seg-btn" aria-pressed={breath === 'tahan'} onClick={() => set(breath === 'tahan' ? 'normal' : 'tahan')}>{breath === 'tahan' ? 'Lepaskan' : 'Tahan napas'}</button>
       </div>
       <p className="readout" aria-live="polite">
-        {breath === 'tahan' ? <><strong>{hold}</strong><span>{' detik lagi menahan napas'}</span></> : breath === 'dalam' ? <><strong>1</strong><span>{' tarikan napas dalam, pelan'}</span></> : <><strong>{rate}</strong><span>{' napas per menit'}</span></>}
+        {breath === 'tahan' ? <><strong>{hold}</strong>{' '}<span>detik lagi menahan napas</span></> : breath === 'dalam' ? <><strong>1</strong>{' '}<span>tarikan napas dalam, pelan</span></> : <><strong>{rate}</strong>{' '}<span>napas per menit</span></>}
       </p>
       <p className="small">Saat menarik napas, diafragma turun dan mendatar sehingga paru-paru mengembang. Saat membuang napas, diafragma naik kembali. Napas biasa saat istirahat sekitar <span className="nw">12 sampai 20 kali</span> per menit.</p>
     </section>

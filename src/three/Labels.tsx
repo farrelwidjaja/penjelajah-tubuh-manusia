@@ -12,28 +12,8 @@ import { openSystem } from '../state/actions.ts'
 import { REGISTRY, md } from './materials.ts'
 import type { V3 } from './geo.ts'
 
-export const LABEL_AT: Record<string, V3> = {
-  kulit: [-0.09, 1.2, 0.08],
-  bisep: [0.232, 1.29, 0.05],
-  femur: [0.108, 0.72, 0.02],
-  ginjal: [0.07, 1.085, -0.07],
-  paru: [-0.085, 1.34, 0.045],
-  mata: [0.032, 1.638, 0.09],
-  'tulang-belakang': [0, 1.2, -0.085],
-  rusuk: [0.125, 1.29, 0.06],
-  'usus-besar': [0.096, 1.0, 0.035],
-  'usus-halus': [-0.03, 0.99, 0.06],
-  tengkorak: [0.05, 1.72, 0.04],
-  otak: [0.0, 1.72, 0.0],
-  diafragma: [-0.085, 1.19, 0.04],
-  hati: [-0.08, 1.15, 0.07],
-  lambung: [0.07, 1.135, 0.05],
-  jantung: [0.03, 1.29, 0.075],
-  pankreas: [0.05, 1.1, -0.015],
-  limpa: [0.12, 1.16, -0.04],
-  tiroid: [0, 1.478, 0.045],
-  'kandung-kemih': [0, 0.88, 0.06],
-}
+export { LABEL_AT } from './labelAnchors.ts'
+import { LABEL_AT, EXTRA_AT, DEEP } from './labelAnchors.ts'
 
 type LabelDef = {
   id: string
@@ -55,22 +35,22 @@ type LabelDef = {
 
 const normalOf = (at: V3, center: boolean) => {
   if (center) return null
+  // organ yang terletak dalam tidak memakai arah hadap; yang menentukan adalah apakah titiknya terhalang bagian lain
   const n = new THREE.Vector3(at[0], 0, at[2])
   return n.length() > 0.035 ? n.normalize() : null
 }
-const CENTER = new Set(['otak', 'tulang-belakang', 'tengkorak'])
+const CENTER = new Set(['otak', 'tulang-belakang', 'tengkorak', ...DEEP])
 
 export const LABELS: LabelDef[] = [
   ...ORGANS.map((o) => {
     const at = LABEL_AT[o.id] ?? o.pusat
     return { id: o.id, nama: o.nama, at, layer: o.layer, organ: o.id, normal: normalOf(at, CENTER.has(o.id)), wajib: o.wajib }
   }),
-  { id: 'x-arteri', nama: 'Arteri', at: [0.28, 1.02, 0.012] as V3, layer: 'pembuluh' as LayerId, keys: ['arteri'], sys: 'peredaran' as SystemId, normal: null, wajib: false },
-  { id: 'x-vena', nama: 'Vena', at: [-0.3, 1.02, -0.012] as V3, layer: 'pembuluh' as LayerId, keys: ['vena'], sys: 'peredaran' as SystemId, normal: null, wajib: false },
-  { id: 'x-sumsum', nama: 'Sumsum tulang belakang', at: [0, 1.28, -0.092] as V3, layer: 'saraf' as LayerId, keys: ['saraf'], sys: 'saraf' as SystemId, normal: null, wajib: false },
-  { id: 'x-hipofisis', nama: 'Kelenjar hipofisis', at: [0, 1.632, 0.006] as V3, layer: 'organ' as LayerId, keys: ['hipofisis'], sys: 'endokrin' as SystemId, only: 'endokrin' as SystemId, normal: null, wajib: false },
-  { id: 'x-adrenal', nama: 'Kelenjar adrenal', at: [-0.064, 1.128, -0.062] as V3, layer: 'organ' as LayerId, keys: ['adrenal'], sys: 'endokrin' as SystemId, normal: null, wajib: false },
-  { id: 'x-gonad', nama: 'Kelenjar kelamin (gonad)', at: [-0.058, 0.9, 0.005] as V3, layer: 'organ' as LayerId, keys: ['gonad'], sys: 'endokrin' as SystemId, only: 'endokrin' as SystemId, normal: null, wajib: false },
+  { id: 'x-arteri', nama: 'Arteri', at: EXTRA_AT['x-arteri'], layer: 'pembuluh' as LayerId, keys: ['arteri'], sys: 'peredaran' as SystemId, normal: normalOf(EXTRA_AT['x-arteri'], false), wajib: false },
+  { id: 'x-vena', nama: 'Vena', at: EXTRA_AT['x-vena'], layer: 'pembuluh' as LayerId, keys: ['vena'], sys: 'peredaran' as SystemId, normal: normalOf(EXTRA_AT['x-vena'], false), wajib: false },
+  { id: 'x-sumsum', nama: 'Sumsum tulang belakang', at: EXTRA_AT['x-sumsum'], layer: 'saraf' as LayerId, keys: ['saraf'], sys: 'saraf' as SystemId, normal: null, wajib: false },
+  { id: 'x-hipofisis', nama: 'Kelenjar hipofisis', at: EXTRA_AT['x-hipofisis'], layer: 'organ' as LayerId, keys: ['hipofisis'], sys: 'endokrin' as SystemId, only: 'endokrin' as SystemId, normal: null, wajib: false },
+  { id: 'x-adrenal', nama: 'Kelenjar adrenal', at: EXTRA_AT['x-adrenal'], layer: 'organ' as LayerId, keys: ['adrenal'], sys: 'endokrin' as SystemId, normal: null, wajib: false },
 ]
 
 type Box = { x0: number; y0: number; x1: number; y1: number }
@@ -84,7 +64,7 @@ const lstate: Record<string, LState> = {}
 const occluded: Record<string, boolean> = {}
 let occAt = 0
 /** Bagian tipis yang tidak dianggap menghalangi label. */
-const THIN = new Set(['rusuk', 'pembuluh', 'saraf', 'tulang', 'tulang-belakang', 'ureter', 'kerongkongan', 'adrenal', 'hipofisis', 'gonad'])
+const THIN = new Set(['rusuk', 'pembuluh', 'saraf', 'tulang', 'tulang-belakang', 'ureter', 'kerongkongan', 'adrenal', 'hipofisis', 'gonad', 'diafragma'])
 const ray = new THREE.Raycaster()
 
 function clickLabel(l: LabelDef) {
@@ -201,7 +181,7 @@ export function LabelTracker() {
       // sisi tubuh yang membelakangi kamera: labelnya tidak ditampilkan
       if (l.normal) {
         toCam.set(camPos.current.x - l.at[0], 0, camPos.current.z - l.at[2]).normalize()
-        if (toCam.dot(l.normal) < -0.2) ok = false
+        if (toCam.dot(l.normal) < 0.08) ok = false
       }
       v.current.set(...l.at)
       const dist = v.current.distanceTo(camPos.current)
@@ -216,7 +196,7 @@ export function LabelTracker() {
       v.current.set(right.x * halfW(l.at[1]), l.at[1], right.z * halfW(l.at[1])).project(camera)
       const ex = Math.abs((v.current.x * 0.5 + 0.5) * size.width + ox - bx)
       const fade = THREE.MathUtils.clamp(1 - (dist - near * 0.9) / (near * 0.9), 0.45, 1)
-      if (focus) ok = (opOf[l.organ!] ?? 0) > 0.05 && Math.abs(v.current.z) <= 1 && !(l.normal && toCam.dot(l.normal) < -0.6)
+      if (focus) ok = (opOf[l.organ!] ?? 0) > 0.05 && Math.abs(v.current.z) <= 1 && !(l.normal && toCam.dot(l.normal) < -0.25) && !occluded[l.id]
       if (!ok) { st.okFrames = 0; continue }
       const pri = (focus ? 1000 : 0) + (l.organ && s.hovered === l.organ ? 500 : 0) + (sys && l.organ && sys.organ.includes(l.organ) ? 200 : 0) + (l.wajib ? 20 : 0) + (l.organ ? 0 : -5) - dist * 10
       cands.push({ l, x, y, bx, ex, pri, alpha: focus ? 1 : fade })
