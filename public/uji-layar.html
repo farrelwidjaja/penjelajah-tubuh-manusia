@@ -29,6 +29,17 @@ async function run(i, c, w) {
     if (s === 'menu') click('button[aria-label="Buka menu"]')
     if (s === 'daftar') click('.menu-btn', 'Daftar organ')
     if (s === 'jantung') [...d.querySelectorAll('.list-btn')].find((b) => b.textContent.includes('Jantung'))?.click()
+    if (s === 'otak') [...d.querySelectorAll('.list-btn')].find((b) => b.textContent.trim().startsWith('Otak'))?.click()
+    if (s === 'kuis') { click('button[aria-label="Buka menu"]'); await wait(800); click('.menu-btn', 'Kuis') }
+    if (s === 'teks' || s === 'teks-sambutan') {
+      const el = s === 'teks' ? d.querySelector('.sheet') : d.querySelector('.welcome')
+      const t = (el?.innerText || '').replace(/\n+/g, ' / ')
+      const nb = (t.match(/\u00a0/g) || []).length
+      const glued = t.match(/\d[A-Za-z]|[a-z][A-Z][a-z]/g) || []
+      const pre = document.createElement('pre'); pre.style.cssText = 'white-space:pre-wrap;max-width:' + w + 'px;font-size:12px'
+      pre.textContent = `[${s}] spasi tak terputus: ${nb}; huruf/angka menempel: ${glued.length ? glued.join(' ') : 'tidak ada'}\n` + t
+      c.parentElement.appendChild(pre)
+    }
     if (s === 'lapisan') click('.chip-layers')
     if (s === 'tutup') click('button[aria-label="Tutup panel"]')
     await wait(2500)

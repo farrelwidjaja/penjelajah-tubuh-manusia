@@ -115,7 +115,7 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 40px; }
 .sheet { position: absolute; z-index: 25; background: #171311; border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0,0,0,0.55); overflow-y: auto; overscroll-behavior: contain; animation: sheet-in 260ms var(--ease); }
 .app:not(.is-mobile) .sheet { top: 80px; right: 16px; bottom: 16px; width: min(420px, 40vw); border-radius: 20px; }
 .app.is-mobile .sheet { left: 0; right: 0; bottom: 0; max-height: 52vh; max-height: 52dvh; border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom); }
-.app.is-mobile .sheet-menu, .app.is-mobile .sheet-quiz, .app.is-mobile .sheet-settings, .app.is-mobile .sheet-learn, .app.is-mobile .sheet-list { max-height: 72vh; max-height: 72dvh; }
+.app.is-mobile .sheet-menu, .app.is-mobile .sheet-quiz, .app.is-mobile .sheet-settings, .app.is-mobile .sheet-learn, .app.is-mobile .sheet-list { max-height: 60vh; max-height: 60dvh; }
 @keyframes sheet-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .grabber { width: 44px; height: 5px; border-radius: 4px; background: #4a3d35; margin: 10px auto 0; }
 .sheet-body { padding: 18px 20px 24px; display: grid; gap: 18px; }
@@ -256,7 +256,7 @@ h3 { font-size: 16px; font-weight: 750; margin-bottom: 8px; color: var(--accent-
 @media (max-width: 360px) {
   .app.is-mobile .brand-mark { width: 32px; height: 32px; }
   .fact { grid-template-columns: 1fr; gap: 2px; }
-  .menu-grid { grid-template-columns: 1fr; }
+  .menu-btn { min-height: 52px; padding: 8px 10px; gap: 8px; font-size: 15px; }
 }
 @media (max-width: 1100px) and (min-width: 761px) {
   .brand-text { max-width: 8.6em; }
