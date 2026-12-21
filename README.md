@@ -4,6 +4,8 @@ Aplikasi web interaktif berbahasa Indonesia untuk menjelajahi tubuh manusia: put
 
 **Coba langsung:** https://penjelajah-tubuh-manusia.vercel.app/
 
+![Tampilan jantung dalam mode tembus pandang beserta panel penjelasannya](public/og.jpg)
+
 ## Fitur
 
 - Model tubuh 3D yang bisa diputar, diperbesar, dan digeser, dengan tombol perbesar, perkecil, kembalikan tampilan, dan putar otomatis.
@@ -44,7 +46,7 @@ src/
   ui/         panel, menu, pencarian, tur, kuis, pengaturan
   state/      keadaan aplikasi dan aksi
   lib/        pencarian toleran salah ketik, penyimpanan, suara, teks
-public/       ikon dan halaman 404
+public/       ikon, gambar pratinjau, dan halaman 404
 tests/        uji data dan pencarian
 ```
 
