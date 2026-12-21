@@ -31,7 +31,7 @@ export function OrganList() {
               <li key={o.id}>
                 <button className="list-btn" onClick={() => focusOrgan(o.id)}>
                   <span className="sw" style={{ background: LAYERS.find((l) => l.id === o.layer)!.warna }} />
-                  <span className="list-name">{o.nama}</span>
+                  <span className="list-name">{o.nama}</span>{' '}
                   <span className="list-sub">{o.fungsi.split(/[,:.]/)[0]}</span>
                 </button>
               </li>
@@ -143,7 +143,7 @@ export function QuizSheet() {
               const state = pick === null ? '' : k === q.benar ? 'is-right' : k === pick ? 'is-wrong' : 'is-dim'
               return (
                 <button key={k} className={'option ' + state} onClick={() => answer(k)} disabled={pick !== null && k !== pick && k !== q.benar} aria-pressed={pick === k}>
-                  <span className="opt-letter" aria-hidden="true">{'ABCD'[k]}</span><span className="opt-text"><Teks s={p} /></span>
+                  <span className="opt-letter" aria-hidden="true">{'ABCD'[k]}</span>{' '}<span className="opt-text"><Teks s={p} /></span>
                 </button>
               )
             })}

@@ -159,8 +159,8 @@ function DigestControls() {
       <ol className="stages">
         {DIGEST_STAGES.map((st, i) => (
           <li key={st.id} className={started && i === stage ? 'is-now' : started && (i < stage || done) ? 'is-done' : ''} aria-current={started && i === stage ? 'step' : undefined}>
-            <span className="stage-name">{st.nama}</span>
-            <span className="stage-time"><Teks s={st.waktu} /></span>
+            <span className="stage-name">{st.nama}</span>{' '}
+            <span className="stage-time"><Teks s={st.waktu} /></span>{' '}
             <span className="stage-text"><Teks s={st.teks} /></span>
           </li>
         ))}

@@ -78,7 +78,7 @@ export function Search({ autoFocus, onDone }: { autoFocus?: boolean; onDone?: ()
         <div className="search-results" id="hasil-cari" role="listbox" data-block>
           {res.length ? res.map((o, i) => (
             <button key={o.id} role="option" aria-selected={i === active} className={'result' + (i === active ? ' is-active' : '')} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(o.id)}>
-              <span className="result-name">{o.nama}</span>
+              <span className="result-name">{o.nama}</span>{' '}
               <span className="result-sub">{LAYERS.find((l) => l.id === o.layer)!.nama}</span>
             </button>
           )) : (
