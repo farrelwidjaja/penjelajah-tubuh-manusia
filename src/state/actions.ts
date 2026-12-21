@@ -13,7 +13,7 @@ const SYSTEM_VIEW: Record<SystemId, View> = {
   kemih: { pusat: [0, 0.99, -0.02], arah: [0.3, 0.12, 1], ukuran: 0.17 },
   endokrin: { pusat: [0, 1.3, 0.02], arah: [0.25, 0.1, 1], ukuran: 0.22 },
   reproduksi: { pusat: [0, 0.95, 0.03], arah: [0.25, 0.1, 1], ukuran: 0.2 },
-  limfatik: null,
+  limfatik: { pusat: [0, 1.22, 0.02], arah: [0.2, 0.1, 1], ukuran: 0.34 },
   indra: { pusat: [0, 1.6, 0.03], arah: [0.4, 0.1, 1], ukuran: 0.11 },
 }
 /** Organ reproduksi laki-laki berkumpul di panggul; pada perempuan kelenjar susu di dada ikut terlihat. */
