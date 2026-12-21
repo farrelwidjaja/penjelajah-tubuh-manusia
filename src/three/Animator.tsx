@@ -5,6 +5,7 @@ import { useStore, reducedMotion, BPM } from '../state/store.ts'
 import { animState } from './animState.ts'
 import { animGroups } from './Body.tsx'
 import { ORGAN_MAP } from '../data/organs.ts'
+import { TOUR } from '../data/learn.ts'
 import { bloodPaths, sensePaths, LYMPH_PATHS, REFLEX, REFLEX_BACK, ESOPHAGUS, STOMACH, DUODENUM, smallIntestine, LARGE_INTESTINE } from './anatomy.ts'
 import { v, type V3 } from './geo.ts'
 import { md, REGISTRY } from './materials.ts'
@@ -230,7 +231,8 @@ export function LymphFlow() {
   useFrame((_, dtRaw) => {
     const s = useStore.getState()
     const lim = REGISTRY.find((m) => md(m).part === 'limfa')
-    const show = !!lim && lim.visible && md(lim).cur > 0.3 && s.system === 'limfatik'
+    const tourStop = s.tour.active ? TOUR[s.tour.step]?.id : null
+    const show = !!lim && lim.visible && md(lim).cur > 0.3 && (s.system === 'limfatik' || tourStop === 'limfatik')
     if (!ref.current) return
     ref.current.visible = show
     if (!show) return
@@ -259,12 +261,14 @@ export function SenseSignal() {
   useFrame(() => {
     const s = useStore.getState()
     if (!ref.current) return
-    const id = s.sense.id
-    const show = s.system === 'indra' && !!id
+    // pada tur, pemberhentian indra pendengaran menampilkan sinyal dari telinga
+    const tourStop = s.tour.active ? TOUR[s.tour.step]?.id : null
+    const id = tourStop === 'indra' ? 'dengar' : s.sense.id
+    const show = (s.system === 'indra' || tourStop === 'indra') && !!id
     ref.current.visible = show
     if (!show) return
     const dur = id === 'raba' ? 3.2 : 2.2
-    const e = (performance.now() / 1000 - s.sense.t0) % (dur + 0.8)
+    const e = (performance.now() / 1000 - (tourStop === 'indra' ? 0 : s.sense.t0)) % (dur + 0.8)
     const u = Math.min(1, e / dur)
     for (let k = 0; k < 6; k++) {
       curves[id].getPointAt(Math.max(0, u - k * 0.025), p)

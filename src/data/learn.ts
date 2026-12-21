@@ -110,7 +110,7 @@ export const TOUR: TourStop[] = ([
     teks: 'Pada model perempuan, ovarium melepas satu sel telur di setiap siklus. Tuba falopi menangkapnya, dan rahim menjadi tempat janin tumbuh bila terjadi kehamilan.' },
   { id: 'panggul', judul: 'Panggul laki-laki dan perempuan', organ: 'panggul', sex: 'p', lapisan: ['tulang'], view: { pusat: [0, 0.93, 0.0], arah: [0.25, 0.15, 1], ukuran: 0.12 },
     teks: 'Panggul perempuan rata-rata lebih lebar dan rongganya lebih bulat untuk jalan lahir. Ganti model dengan sakelar untuk membandingkannya dengan panggul laki-laki.' },
-  { id: 'limfatik', judul: 'Limfatik, penyaring dan penjaga', organ: 'kelenjar-getah-bening', lapisan: ['organ', 'pembuluh'], view: { pusat: [0, 1.15, 0.0], arah: [0.3, 0.1, 1], ukuran: 0.32 },
+  { id: 'limfatik', judul: 'Limfatik, penyaring dan penjaga', organ: 'kelenjar-getah-bening', lapisan: ['organ', 'pembuluh'], view: { pusat: [0, 1.2, 0.0], arah: [0.3, 0.1, 1], ukuran: 0.21 },
     teks: 'Sistem limfatik mengembalikan cairan jaringan ke darah. Sekitar 500 sampai 700 kelenjar getah bening menyaring kuman di sepanjang jalannya.' },
   { id: 'indra', judul: 'Indra pendengaran', organ: 'telinga', lapisan: ['organ', 'saraf'], view: { pusat: [0.02, 1.64, 0.0], arah: [1, 0.15, 0.5], ukuran: 0.06 },
     teks: 'Telinga mengubah getaran suara menjadi sinyal listrik. Rumah siput di telinga dalam berisi ribuan sel rambut halus yang tidak tumbuh kembali bila rusak.' },
