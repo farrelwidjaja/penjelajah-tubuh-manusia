@@ -162,7 +162,7 @@ export function LabelTracker() {
       const meshes: THREE.Object3D[] = []
       body?.traverse((o) => {
         const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
-        if ((o as THREE.Mesh).isMesh && m && m.visible && md(m).cur * md(m).alphaMul > 0.85 && !THIN.has(md(m).organ ?? md(m).part ?? '')) meshes.push(o)
+        if ((o as THREE.Mesh).isMesh && m && m.visible && md(m).cur > 0.85 && !THIN.has(md(m).organ ?? md(m).part ?? '')) meshes.push(o)
       })
       for (const l of LABELS) {
         const target = new THREE.Vector3(...l.at)
@@ -180,7 +180,8 @@ export function LabelTracker() {
     }
 
     // titik tengah tubuh di layar, untuk menentukan sisi kiri atau kanan label
-    const cands: { l: LabelDef; x: number; y: number; bx: number; pri: number; alpha: number }[] = []
+    const halfW = (y: number) => (y > 1.55 ? 0.1 : y > 0.85 ? 0.19 : 0.15)
+    const cands: { l: LabelDef; x: number; y: number; bx: number; ex: number; pri: number; alpha: number }[] = []
     for (const l of LABELS) {
       const st = (lstate[l.id] ??= { shown: false, okFrames: 0, cand: -1, w: 0, h: 0, measuredAt: 0 })
       const focus = !!l.organ && s.selected === l.organ
@@ -210,15 +211,23 @@ export function LabelTracker() {
       const y = (-v.current.y * 0.5 + 0.5) * size.height + oy
       v.current.set(0, l.at[1], 0).project(camera)
       const bx = (v.current.x * 0.5 + 0.5) * size.width + ox
+      // tepi tubuh di layar pada ketinggian titik ini, supaya label bisa diletakkan di luar tubuh
+      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0)
+      v.current.set(right.x * halfW(l.at[1]), l.at[1], right.z * halfW(l.at[1])).project(camera)
+      const ex = Math.abs((v.current.x * 0.5 + 0.5) * size.width + ox - bx)
       const fade = THREE.MathUtils.clamp(1 - (dist - near * 0.9) / (near * 0.9), 0.45, 1)
       if (focus) ok = (opOf[l.organ!] ?? 0) > 0.05 && Math.abs(v.current.z) <= 1 && !(l.normal && toCam.dot(l.normal) < -0.6)
       if (!ok) { st.okFrames = 0; continue }
       const pri = (focus ? 1000 : 0) + (l.organ && s.hovered === l.organ ? 500 : 0) + (sys && l.organ && sys.organ.includes(l.organ) ? 200 : 0) + (l.wajib ? 20 : 0) + (l.organ ? 0 : -5) - dist * 10
-      cands.push({ l, x, y, bx, pri, alpha: focus ? 1 : fade })
+      cands.push({ l, x, y, bx, ex, pri, alpha: focus ? 1 : fade })
     }
     cands.sort((a, b) => b.pri - a.pri)
     // jumlah label dibatasi supaya model tidak tertutup tulisan
-    const cap = W < 480 ? 5 : W < 760 ? 6 : H < 700 ? 8 : 10
+    v.current.set(0, 1.75, 0).project(camera)
+    const topY = v.current.y
+    v.current.set(0, 0.0, 0).project(camera)
+    const bodyPx = Math.abs(topY - v.current.y) * 0.5 * size.height
+    const cap = Math.max(4, Math.min(W < 480 ? 5 : W < 760 ? 6 : 10, Math.round(bodyPx / 70)))
     const placed: Box[] = []
     const dots: { x: number; y: number }[] = cands.slice(0, cap).map((c) => ({ x: c.x, y: c.y }))
     const shownNow = new Set<string>()
@@ -232,8 +241,11 @@ export function LabelTracker() {
       const side = Math.abs(c.x - c.bx) < 6 ? (c.l.at[0] >= 0 ? 1 : -1) * (camPos.current.z >= 0 ? -1 : 1) : Math.sign(c.x - c.bx)
       // calon posisi: ke samping luar tubuh dulu, makin jauh, lalu ke atas dan ke bawah
       const opts: [number, number][] = []
-      for (const g of [18, 60, 105, 150]) for (const dy of [0, -(h + 6), h + 6]) opts.push([side * (w / 2 + g), dy])
-      for (const g of [18, 60]) for (const dy of [0, -(h + 6), h + 6]) opts.push([-side * (w / 2 + g), dy])
+      const out = Math.max(16, c.ex - Math.abs(c.x - c.bx) + 14)
+      for (const g of [out, out + 45, out + 95]) for (const dy of [0, -(h + 6), h + 6]) opts.push([side * (w / 2 + g), dy])
+      const outB = Math.max(16, c.ex + Math.abs(c.x - c.bx) + 14)
+      for (const g of [outB, outB + 45]) for (const dy of [0, -(h + 6), h + 6]) opts.push([-side * (w / 2 + g), dy])
+      for (const g of [16, 50]) opts.push([side * (w / 2 + g), 0])
       opts.push([0, -(h / 2 + 16)], [0, h / 2 + 16])
       let chosen = -1
       let box: Box | null = null

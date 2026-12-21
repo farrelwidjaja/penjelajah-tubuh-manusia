@@ -127,6 +127,8 @@ export function bodyParts(): Part[] {
     muscles.push(moved(blob([0.068, 0.05, 0.02]), L([0.07, 1.36, 0.072], s), [0.15, 0, s * -0.2])) // dada
     muscles.push(limb(L(J.shoulderL, s), L(J.elbowL, s), 0.044, 0.035, 0.004))
     muscles.push(limb(L(J.elbowL, s), L(J.wristL, s), 0.036, 0.022, 0.008))
+    muscles.push(moved(new THREE.SphereGeometry(0.035, 14, 10), L(J.elbowL, s)))
+    muscles.push(moved(new THREE.SphereGeometry(0.047, 14, 10), L(J.kneeL, s)))
     muscles.push(...hand(s, 0.86, 0.0062))
     muscles.push(limb(L([0.088, 0.93, 0.0], s), L(J.kneeL, s), 0.08, 0.048, 0.012))
     muscles.push(limb(L(J.kneeL, s), L(J.ankleL, s), 0.046, 0.026, 0.016))
@@ -141,10 +143,6 @@ export function bodyParts(): Part[] {
     bis.push(taperTube([L([0.19, 1.39, 0.02], s), L([0.207, 1.33, 0.04], s), L([0.228, 1.25, 0.042], s), L([0.252, 1.17, 0.022], s)], (t) => 0.008 + 0.027 * Math.sin(Math.PI * Math.min(1, t * 1.05)) ** 0.8, 24, 14))
   }
   add('bisep', merge(bis), mBisep, { order: 5 })
-  const mTendon = mat('tendon', '#d8b4a4', 'otot', { part: 'otot', roughness: 0.45 })
-  const tend: THREE.BufferGeometry[] = []
-  for (const s of [1, -1] as const) tend.push(taperTube([L([0.25, 1.172, 0.018], s), L([0.264, 1.13, 0.004], s)], () => 0.0042, 6, 8))
-  add('tendon', merge(tend), mTendon)
 
   // ================= TULANG =================
   const mTulang = mat('tulang', C.tulang, 'tulang', { part: 'tulang', map: tx.tulang, roughness: 0.5 })
