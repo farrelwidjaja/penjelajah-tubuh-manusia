@@ -46,6 +46,9 @@ export function App() {
       }
       const sys = document.querySelector('.systembar')?.getBoundingClientRect()
       if (sys && sys.height) cover.bottom = Math.max(cover.bottom, H - sys.top)
+      // di ponsel, pilihan model berada di atas bilah sistem; kaki model tidak boleh tertutup olehnya
+      const sw = mobile ? document.querySelector('.sexswitch')?.getBoundingClientRect() : null
+      if (sw && sw.height) cover.bottom = Math.max(cover.bottom, H - sw.top)
       const dock = document.querySelector('.dock')?.getBoundingClientRect()
       if (dock && !mobile && dock.width && dock.bottom > H * 0.45) cover.left = Math.max(cover.left, dock.right)
       cover.top = Math.round(cover.top * (mobile ? 1 : 0.6))
