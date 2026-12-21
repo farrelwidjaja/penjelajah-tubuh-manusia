@@ -72,7 +72,7 @@ p { margin: 0; }
 .layer-controls { display: grid; gap: 10px; }
 .peel { display: grid; gap: 6px; font-size: 15px; color: var(--muted); }
 .peel strong { color: var(--text); }
-input[type='range'] { width: 100%; accent-color: var(--accent); height: 32px; }
+input[type='range'] { width: 100%; accent-color: var(--accent); height: 40px; }
 .layer-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .layer-toggle { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 6px; border-radius: 10px; font-size: 16px; cursor: pointer; }
 .layer-toggle:hover { background: var(--panel-2); }

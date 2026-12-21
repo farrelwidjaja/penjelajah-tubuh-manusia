@@ -45,7 +45,7 @@ export function App() {
       if (sys && sys.height) cover.bottom = Math.max(cover.bottom, H - sys.top)
       const dock = document.querySelector('.dock')?.getBoundingClientRect()
       if (dock && !mobile && dock.width && dock.bottom > H * 0.45) cover.left = Math.max(cover.left, dock.right)
-      cover.top = Math.round(cover.top * 0.6)
+      cover.top = Math.round(cover.top * (mobile ? 1 : 0.6))
       const prev = useStore.getState().cover
       if (Math.abs(prev.right - cover.right) > 2 || Math.abs(prev.bottom - cover.bottom) > 2 || Math.abs(prev.left - cover.left) > 2 || Math.abs(prev.top - cover.top) > 2) {
         useStore.setState({ cover })
