@@ -40,6 +40,19 @@ async function run(i, c, w) {
       pre.textContent = `[${s}] spasi tak terputus: ${nb}; huruf/angka menempel: ${glued.length ? glued.join(' ') : 'tidak ada'}\n` + t
       c.parentElement.appendChild(pre)
     }
+    if (s === 'kuis-selesai') {
+      const kb = [...d.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Kuis'); kb?.click(); await wait(800)
+      for (let k = 0; k < 20; k++) {
+        const opt = d.querySelector('.option'); if (!opt) break
+        opt.click(); await wait(150)
+        const nx = [...d.querySelectorAll('.feedback button')][0]; nx?.click(); await wait(150)
+      }
+      const sc = d.querySelector('.big-score')?.textContent || '(skor tidak tampil)'
+      log.push('skor kuis: ' + sc)
+    }
+    if (s.startsWith('sistem:')) { const n = s.slice(7); [...d.querySelectorAll('.systembar .chip')].find((b) => b.textContent.trim().toLowerCase().startsWith(n))?.click() }
+    if (s.startsWith('tombol:')) { const n = decodeURIComponent(s.slice(7)); [...d.querySelectorAll('button')].find((b) => b.textContent.trim().toLowerCase().includes(n))?.click() }
+    if (s === 'bacaan') { log.push('bacaan: ' + [...d.querySelectorAll('.readout, .stages li.is-now, .stages li.is-done')].map((e) => e.textContent.trim().replace(/\s+/g, ' ')).join(' | ')) }
     if (s === 'lapisan') click('.chip-layers')
     if (s === 'tutup') click('button[aria-label="Tutup panel"]')
     await wait(2500)
