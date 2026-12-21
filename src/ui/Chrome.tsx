@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore, PEEL_ORDER } from '../state/store.ts'
-import { LAYERS } from '../data/types.ts'
-import { SYSTEMS, TOUR } from '../data/learn.ts'
+import { LAYERS, type LayerId } from '../data/types.ts'
+import { SYSTEMS, SYSTEM_MAP, TOUR } from '../data/learn.ts'
 import { ORGAN_MAP } from '../data/organs.ts'
 import { searchOrgans } from '../lib/search.ts'
-import { save } from '../lib/persist.ts'
-import { focusOrgan, openSystem, closeSystem, startTour, goTour, endTour } from '../state/actions.ts'
+import { setWelcomeSeen } from '../lib/persist.ts'
+import { Teks } from './Teks.tsx'
+import { focusOrgan, openSystem, closeSystem, startTour, goTour, endTour, resetView } from '../state/actions.ts'
 import { IPlus, IMinus, IReset, IRotate, ISearch, IMenu, ILayers, ISettings, IHeart, IMap, IQuiz, IBook, IList, IClose, IXray } from './icons.tsx'
 
 export function TopBar({ mobile }: { mobile: boolean }) {
@@ -17,7 +18,7 @@ export function TopBar({ mobile }: { mobile: boolean }) {
     <header className="topbar" data-block>
       <a className="brand" href="/" aria-label="Penjelajah Tubuh Manusia 3D, halaman awal" onClick={(e) => { e.preventDefault(); location.reload() }}>
         <span className="brand-mark" aria-hidden="true"><IHeart size={20} /></span>
-        <span className="brand-text">Penjelajah Tubuh</span>
+        <span className="brand-text">Penjelajah Tubuh Manusia 3D</span>
       </a>
       {!mobile && <Search />}
       <nav className="top-actions" aria-label="Menu utama">
@@ -95,34 +96,51 @@ export function Search({ autoFocus, onDone }: { autoFocus?: boolean; onDone?: ()
   )
 }
 
+/** Keadaan tiap lapisan seperti yang benar-benar terlihat di model. Satu sumber: lapisan dan mode tembus pandang di store. */
+export function layerStatus(layers: Record<LayerId, boolean>, xray: boolean, id: LayerId): { teks: string; tampak: boolean } {
+  if (!layers[id]) return { teks: 'mati', tampak: false }
+  if (xray) return id === 'kulit' || id === 'otot' || id === 'tulang' ? { teks: 'tembus pandang', tampak: true } : { teks: 'tampak', tampak: true }
+  if (id !== 'kulit' && layers.kulit) return { teks: 'tertutup kulit', tampak: false }
+  if (id !== 'kulit' && id !== 'otot' && layers.otot) return { teks: 'tertutup otot', tampak: false }
+  return { teks: 'tampak', tampak: true }
+}
+
 export function LayerControls() {
   const layers = useStore((s) => s.layers)
   const xray = useStore((s) => s.xray)
+  const system = useStore((s) => s.system)
   const setLayer = useStore((s) => s.setLayer)
   const depth = PEEL_ORDER.findIndex((id) => layers[id])
   const peelVal = depth < 0 ? PEEL_ORDER.length - 1 : depth
+  const outer = depth < 0 ? null : LAYERS.find((l) => l.id === PEEL_ORDER[depth])!
+  const outerText = outer ? outer.nama + (xray && (outer.id === 'kulit' || outer.id === 'otot' || outer.id === 'tulang') ? ', tembus pandang' : '') : 'tidak ada'
   return (
     <div className="layer-controls">
       <label className="peel">
-        <span className="peel-label">Kupas lapisan: <strong>{LAYERS.find((l) => l.id === PEEL_ORDER[Math.min(peelVal, 5)])!.nama}</strong></span>
-        <input type="range" min={0} max={5} step={1} value={peelVal} aria-valuetext={`Lapisan terluar yang tampil: ${LAYERS.find((l) => l.id === PEEL_ORDER[Math.min(peelVal, 5)])!.nama}`} onChange={(e) => useStore.getState().peel(Number(e.target.value))} />
+        <span className="peel-label">Lapisan terluar: <strong>{outerText}</strong></span>
+        <input type="range" min={0} max={5} step={1} value={peelVal} aria-valuetext={`Lapisan terluar: ${outerText}`} onChange={(e) => useStore.getState().peel(Number(e.target.value))} />
       </label>
       <ul className="layer-list">
-        {LAYERS.map((l) => (
-          <li key={l.id}>
-            <label className="layer-toggle">
-              <input type="checkbox" checked={layers[l.id]} onChange={(e) => setLayer(l.id, e.target.checked)} />
-              <span className="sw" style={{ background: l.warna }} aria-hidden="true" />
-              <span>{l.nama}</span>
-            </label>
-          </li>
-        ))}
+        {LAYERS.map((l) => {
+          const st = layerStatus(layers, xray, l.id)
+          return (
+            <li key={l.id}>
+              <label className={'layer-toggle' + (st.tampak ? '' : ' is-hidden')}>
+                <input type="checkbox" checked={layers[l.id]} onChange={(e) => setLayer(l.id, e.target.checked)} />
+                <span className="sw" style={{ background: l.warna }} aria-hidden="true" />
+                <span className="layer-name">{l.nama}</span>
+                <span className="layer-state">{st.teks}</span>
+              </label>
+            </li>
+          )
+        })}
       </ul>
       <label className="switch xray">
         <input type="checkbox" checked={xray} onChange={(e) => useStore.getState().setXray(e.target.checked)} />
         <span className="track" aria-hidden="true" />
         <span><IXray size={18} /> Mode tembus pandang (X-ray)</span>
       </label>
+      {system && <p className="small layer-note">Sistem {SYSTEM_MAP[system].nama.toLowerCase()} disorot, bagian lain diredupkan.</p>}
     </div>
   )
 }
@@ -147,7 +165,7 @@ export function CamControls({ mobile }: { mobile: boolean }) {
     <div className="cam" data-block style={style} role="group" aria-label="Kendali kamera">
       <button className="icon-btn cam-btn" aria-label="Perbesar" onClick={() => cam({ kind: 'zoom', dir: 1 })}><IPlus /></button>
       <button className="icon-btn cam-btn" aria-label="Perkecil" onClick={() => cam({ kind: 'zoom', dir: -1 })}><IMinus /></button>
-      <button className="icon-btn cam-btn" aria-label="Kembalikan tampilan" onClick={() => cam({ kind: 'reset' })}><IReset /></button>
+      <button className="icon-btn cam-btn" aria-label="Kembalikan tampilan" onClick={resetView}><IReset /></button>
       {(!mobile || !sheet) && <button className="icon-btn cam-btn" aria-label={autoRotate ? 'Matikan putar otomatis' : 'Nyalakan putar otomatis'} aria-pressed={autoRotate} onClick={() => useStore.getState().setSettings({ autoRotate: !autoRotate })}><IRotate /></button>}
     </div>
   )
@@ -195,12 +213,12 @@ export function TourCard() {
   return (
     <section className="tour" data-block aria-label="Tur terpandu" aria-live="polite">
       <div className="tour-top">
-        <p className="kicker">Pemberhentian {tour.step + 1} dari {TOUR.length}</p>
+        <p className="kicker">{`Pemberhentian ${tour.step + 1} dari ${TOUR.length}`}</p>
         <button className="icon-btn small" aria-label="Keluar dari tur" onClick={() => endTour()}><IClose size={18} /></button>
       </div>
       <div className="progress" role="progressbar" aria-valuemin={1} aria-valuemax={TOUR.length} aria-valuenow={tour.step + 1} aria-label="Kemajuan tur"><span style={{ width: `${((tour.step + 1) / TOUR.length) * 100}%` }} /></div>
       <h2>{stop.judul}</h2>
-      <p>{stop.teks}</p>
+      <p><Teks s={stop.teks} /></p>
       <div className="row-btns">
         <button className="btn" disabled={tour.step === 0} onClick={() => goTour(tour.step - 1)}>Kembali</button>
         <button className="btn" onClick={() => focusAndExit(stop.organ)}>Baca selengkapnya</button>
@@ -217,6 +235,7 @@ function focusAndExit(id: string) {
 
 export function Welcome({ soft }: { soft: boolean }) {
   const welcome = useStore((s) => s.welcome)
+  const ready = useStore((s) => s.ready)
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current
@@ -225,7 +244,7 @@ export function Welcome({ soft }: { soft: boolean }) {
   }, [welcome])
   if (!welcome) return null
   const done = (tour: boolean) => {
-    save('sambutan-dilihat', true)
+    setWelcomeSeen(true)
     useStore.setState({ welcome: false })
     ref.current?.close?.()
     if (tour) startTour()
@@ -235,11 +254,15 @@ export function Welcome({ soft }: { soft: boolean }) {
       <p className="kicker">Selamat datang</p>
       <h2 id="judul-sambutan">Jelajahi tubuh manusia dari kulit sampai saraf</h2>
       <ul className="tips">
-        <li><strong>Putar</strong> model dengan menyeret, <strong>perbesar</strong> dengan cubit atau gulir.</li>
-        <li><strong>Kupas</strong> lapisan: kulit, otot, tulang, organ, pembuluh darah, dan saraf.</li>
-        <li><strong>Klik</strong> organ untuk penjelasan bahasa sederhana dan fakta nyata.</li>
+        <li><strong>Putar </strong>model dengan menyeret, <strong>perbesar </strong>dengan cubit atau gulir.</li>
+        <li><strong>Kupas </strong>lapisan: kulit, otot, tulang, organ, pembuluh darah, dan saraf.</li>
+        <li><strong>Klik </strong>organ untuk penjelasan bahasa sederhana dan fakta nyata.</li>
       </ul>
       {soft && <p className="small">Perangkat ini tidak bisa menampilkan 3D penuh, jadi model memakai mode gambar sederhana. Semua fitur tetap bisa dipakai.</p>}
+      <p className={'model-state' + (ready ? ' is-ready' : '')} role="status">
+        <span className="model-dot" aria-hidden="true" />
+        {ready ? 'Model 3D sudah siap dijelajahi.' : 'Model 3D sedang disiapkan, tunggu sebentar.'}
+      </p>
       <div className="row-btns">
         <button className="btn" onClick={() => done(false)}>Jelajahi sendiri</button>
         <button className="btn primary" onClick={() => done(true)} autoFocus>Mulai tur</button>
@@ -265,5 +288,5 @@ export function Loading() {
 export function SelectedHint() {
   const hovered = useStore((s) => s.hovered)
   if (!hovered) return null
-  return <div className="hover-hint" aria-hidden="true">{ORGAN_MAP[hovered].nama}: klik untuk penjelasan</div>
+  return <div className="hover-hint" aria-hidden="true">{`${ORGAN_MAP[hovered].nama}: klik untuk penjelasan`}</div>
 }

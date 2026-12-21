@@ -2,6 +2,7 @@
 import { ORGANS, ORGAN_MAP } from '../src/data/organs.ts'
 import { SYSTEMS, TOUR, QUIZ, KONSEP, GLOSARIUM } from '../src/data/learn.ts'
 import { searchOrgans } from '../src/lib/search.ts'
+import { unitChunks } from '../src/lib/text.ts'
 
 let pass = 0
 let fail = 0
@@ -23,12 +24,12 @@ for (const o of ORGANS) {
 
 // angka acuan dari spesifikasi
 const all = (id: string) => ORGAN_MAP[id].angka.map((a) => a.nilai).join(' ')
-ok(/300\u00a0gram/.test(all('jantung')) && /100\.000\u00a0kali sehari/.test(all('jantung')), 'jantung 300 gram, 100.000 kali sehari')
-ok(/1,4\u00a0kg/.test(all('otak')), 'otak sekitar 1,4 kg')
-ok(/300\u00a0juta/.test(all('paru')), 'paru 300 juta alveoli')
-ok(/6\u00a0meter/.test(all('usus-halus')), 'usus halus 6 meter')
+ok(/300 gram/.test(all('jantung')) && /100\.000 kali sehari/.test(all('jantung')), 'jantung 300 gram, 100.000 kali sehari')
+ok(/1,4 kg/.test(all('otak')), 'otak sekitar 1,4 kg')
+ok(/300 juta/.test(all('paru')), 'paru 300 juta alveoli')
+ok(/6 meter/.test(all('usus-halus')), 'usus halus 6 meter')
 ok(/206/.test(all('femur')), '206 tulang')
-ok(/2\u00a0m²/.test(all('kulit')), 'kulit sekitar 2 m²')
+ok(/2 m²/.test(all('kulit')), 'kulit sekitar 2 m²')
 
 // teks: angka dan satuan tidak terpisah, tidak ada spasi ganda atau spasi sebelum tanda baca
 const texts: string[] = []
@@ -38,12 +39,22 @@ for (const t of TOUR) texts.push(t.judul, t.teks)
 for (const q of QUIZ) texts.push(q.tanya, ...q.pilihan, q.alasan)
 for (const k of KONSEP) texts.push(k.judul, k.teks, k.contoh)
 for (const g of GLOSARIUM) texts.push(g.kata, g.arti)
-const units = /\d (?:%|°|m²|mm|cm|kg|gram|liter|ml|meter|°C|jam|menit|detik|hari|juta|miliar|triliun|kali)(?![a-z])/
 let bad = 0
 for (const t of texts) {
-  if (units.test(t)) { bad++; console.error('angka-satuan terpisah:', t) }
+  // teks tersimpan memakai spasi biasa, bukan spasi tak terputus
+  if (/\u00a0/.test(t)) { bad++; console.error('spasi tak terputus:', t) }
+  // setiap angka yang diikuti satuan dibungkus utuh sehingga tidak patah baris
+  for (const m of t.matchAll(/\d[\d.,]*\s+(?:%|°|m²|mm|cm|kg|gram|liter|ml|meter|°C|jam|menit|detik|hari|juta|miliar|triliun|kali)(?![a-z])/g)) {
+    if (!unitChunks(t).some((c) => c.nw && c.t.includes(m[0]))) { bad++; console.error('angka-satuan bisa terpisah:', m[0], 'dalam', t) }
+  }
   if (/ {2}|\s[,.;:!?]|[,;:][^\s\d)]|\.[A-Za-z]/.test(t.replace(/\d[.,]\d/g, '0'))) { bad++; console.error('spasi atau tanda baca:', t) }
 }
+// rentang angka juga utuh
+ok(unitChunks('sekitar 12 sampai 20 kali per menit').some((c) => c.nw && c.t === '12 sampai 20 kali'), 'rentang dengan satuan utuh')
+ok(unitChunks('pH sekitar 1,5 sampai 3,5').some((c) => c.nw && c.t === '1,5 sampai 3,5'), 'rentang pH utuh')
+ok(unitChunks('otak 1,4 kg').map((c) => c.t).join('') === 'otak 1,4 kg', 'teks tidak berubah saat dipecah')
+// gaya huruf: nama organ memakai huruf besar hanya di awal
+for (const o of ORGANS) ok(!/\s[A-Z]/.test(o.nama), `nama ${o.nama} memakai huruf kecil setelah kata pertama`)
 ok(bad === 0, 'teks rapi')
 
 // sistem, tur, kuis, konsep, glosarium

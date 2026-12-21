@@ -29,11 +29,14 @@ export function CameraRig() {
   const interacting = useRef(false)
   const lastCmd = useRef(0)
   const tween = useRef<gsap.core.Tween | null>(null)
+  /** Tujuan kamera terakhir; perbesar dan perkecil selalu dihitung dari sini, bukan dari posisi di tengah gerak. */
+  const goal = useRef({ target: HOME_TARGET.clone(), pos: new THREE.Vector3() })
 
   const flyTo = (target: THREE.Vector3, pos: THREE.Vector3, instant = false) => {
     const c = controls.current
     if (!c) return
     const rm = reducedMotion(useStore.getState())
+    goal.current.target.copy(target); goal.current.pos.copy(pos)
     const proxy = { px: camera.position.x, py: camera.position.y, pz: camera.position.z, tx: c.target.x, ty: c.target.y, tz: c.target.z }
     tween.current?.kill()
     const apply = () => {
@@ -70,6 +73,7 @@ export function CameraRig() {
   // posisi awal
   useEffect(() => {
     const { target, pos } = homePose()
+    goal.current.target.copy(target); goal.current.pos.copy(pos)
     camera.position.copy(pos)
     if (controls.current) { controls.current.target.copy(target); controls.current.update() }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -83,13 +87,23 @@ export function CameraRig() {
     setTimeout(() => {
       const c = controls.current
       if (!c) return
-      if (cmd.cmd.kind === 'reset') { const p = homePose(); flyTo(p.target, p.pos) }
+      if (cmd.cmd.kind === 'reset') {
+        // tampilan awal utuh: sisa gerak dari seretan dihapus, zoom lensa kembali 1, pusat kembali ke tubuh
+        tween.current?.kill()
+        camInfo.tweening = false
+        if (camera.zoom !== 1) { camera.zoom = 1; camera.updateProjectionMatrix() }
+        const sd = (c as unknown as { _sphericalDelta?: { set: (a: number, b: number, c: number) => void } })._sphericalDelta
+        sd?.set(0, 0, 0)
+        const p = homePose()
+        flyTo(p.target, p.pos)
+      }
       else if (cmd.cmd.kind === 'fly') { const p = organPose(cmd.cmd.organ); flyTo(p.target, p.pos, cmd.cmd.instant) }
       else if (cmd.cmd.kind === 'view') { const p = viewPose(cmd.cmd); flyTo(p.target, p.pos) }
       else if (cmd.cmd.kind === 'zoom') {
-        const dirv = camera.position.clone().sub(c.target)
+        const from = camInfo.tweening ? goal.current : { target: c.target, pos: camera.position }
+        const dirv = from.pos.clone().sub(from.target)
         const len = THREE.MathUtils.clamp(dirv.length() * (cmd.cmd.dir > 0 ? 0.72 : 1.38), c.minDistance, c.maxDistance)
-        flyTo(c.target.clone(), c.target.clone().addScaledVector(dirv.normalize(), len))
+        flyTo(from.target.clone(), from.target.clone().addScaledVector(dirv.normalize(), len))
       }
     }, 120)
   }), []) // eslint-disable-line react-hooks/exhaustive-deps

@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import type { LayerId } from '../data/types.ts'
 
 export type MatData = {
+  key: string
   layer: LayerId
   organ?: string
   part?: string
@@ -40,6 +41,7 @@ export function mat(key: string, color: string, layer: LayerId, o: Opts = {}) {
     side: o.side ?? THREE.FrontSide,
   })
   const data: MatData = {
+    key,
     layer,
     organ: o.organ,
     part: o.part,

@@ -38,8 +38,9 @@ export function App() {
       for (const el of els) {
         const r = el.getBoundingClientRect()
         if (r.width === 0) continue
-        if (r.width < W * 0.7 && r.left > W * 0.4) cover.right = Math.max(cover.right, W - r.left)
-        else cover.bottom = Math.max(cover.bottom, H - r.top)
+        // panel tinggi di sisi kanan menutup samping; panel rendah di bawah menutup bagian bawah
+        if (r.left > W * 0.35 && (r.top < H * 0.35 || r.width < W * 0.7)) cover.right = Math.max(cover.right, W - r.left)
+        else cover.bottom = Math.max(cover.bottom, Math.min(H - r.top, H * 0.62))
       }
       const sys = document.querySelector('.systembar')?.getBoundingClientRect()
       if (sys && sys.height) cover.bottom = Math.max(cover.bottom, H - sys.top)

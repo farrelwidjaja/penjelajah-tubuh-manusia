@@ -83,7 +83,7 @@ const raw: Organ[] = [
   },
   {
     id: 'tiroid',
-    nama: 'Kelenjar Tiroid',
+    nama: 'Kelenjar tiroid',
     alias: ['tiroid', 'gondok', 'thyroid', 'kelenjar gondok'],
     layer: 'organ',
     systems: ['endokrin'],
@@ -228,7 +228,7 @@ const raw: Organ[] = [
     ],
     angka: [
       { label: 'Daya tampung', nilai: 'sekitar 1 sampai 1,5 liter, bisa meregang lebih' },
-      { label: 'Keasaman', nilai: 'pH sekitar 1,5 sampai 3,5' },
+      { label: 'Keasaman', nilai: 'pH sekitar 1,5 sampai 3,5, kira-kira seasam air perasan jeruk nipis' },
       { label: 'Lama makanan di lambung', nilai: 'sekitar 2 sampai 4 jam' },
     ],
     masalah: 'Nyeri ulu hati yang sering kambuh, muntah darah, atau tinja hitam seperti aspal perlu segera diperiksa tenaga kesehatan.',
@@ -319,7 +319,7 @@ const raw: Organ[] = [
   },
   {
     id: 'usus-halus',
-    nama: 'Usus Halus',
+    nama: 'Usus halus',
     alias: ['usus', 'small intestine', 'duodenum', 'usus dua belas jari'],
     layer: 'organ',
     systems: ['pencernaan'],
@@ -345,7 +345,7 @@ const raw: Organ[] = [
   },
   {
     id: 'usus-besar',
-    nama: 'Usus Besar',
+    nama: 'Usus besar',
     alias: ['kolon', 'colon', 'large intestine', 'usus buntu'],
     layer: 'organ',
     systems: ['pencernaan'],
@@ -371,7 +371,7 @@ const raw: Organ[] = [
   },
   {
     id: 'kandung-kemih',
-    nama: 'Kandung Kemih',
+    nama: 'Kandung kemih',
     alias: ['kantong kemih', 'bladder', 'vesika urinaria', 'kencing'],
     layer: 'organ',
     systems: ['kemih'],
@@ -397,7 +397,7 @@ const raw: Organ[] = [
   },
   {
     id: 'tengkorak',
-    nama: 'Tulang Tengkorak',
+    nama: 'Tulang tengkorak',
     alias: ['tengkorak', 'skull', 'kranium', 'tulang kepala'],
     layer: 'tulang',
     systems: ['rangka'],
@@ -423,7 +423,7 @@ const raw: Organ[] = [
   },
   {
     id: 'rusuk',
-    nama: 'Tulang Rusuk',
+    nama: 'Tulang rusuk',
     alias: ['rusuk', 'iga', 'ribs', 'tulang iga', 'sangkar dada'],
     layer: 'tulang',
     systems: ['rangka', 'pernapasan'],
@@ -449,7 +449,7 @@ const raw: Organ[] = [
   },
   {
     id: 'tulang-belakang',
-    nama: 'Tulang Belakang',
+    nama: 'Tulang belakang',
     alias: ['vertebra', 'spine', 'punggung', 'ruas tulang belakang'],
     layer: 'tulang',
     systems: ['rangka', 'saraf'],
@@ -475,7 +475,7 @@ const raw: Organ[] = [
   },
   {
     id: 'femur',
-    nama: 'Tulang Paha (Femur)',
+    nama: 'Tulang paha (femur)',
     alias: ['femur', 'tulang paha', 'paha', 'thigh bone'],
     layer: 'tulang',
     systems: ['rangka'],
@@ -501,7 +501,7 @@ const raw: Organ[] = [
   },
   {
     id: 'bisep',
-    nama: 'Otot Bisep',
+    nama: 'Otot bisep',
     alias: ['bisep', 'biceps', 'otot lengan', 'lengan atas'],
     layer: 'otot',
     systems: ['otot'],

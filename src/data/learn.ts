@@ -52,8 +52,8 @@ export const SYSTEMS: SystemInfo[] = [
   },
   {
     id: 'endokrin', nama: 'Endokrin',
-    ringkas: 'Kelenjar yang mengirim pesan kimia bernama hormon lewat darah. Pesannya lebih lambat dari saraf, tetapi efeknya bisa bertahan lama.',
-    organ: ['tiroid', 'pankreas'], lapisan: ['organ'], bagian: [],
+    ringkas: 'Kelenjar hipofisis, tiroid, adrenal, pankreas, dan kelenjar kelamin (ovarium atau testis) mengirim pesan kimia bernama hormon lewat darah. Pesannya lebih lambat dari saraf, tetapi efeknya bisa bertahan lama.',
+    organ: ['tiroid', 'pankreas'], lapisan: ['organ'], bagian: ['hipofisis', 'adrenal', 'gonad'],
   },
 ].map((s) => ({ ...s, ringkas: keepUnits(s.ringkas) })) as SystemInfo[]
 
@@ -66,12 +66,14 @@ export type TourStop = {
   organ: string
   lapisan: LayerId[]
   xray?: boolean
+  /** Sudut kamera khusus bila bingkai organ terlalu sempit. */
+  view?: { pusat: [number, number, number]; arah: [number, number, number]; ukuran: number }
 }
 
 export const TOUR: TourStop[] = ([
   { id: 'kulit', judul: 'Kulit, pelindung terluar', organ: 'kulit', lapisan: ['kulit', 'otot', 'tulang', 'organ', 'pembuluh', 'saraf'],
     teks: 'Kita mulai dari luar. Kulit adalah organ terbesar, luasnya sekitar 2 m² pada orang dewasa. Ia menahan kuman, menjaga air tubuh, dan merasakan sentuhan.' },
-  { id: 'otot', judul: 'Otot, mesin penggerak', organ: 'bisep', lapisan: ['otot', 'tulang'],
+  { id: 'otot', judul: 'Otot, mesin penggerak', organ: 'bisep', lapisan: ['otot', 'tulang'], view: { pusat: [0.12, 1.2, 0.0], arah: [0.55, 0.08, 1], ukuran: 0.3 },
     teks: 'Kulit dikupas, tampaklah otot. Otot bisep di lengan atas menekuk siku. Otot hanya bisa menarik, jadi pasangannya, trisep, yang meluruskan lengan.' },
   { id: 'tulang', judul: 'Tulang, rangka penyangga', organ: 'femur', lapisan: ['tulang'],
     teks: 'Di bawah otot ada 206 tulang. Tulang paha atau femur adalah yang terpanjang dan terkuat, sekitar seperempat tinggi badan.' },

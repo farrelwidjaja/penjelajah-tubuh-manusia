@@ -34,7 +34,6 @@ function inSystem(m: THREE.MeshStandardMaterial, sys: ReturnType<typeof useStore
   const d = md(m)
   if (d.organ && info.organ.includes(d.organ)) return true
   if (d.part && info.bagian.includes(d.part)) return true
-  if (sys === 'endokrin' && d.part === 'endokrin') return true
   return false
 }
 
@@ -56,6 +55,8 @@ export function Body() {
     for (const m of REGISTRY) {
       const d = md(m)
       let target = s.layers[d.layer] ? (s.xray ? XRAY[d.layer] : 1) : 0
+      // otak berwarna saraf hanya dipakai saat lapisan organ mati, supaya tampilan saraf tidak kosong
+      if (d.key === 'otak-saraf' && s.layers.organ) target = 0
       let dimmed = false
       if (s.system && target > 0) {
         if (!inSystem(m, s.system)) {
@@ -111,7 +112,7 @@ export function Body() {
         if (!d) return
         if (d.organ) s.select(d.organ)
         else {
-          const sys = d.part === 'tulang' ? 'rangka' : d.part === 'otot' ? 'otot' : d.part === 'pembuluh' ? 'peredaran' : d.part === 'saraf' ? 'saraf' : d.part === 'kerongkongan' ? 'pencernaan' : d.part === 'ureter' ? 'kemih' : d.part === 'endokrin' ? 'endokrin' : null
+          const sys = d.part === 'tulang' ? 'rangka' : d.part === 'otot' ? 'otot' : d.part === 'pembuluh' ? 'peredaran' : d.part === 'saraf' ? 'saraf' : d.part === 'kerongkongan' ? 'pencernaan' : d.part === 'ureter' ? 'kemih' : d.part === 'adrenal' || d.part === 'hipofisis' || d.part === 'gonad' ? 'endokrin' : null
           if (sys) s.setSystem(sys)
         }
       }}

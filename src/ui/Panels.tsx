@@ -7,6 +7,7 @@ import { closeSystem, focusOrgan } from '../state/actions.ts'
 import { useAnim } from './hooks.ts'
 import { DIGEST_STAGES } from '../three/anatomy.ts'
 import { IClose, IPlay, IPause, IReset, IFlame } from './icons.tsx'
+import { Teks } from './Teks.tsx'
 
 export function SheetHeader({ kicker, title, onClose, id }: { kicker?: string; title: string; onClose: () => void; id: string }) {
   return (
@@ -33,30 +34,30 @@ export function OrganPanel() {
   return (
     <div className="sheet-body" aria-labelledby="judul-organ">
       <SheetHeader id="judul-organ" kicker={['Lapisan ' + layer.nama.toLowerCase(), ...systems.map((n) => 'Sistem ' + n.toLowerCase())].join(' · ')} title={o.nama} onClose={() => useStore.getState().select(null)} />
-      <p className="lead">{o.fungsi}</p>
+      <p className="lead"><Teks s={o.fungsi} /></p>
       <section className="card analogi">
         <h3>Seperti apa?</h3>
-        <p>{o.analogi}</p>
+        <p><Teks s={o.analogi} /></p>
       </section>
       <section>
         <h3>Cara kerjanya</h3>
-        <ol className="steps">{o.cara.map((c, i) => <li key={i}>{c}</li>)}</ol>
+        <ol className="steps">{o.cara.map((c, i) => <li key={i}><Teks s={c} /></li>)}</ol>
       </section>
       <section>
         <h3>Angka nyata</h3>
         <dl className="facts">
           {o.angka.map((a) => (
-            <div key={a.label} className="fact"><dt>{a.label}</dt><dd>{a.nilai}</dd></div>
+            <div key={a.label} className="fact"><dt>{a.label}</dt><dd><Teks s={a.nilai} /></dd></div>
           ))}
         </dl>
       </section>
       <section className="card wow">
         <h3>Fakta unik</h3>
-        <p>{o.unik}</p>
+        <p><Teks s={o.unik} /></p>
       </section>
       <section className="card caution">
         <h3>Kalau organ ini bermasalah</h3>
-        <p>{o.masalah}</p>
+        <p><Teks s={o.masalah} /></p>
       </section>
       <MedicalNote />
       <div className="row-btns">
@@ -73,7 +74,7 @@ export function SystemPanel() {
   return (
     <div className="sheet-body" aria-labelledby="judul-sistem">
       <SheetHeader id="judul-sistem" kicker="Sistem tubuh" title={'Sistem ' + info.nama.toLowerCase()} onClose={closeSystem} />
-      <p className="lead">{info.ringkas}</p>
+      <p className="lead"><Teks s={info.ringkas} /></p>
       {info.animasi === 'darah' && <BloodControls />}
       {info.animasi === 'napas' && <BreathControls />}
       {info.animasi === 'cerna' && <DigestControls />}
@@ -108,8 +109,8 @@ function BloodControls() {
           <button key={p.id} className="seg-btn" aria-pressed={pace === p.id} onClick={() => useStore.setState({ pace: p.id })}>{p.nama}</button>
         ))}
       </div>
-      <p className="readout" aria-live="polite"><strong>{bpm}</strong><span>{'\u00a0'}detak per menit</span></p>
-      <p className="small">Target sekitar {BPM[pace]}{'\u00a0'}detak per menit. Saat bergerak, otot butuh lebih banyak oksigen, jadi jantung berdetak lebih cepat.</p>
+      <p className="readout nw" aria-live="polite"><strong>{bpm}</strong><span>{' detak per menit'}</span></p>
+      <p className="small">Target sekitar <span className="nw">{`${BPM[pace]} detak`}</span> per menit. Saat bergerak, otot butuh lebih banyak oksigen, jadi jantung berdetak lebih cepat.</p>
       <ul className="legend">
         <li><span className="sw red" />Merah: darah kaya oksigen keluar dari jantung lewat arteri.</li>
         <li><span className="sw blue" />Biru: darah miskin oksigen kembali ke jantung lewat vena.</li>
@@ -133,9 +134,9 @@ function BreathControls() {
         <button className="seg-btn" aria-pressed={breath === 'tahan'} onClick={() => set(breath === 'tahan' ? 'normal' : 'tahan')}>{breath === 'tahan' ? 'Lepaskan' : 'Tahan napas'}</button>
       </div>
       <p className="readout" aria-live="polite">
-        {breath === 'tahan' ? <><strong>{hold}</strong><span>{'\u00a0'}detik lagi menahan napas</span></> : breath === 'dalam' ? <><strong>1</strong><span>{'\u00a0'}tarikan napas dalam, pelan</span></> : <><strong>{rate}</strong><span>{'\u00a0'}napas per menit</span></>}
+        {breath === 'tahan' ? <><strong>{hold}</strong><span>{' detik lagi menahan napas'}</span></> : breath === 'dalam' ? <><strong>1</strong><span>{' tarikan napas dalam, pelan'}</span></> : <><strong>{rate}</strong><span>{' napas per menit'}</span></>}
       </p>
-      <p className="small">Saat menarik napas, diafragma turun dan mendatar sehingga paru-paru mengembang. Saat membuang napas, diafragma naik kembali. Napas biasa saat istirahat sekitar 12 sampai 20{'\u00a0'}kali per menit.</p>
+      <p className="small">Saat menarik napas, diafragma turun dan mendatar sehingga paru-paru mengembang. Saat membuang napas, diafragma naik kembali. Napas biasa saat istirahat sekitar <span className="nw">12 sampai 20 kali</span> per menit.</p>
     </section>
   )
 }
@@ -159,12 +160,12 @@ function DigestControls() {
         {DIGEST_STAGES.map((st, i) => (
           <li key={st.id} className={started && i === stage ? 'is-now' : started && (i < stage || done) ? 'is-done' : ''} aria-current={started && i === stage ? 'step' : undefined}>
             <span className="stage-name">{st.nama}</span>
-            <span className="stage-time">{st.waktu}</span>
-            <span className="stage-text">{st.teks}</span>
+            <span className="stage-time"><Teks s={st.waktu} /></span>
+            <span className="stage-text"><Teks s={st.teks} /></span>
           </li>
         ))}
       </ol>
-      <p className="small">Animasi dipercepat. Seluruh perjalanan biasanya memakan sekitar 24 sampai 72{'\u00a0'}jam.</p>
+      <p className="small">Animasi dipercepat. Seluruh perjalanan biasanya memakan sekitar <span className="nw">24 sampai 72 jam</span>.</p>
     </section>
   )
 }

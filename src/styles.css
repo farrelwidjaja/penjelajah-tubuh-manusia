@@ -21,7 +21,9 @@
   -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
   font-variant-numeric: tabular-nums;
+  word-spacing: 0.06em;
 }
+.nw { white-space: nowrap; }
 *, *::before, *::after { box-sizing: border-box; }
 html, body, #root { margin: 0; height: 100%; overflow: hidden; background: var(--bg); }
 body { overscroll-behavior: none; }
@@ -40,7 +42,8 @@ p { margin: 0; }
 
 /* ---------- topbar ---------- */
 .topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 30; display: flex; align-items: center; gap: 16px; padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top)); background: linear-gradient(to bottom, rgba(13,11,10,0.92), rgba(13,11,10,0.6) 70%, rgba(13,11,10,0)); }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 750; font-size: 18px; letter-spacing: -0.01em; white-space: nowrap; min-height: 44px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 750; font-size: 18px; letter-spacing: -0.01em; min-height: 44px; flex: none; }
+.brand-text { line-height: 1.15; }
 .brand-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--accent); color: var(--accent-ink); flex: none; }
 .top-actions { margin-left: auto; display: flex; gap: 6px; align-items: center; }
 .top-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid transparent; background: transparent; font-weight: 600; font-size: 16px; white-space: nowrap; transition: background 160ms var(--ease), border-color 160ms var(--ease); }
@@ -76,6 +79,10 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 40px; }
 .layer-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .layer-toggle { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 6px; border-radius: 10px; font-size: 16px; cursor: pointer; }
 .layer-toggle:hover { background: var(--panel-2); }
+.layer-name { flex: 1; min-width: 0; }
+.layer-state { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.layer-toggle.is-hidden .layer-name { color: var(--muted); }
+.layer-note { margin: 0; }
 .layer-toggle input { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; flex: none; }
 .sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; flex: none; }
 .sw.red { background: #ff5a4f; }
@@ -210,6 +217,10 @@ h3 { font-size: 16px; font-weight: 750; margin-bottom: 8px; color: var(--accent-
 .labels { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
 .label { position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; padding: 5px 11px; border-radius: 10px; background: rgba(13,11,10,0.86); border: 1px solid rgba(255,184,112,0.5); color: var(--text); font-size: 14px; font-weight: 650; white-space: nowrap; opacity: 0; transition: opacity 260ms var(--ease); cursor: pointer; will-change: transform; }
 .label.is-focus { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.labels.is-off { display: none; }
+.label.is-extra { border-color: rgba(242,201,76,0.55); font-weight: 600; }
+.label-line { position: absolute; left: 0; top: 0; height: 1.5px; background: rgba(255,184,112,0.75); transform-origin: 0 50%; pointer-events: none; opacity: 0; }
+.label-text { position: relative; }
 .label-dot { position: absolute; left: 0; top: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 0 2px rgba(13,11,10,0.8); pointer-events: none; }
 
 /* ---------- sambutan, muat ---------- */
@@ -217,9 +228,13 @@ h3 { font-size: 16px; font-weight: 750; margin-bottom: 8px; color: var(--accent-
 .welcome[open] { display: grid; }
 .welcome::backdrop { background: rgba(5,4,3,0.6); backdrop-filter: blur(3px); }
 .welcome h2 { font-size: 26px; }
+.model-state { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--muted); padding: 10px 12px; border-radius: 12px; background: var(--panel-2); }
+.model-state.is-ready { color: var(--text); }
+.model-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--accent); animation: beat 1s infinite; }
+.model-state.is-ready .model-dot { background: var(--ok); animation: none; }
 .tips { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
 .tips strong { color: var(--accent-2); }
-.loading { position: absolute; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 24px; background: var(--bg); transition: opacity 400ms var(--ease); }
+.loading { position: absolute; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 24px; background: radial-gradient(120% 90% at 50% 40%, #2a1e18 0%, #120e0c 55%, #0b0908 100%); transition: opacity 400ms var(--ease); }
 .loading.is-done { opacity: 0; pointer-events: none; }
 .loading-title { font-size: 22px; font-weight: 750; }
 .pulse { color: var(--accent); animation: beat 1s infinite; }
@@ -229,7 +244,8 @@ h3 { font-size: 16px; font-weight: 750; margin-bottom: 8px; color: var(--accent-
 
 /* ---------- ponsel ---------- */
 .app.is-mobile .topbar { padding: 10px 12px; gap: 8px; }
-.app.is-mobile .brand { font-size: 17px; }
+.app.is-mobile .brand { font-size: 15px; gap: 8px; flex: 1 1 auto; min-width: 0; }
+.app.is-mobile .brand-text { max-width: 8.6em; }
 .app.is-mobile .cam { right: 12px; gap: 6px; }
 .app.is-mobile .cam-btn { width: 46px; height: 46px; }
 .app.is-mobile .systembar { left: 0; right: 0; transform: none; max-width: none; border-radius: 0; border-width: 1px 0 0; bottom: 0; padding: 8px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
@@ -237,11 +253,12 @@ h3 { font-size: 16px; font-weight: 750; margin-bottom: 8px; color: var(--accent-
 .app.is-mobile .sheet-body { padding: 14px 16px 22px; gap: 16px; }
 .app.is-mobile .sheet-head { margin: -14px -16px 0; padding: 14px 16px 12px; top: -8px; }
 @media (max-width: 360px) {
-  .brand-text { font-size: 16px; }
+  .app.is-mobile .brand-mark { width: 32px; height: 32px; }
   .fact { grid-template-columns: 1fr; gap: 2px; }
   .menu-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 1100px) and (min-width: 761px) {
+  .brand-text { max-width: 8.6em; }
   .top-btn { padding: 0 10px; }
   .top-btn svg { display: none; }
 }

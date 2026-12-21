@@ -5,9 +5,10 @@ import { LAYERS } from '../data/types.ts'
 import { useStore, type Quality } from '../state/store.ts'
 import { focusOrgan, startTour, openSystem } from '../state/actions.ts'
 import { matchScore } from '../lib/search.ts'
-import { save } from '../lib/persist.ts'
+import { save, setWelcomeSeen } from '../lib/persist.ts'
 import { setSound } from '../lib/sound.ts'
 import { SheetHeader } from './Panels.tsx'
+import { Teks } from './Teks.tsx'
 import { IMap, IQuiz, IBook, IList, ISettings, ILayers } from './icons.tsx'
 
 const close = () => useStore.getState().setSheet(null)
@@ -20,7 +21,7 @@ export function OrganList() {
   ]
   return (
     <div className="sheet-body" aria-labelledby="judul-daftar">
-      <SheetHeader id="judul-daftar" kicker={`${ORGANS.length}\u00a0bagian tubuh`} title="Daftar organ" onClose={close} />
+      <SheetHeader id="judul-daftar" kicker={`${ORGANS.length} bagian tubuh`} title="Daftar organ" onClose={close} />
       <p className="lead">Pilih salah satu untuk langsung melihatnya di model dan membaca penjelasannya.</p>
       {groups.map((g) => (
         <section key={g.nama}>
@@ -68,10 +69,10 @@ export function LearnSheet() {
           <p className="small">Dari yang terkecil sampai yang terbesar: sel membentuk jaringan, jaringan membentuk organ, organ membentuk sistem organ.</p>
           {KONSEP.map((k, i) => (
             <article key={k.id} className="card concept">
-              <p className="kicker">{i + 1} dari {KONSEP.length}</p>
+              <p className="kicker">{`${i + 1} dari ${KONSEP.length}`}</p>
               <h3>{k.judul}</h3>
-              <p>{k.teks}</p>
-              <p className="small"><strong>Contoh:</strong> {k.contoh}</p>
+              <p><Teks s={k.teks} /></p>
+              <p className="small"><strong>Contoh: </strong><Teks s={k.contoh} /></p>
               {k.organ && <button className="btn" onClick={() => focusOrgan(k.organ!)}>Lihat di tubuh</button>}
             </article>
           ))}
@@ -84,7 +85,7 @@ export function LearnSheet() {
           </label>
           {terms.length ? (
             <dl className="glossary">
-              {terms.map((g) => <div key={g.kata} className="term"><dt>{g.kata}</dt><dd>{g.arti}</dd></div>)}
+              {terms.map((g) => <div key={g.kata} className="term"><dt>{g.kata}</dt><dd><Teks s={g.arti} /></dd></div>)}
             </dl>
           ) : (
             <div className="empty">
@@ -136,30 +137,30 @@ export function QuizSheet() {
       </div>
       {!done ? (
         <div className="quiz">
-          <p className="question">{q.tanya}</p>
+          <p className="question"><Teks s={q.tanya} /></p>
           <div className="options">
             {q.pilihan.map((p, k) => {
               const state = pick === null ? '' : k === q.benar ? 'is-right' : k === pick ? 'is-wrong' : 'is-dim'
               return (
                 <button key={k} className={'option ' + state} onClick={() => answer(k)} disabled={pick !== null && k !== pick && k !== q.benar} aria-pressed={pick === k}>
-                  <span className="opt-letter">{'ABCD'[k]}</span><span>{p}</span>
+                  <span className="opt-letter" aria-hidden="true">{'ABCD'[k]}</span><span className="opt-text"><Teks s={p} /></span>
                 </button>
               )
             })}
           </div>
           {pick !== null && (
             <div className={'feedback ' + (pick === q.benar ? 'ok' : 'no')} aria-live="polite">
-              <p><strong>{pick === q.benar ? 'Benar!' : 'Belum tepat.'}</strong> {q.alasan}</p>
+              <p><strong>{pick === q.benar ? 'Benar! ' : 'Belum tepat. '}</strong><Teks s={q.alasan} /></p>
               <button className="btn primary" onClick={next} autoFocus>{i + 1 < qs.length ? 'Soal berikutnya' : 'Lihat skor'}</button>
             </div>
           )}
-          <p className="small">Skor sementara: {score} benar</p>
+          <p className="small">{`Skor sementara: ${score} benar`}</p>
         </div>
       ) : (
         <div className="quiz-end">
-          <p className="big-score"><strong>{score}</strong><span>{'\u00a0'}dari {qs.length}</span></p>
+          <p className="big-score nw"><strong>{score}</strong><span>{` dari ${qs.length}`}</span></p>
           <p className="lead">{score === qs.length ? 'Sempurna! Kamu sudah mengenal tubuhmu dengan sangat baik.' : score >= qs.length * 0.7 ? 'Hebat! Tinggal sedikit lagi untuk nilai sempurna.' : score >= qs.length * 0.4 ? 'Lumayan. Coba jelajahi organnya lagi, lalu ulangi kuis.' : 'Tidak apa-apa, semua orang mulai dari sini. Ikuti tur dulu, lalu coba lagi.'}</p>
-          {best !== null && <p className="small">Skor terbaikmu di perangkat ini: {Math.max(best, score)} dari {qs.length}</p>}
+          {best !== null && <p className="small">Skor terbaikmu di perangkat ini: <span className="nw">{`${Math.max(best, score)} dari ${qs.length}`}</span></p>}
           <div className="row-btns">
             <button className="btn primary" onClick={again}>Main lagi</button>
             <button className="btn" onClick={() => { close(); startTour() }}>Ikuti tur</button>
@@ -205,6 +206,14 @@ export function SettingsSheet() {
         <p className="small">Saat dikurangi, kamera berpindah tanpa terbang, putar otomatis berhenti, dan animasi hanya berjalan saat kamu memintanya.</p>
       </section>
       <section>
+        <h3>Label nama organ</h3>
+        <label className="switch">
+          <input type="checkbox" checked={s.labels} onChange={(e) => s.setSettings({ labels: e.target.checked })} />
+          <span className="track" aria-hidden="true" />
+          <span>{s.labels ? 'Tampilkan label di model (menyala)' : 'Tampilkan label di model (mati)'}</span>
+        </label>
+      </section>
+      <section>
         <h3>Putar otomatis</h3>
         <label className="switch">
           <input type="checkbox" checked={s.autoRotate} onChange={(e) => s.setSettings({ autoRotate: e.target.checked })} />
@@ -216,7 +225,7 @@ export function SettingsSheet() {
         <h3>Data</h3>
         <div className="row-btns">
           <button className="btn" onClick={() => { useStore.setState({ quizBest: null }); save('kuis-terbaik', null) }}>Hapus skor kuis</button>
-          <button className="btn" onClick={() => { save('sambutan-dilihat', false); useStore.setState({ welcome: true, sheet: null }) }}>Tampilkan sambutan lagi</button>
+          <button className="btn" onClick={() => { setWelcomeSeen(false); useStore.setState({ welcome: true, sheet: null }) }}>Tampilkan sambutan lagi</button>
         </div>
       </section>
     </div>

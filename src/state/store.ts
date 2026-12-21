@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { LayerId, SystemId } from '../data/types.ts'
-import { load, save } from '../lib/persist.ts'
+import { load, save, welcomeSeen } from '../lib/persist.ts'
 
 export type Sheet = null | 'organ' | 'system' | 'list' | 'learn' | 'quiz' | 'settings' | 'layers' | 'menu'
 export type Quality = 'otomatis' | 'rendah' | 'sedang' | 'tinggi'
@@ -9,8 +9,8 @@ export type Breath = 'normal' | 'dalam' | 'tahan'
 
 export const BPM: Record<Pace, number> = { istirahat: 70, jalan: 100, lari: 150 }
 
-type Settings = { sound: boolean; quality: Quality; reduceMotion: boolean | null; autoRotate: boolean }
-const defaults: Settings = { sound: false, quality: 'otomatis', reduceMotion: null, autoRotate: true }
+type Settings = { sound: boolean; quality: Quality; reduceMotion: boolean | null; autoRotate: boolean; labels: boolean }
+const defaults: Settings = { sound: false, quality: 'otomatis', reduceMotion: null, autoRotate: true, labels: true }
 const stored = load<Partial<Settings>>('pengaturan', {})
 
 export type CamCmd = { kind: 'fly'; organ: string; instant?: boolean } | { kind: 'view'; pusat: [number, number, number]; arah: [number, number, number]; ukuran: number } | { kind: 'reset' } | { kind: 'zoom'; dir: 1 | -1 }
@@ -66,7 +66,7 @@ export const useStore = create<State>((set, get) => ({
   hovered: null,
   system: null,
   sheet: null,
-  welcome: !load<boolean>('sambutan-dilihat', false),
+  welcome: !welcomeSeen(),
   tour: { active: false, step: 0 },
   tourDone: false,
   pace: 'istirahat',
@@ -101,7 +101,7 @@ export const useStore = create<State>((set, get) => ({
   setSettings: (p) => {
     set(p)
     const s = get()
-    save('pengaturan', { sound: s.sound, quality: s.quality, reduceMotion: s.reduceMotion, autoRotate: s.autoRotate })
+    save('pengaturan', { sound: s.sound, quality: s.quality, reduceMotion: s.reduceMotion, autoRotate: s.autoRotate, labels: s.labels })
   },
   set: (p) => set(p),
 }))
