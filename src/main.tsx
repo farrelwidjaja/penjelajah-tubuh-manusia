@@ -1,2 +1,14 @@
+import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-createRoot(document.getElementById('root')!).render(<p>Sedang dibangun.</p>)
+import './fonts.css'
+import './styles.css'
+import { App } from './App.tsx'
+import { ErrorBoundary } from './ui/ErrorBoundary.tsx'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
+  </StrictMode>,
+)

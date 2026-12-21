@@ -1,0 +1,198 @@
+import { ORGAN_MAP } from '../data/organs.ts'
+import { SYSTEM_MAP } from '../data/learn.ts'
+import { LAYERS } from '../data/types.ts'
+import { useStore, BPM, type Pace } from '../state/store.ts'
+import { closeSystem, focusOrgan } from '../state/actions.ts'
+import { useAnim } from './hooks.ts'
+import { DIGEST_STAGES } from '../three/anatomy.ts'
+import { IClose, IPlay, IPause, IReset, IFlame } from './icons.tsx'
+
+export function SheetHeader({ kicker, title, onClose, id }: { kicker?: string; title: string; onClose: () => void; id: string }) {
+  return (
+    <header className="sheet-head">
+      <div className="sheet-titles">
+        {kicker && <p className="kicker">{kicker}</p>}
+        <h2 id={id}>{title}</h2>
+      </div>
+      <button className="icon-btn" onClick={onClose} aria-label="Tutup panel"><IClose /></button>
+    </header>
+  )
+}
+
+export function MedicalNote() {
+  return <p className="note">Bahan belajar, bukan nasihat medis. Untuk keluhan kesehatan, tanyakan pada tenaga kesehatan.</p>
+}
+
+export function OrganPanel() {
+  const id = useStore((s) => s.selected)
+  if (!id) return null
+  const o = ORGAN_MAP[id]
+  const layer = LAYERS.find((l) => l.id === o.layer)!
+  const systems = o.systems.map((sid) => SYSTEM_MAP[sid].nama)
+  return (
+    <div className="sheet-body" aria-labelledby="judul-organ">
+      <SheetHeader id="judul-organ" kicker={['Lapisan ' + layer.nama.toLowerCase(), ...systems.map((n) => 'Sistem ' + n.toLowerCase())].join(' · ')} title={o.nama} onClose={() => useStore.getState().select(null)} />
+      <p className="lead">{o.fungsi}</p>
+      <section className="card analogi">
+        <h3>Seperti apa?</h3>
+        <p>{o.analogi}</p>
+      </section>
+      <section>
+        <h3>Cara kerjanya</h3>
+        <ol className="steps">{o.cara.map((c, i) => <li key={i}>{c}</li>)}</ol>
+      </section>
+      <section>
+        <h3>Angka nyata</h3>
+        <dl className="facts">
+          {o.angka.map((a) => (
+            <div key={a.label} className="fact"><dt>{a.label}</dt><dd>{a.nilai}</dd></div>
+          ))}
+        </dl>
+      </section>
+      <section className="card wow">
+        <h3>Fakta unik</h3>
+        <p>{o.unik}</p>
+      </section>
+      <section className="card caution">
+        <h3>Kalau organ ini bermasalah</h3>
+        <p>{o.masalah}</p>
+      </section>
+      <MedicalNote />
+      <div className="row-btns">
+        <button className="btn" onClick={() => useStore.getState().cam({ kind: 'fly', organ: o.id })}>Lihat dari dekat lagi</button>
+      </div>
+    </div>
+  )
+}
+
+export function SystemPanel() {
+  const sys = useStore((s) => s.system)
+  if (!sys) return null
+  const info = SYSTEM_MAP[sys]
+  return (
+    <div className="sheet-body" aria-labelledby="judul-sistem">
+      <SheetHeader id="judul-sistem" kicker="Sistem tubuh" title={'Sistem ' + info.nama.toLowerCase()} onClose={closeSystem} />
+      <p className="lead">{info.ringkas}</p>
+      {info.animasi === 'darah' && <BloodControls />}
+      {info.animasi === 'napas' && <BreathControls />}
+      {info.animasi === 'cerna' && <DigestControls />}
+      {info.animasi === 'saraf' && <NerveControls />}
+      <section>
+        <h3>Organ di sistem ini</h3>
+        <div className="chips">
+          {info.organ.map((id) => (
+            <button key={id} className="chip" onClick={() => focusOrgan(id)}>{ORGAN_MAP[id].nama}</button>
+          ))}
+        </div>
+      </section>
+      <p className="hint">Bagian sistem ini disorot, bagian lain diredupkan.</p>
+    </div>
+  )
+}
+
+const PACES: { id: Pace; nama: string }[] = [
+  { id: 'istirahat', nama: 'Istirahat' },
+  { id: 'jalan', nama: 'Jalan' },
+  { id: 'lari', nama: 'Lari' },
+]
+
+function BloodControls() {
+  const pace = useStore((s) => s.pace)
+  const bpm = useAnim((a) => Math.round(a.bpm), 150)
+  return (
+    <section className="card anim-card">
+      <h3>Detak dan aliran darah</h3>
+      <div className="seg" role="group" aria-label="Irama jantung">
+        {PACES.map((p) => (
+          <button key={p.id} className="seg-btn" aria-pressed={pace === p.id} onClick={() => useStore.setState({ pace: p.id })}>{p.nama}</button>
+        ))}
+      </div>
+      <p className="readout" aria-live="polite"><strong>{bpm}</strong><span>{'\u00a0'}detak per menit</span></p>
+      <p className="small">Target sekitar {BPM[pace]}{'\u00a0'}detak per menit. Saat bergerak, otot butuh lebih banyak oksigen, jadi jantung berdetak lebih cepat.</p>
+      <ul className="legend">
+        <li><span className="sw red" />Merah: darah kaya oksigen keluar dari jantung lewat arteri.</li>
+        <li><span className="sw blue" />Biru: darah miskin oksigen kembali ke jantung lewat vena.</li>
+      </ul>
+      <p className="small">Darah sebenarnya tidak pernah biru. Warna biru hanya penanda yang lazim di gambar anatomi.</p>
+    </section>
+  )
+}
+
+function BreathControls() {
+  const breath = useStore((s) => s.breath)
+  const rate = useAnim((a) => a.breathRate, 200)
+  const hold = useAnim((a) => a.holdLeft, 200)
+  const set = (b: 'normal' | 'dalam' | 'tahan') => useStore.setState({ breath: b, breathT0: performance.now() / 1000 })
+  return (
+    <section className="card anim-card">
+      <h3>Napas</h3>
+      <div className="seg" role="group" aria-label="Cara bernapas">
+        <button className="seg-btn" aria-pressed={breath === 'normal'} onClick={() => set('normal')}>Biasa</button>
+        <button className="seg-btn" aria-pressed={breath === 'dalam'} onClick={() => set('dalam')}>Napas dalam</button>
+        <button className="seg-btn" aria-pressed={breath === 'tahan'} onClick={() => set(breath === 'tahan' ? 'normal' : 'tahan')}>{breath === 'tahan' ? 'Lepaskan' : 'Tahan napas'}</button>
+      </div>
+      <p className="readout" aria-live="polite">
+        {breath === 'tahan' ? <><strong>{hold}</strong><span>{'\u00a0'}detik lagi menahan napas</span></> : breath === 'dalam' ? <><strong>1</strong><span>{'\u00a0'}tarikan napas dalam, pelan</span></> : <><strong>{rate}</strong><span>{'\u00a0'}napas per menit</span></>}
+      </p>
+      <p className="small">Saat menarik napas, diafragma turun dan mendatar sehingga paru-paru mengembang. Saat membuang napas, diafragma naik kembali. Napas biasa saat istirahat sekitar 12 sampai 20{'\u00a0'}kali per menit.</p>
+    </section>
+  )
+}
+
+function DigestControls() {
+  const digest = useStore((s) => s.digest)
+  const stage = useAnim((a) => a.digestStage, 150)
+  const done = digest.t >= 5
+  const started = digest.t > 0
+  return (
+    <section className="card anim-card">
+      <h3>Perjalanan makanan</h3>
+      <div className="row-btns">
+        <button className="btn primary" onClick={() => useStore.setState({ digest: { playing: !digest.playing && !done, t: done ? 0 : digest.t } })}>
+          {digest.playing ? <><IPause size={18} /> Jeda</> : <><IPlay size={18} /> {started && !done ? 'Lanjutkan' : 'Mulai'}</>}
+        </button>
+        <button className="btn" onClick={() => useStore.setState({ digest: { playing: true, t: 0.001 } })}><IReset size={18} /> Ulangi</button>
+      </div>
+      <ol className="stages">
+        {DIGEST_STAGES.map((st, i) => (
+          <li key={st.id} className={started && i === stage ? 'is-now' : started && (i < stage || done) ? 'is-done' : ''} aria-current={started && i === stage ? 'step' : undefined}>
+            <span className="stage-name">{st.nama}</span>
+            <span className="stage-time">{st.waktu}</span>
+            <span className="stage-text">{st.teks}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="small">Animasi dipercepat. Seluruh perjalanan biasanya memakan sekitar 24 sampai 72{'\u00a0'}jam.</p>
+    </section>
+  )
+}
+
+const NERVE_TEXT = [
+  'Reseptor di kulit tangan merasakan panas dan mengirim sinyal lewat saraf lengan ke sumsum tulang belakang.',
+  'Sumsum tulang belakang langsung membalas: otot lengan diperintah menarik tangan. Inilah gerak refleks, terjadi sebelum otak sadar.',
+  'Sinyal juga naik ke otak, baru kita merasakan “aduh, panas!”.',
+  'Otak lalu mengirim perintah sadar ke tangan, misalnya mengibaskan atau meniup tangan.',
+  'Selesai. Seluruh refleks hanya butuh sepersekian detik. Animasi ini diperlambat.',
+]
+
+function NerveControls() {
+  const t0 = useStore((s) => s.nerve.t0)
+  const phase = useAnim((a) => a.nervePhase, 100)
+  return (
+    <section className="card anim-card">
+      <h3>Sinyal saraf</h3>
+      <button className="btn primary hot" onClick={() => useStore.setState({ nerve: { t0: performance.now() / 1000 } })}>
+        <IFlame size={18} /> {t0 ? 'Ulangi: sentuh benda panas' : 'Sentuh benda panas'}
+      </button>
+      <ol className="stages">
+        {NERVE_TEXT.slice(0, 4).map((tx, i) => (
+          <li key={i} className={t0 && phase === i ? 'is-now' : t0 && phase > i ? 'is-done' : ''} aria-current={t0 && phase === i ? 'step' : undefined}>
+            <span className="stage-text">{tx}</span>
+          </li>
+        ))}
+      </ol>
+      {t0 && phase === 4 && <p className="small" aria-live="polite">{NERVE_TEXT[4]}</p>}
+      <p className="small">Refleks adalah jalan pintas: sumsum tulang belakang bertindak dulu supaya tangan tidak terluka lebih parah.</p>
+    </section>
+  )
+}

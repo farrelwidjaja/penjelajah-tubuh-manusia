@@ -1,0 +1,74 @@
+import { useStore } from './store.ts'
+import { SYSTEM_MAP, TOUR } from '../data/learn.ts'
+import type { SystemId } from '../data/types.ts'
+import { save } from '../lib/persist.ts'
+import { ORGAN_MAP } from '../data/organs.ts'
+
+const SYSTEM_VIEW: Record<SystemId, string | null> = {
+  rangka: null, otot: null, saraf: null, peredaran: null,
+  pernapasan: 'paru', pencernaan: 'usus-besar', kemih: 'ginjal', endokrin: null,
+}
+
+export function openSystem(id: SystemId) {
+  const s = useStore.getState()
+  const info = SYSTEM_MAP[id]
+  if (s.tour.active) endTour(false)
+  const layers = Object.fromEntries(info.lapisan.map((l) => [l, true]))
+  s.setLayers({ ...layers, kulit: true }, true)
+  s.setXray(true)
+  s.setSystem(id)
+  useStore.setState({ digest: { playing: false, t: 0 }, nerve: { t0: null }, breath: 'normal' })
+  const view = SYSTEM_VIEW[id]
+  if (view) s.cam({ kind: 'fly', organ: view })
+  else s.cam({ kind: 'reset' })
+}
+
+export function closeSystem() {
+  const s = useStore.getState()
+  s.setSystem(null)
+  s.setLayers({ kulit: true, otot: true, tulang: true, organ: true, pembuluh: true, saraf: true })
+  s.setXray(false)
+  useStore.setState({ digest: { playing: false, t: 0 }, nerve: { t0: null }, breath: 'normal' })
+}
+
+export function startTour() {
+  const s = useStore.getState()
+  if (s.system) closeSystem()
+  useStore.setState({ tour: { active: true, step: 0 }, sheet: null, selected: null, welcome: false })
+  save('sambutan-dilihat', true)
+  goTour(0)
+}
+
+export function goTour(step: number) {
+  const stop = TOUR[step]
+  const s = useStore.getState()
+  const layers = Object.fromEntries(stop.lapisan.map((l) => [l, true]))
+  s.setLayers(layers, true)
+  s.setXray(!!stop.xray)
+  useStore.setState({ tour: { active: true, step }, selected: stop.organ, sheet: null })
+  s.cam({ kind: 'fly', organ: stop.organ })
+}
+
+export function endTour(resetView = true) {
+  const s = useStore.getState()
+  useStore.setState({ tour: { active: false, step: 0 }, selected: null })
+  s.setLayers({ kulit: true, otot: true, tulang: true, organ: true, pembuluh: true, saraf: true })
+  s.setXray(false)
+  if (resetView) s.cam({ kind: 'reset' })
+}
+
+/** Memilih organ dari daftar atau pencarian: lapisan yang menutupinya dibuka dulu. */
+export function focusOrgan(id: string) {
+  const s0 = useStore.getState()
+  if (s0.tour.active) endTour(false)
+  if (s0.system && !SYSTEM_MAP[s0.system].organ.includes(id)) closeSystem()
+  const s = useStore.getState()
+  const o = ORGAN_MAP[id]
+  if (!s.xray) {
+    if (o.layer === 'organ' && o.id !== 'mata') s.setLayers({ kulit: false, otot: false, organ: true, tulang: o.id === 'otak' ? false : s.layers.tulang })
+    else if (o.layer === 'tulang') s.setLayers({ kulit: false, otot: false, tulang: true })
+    else if (o.layer === 'otot') s.setLayers({ kulit: false, otot: true })
+    else s.setLayer(o.layer, true)
+  } else s.setLayer(o.layer, true)
+  useStore.getState().select(id)
+}

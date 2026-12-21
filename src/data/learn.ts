@@ -1,0 +1,168 @@
+import type { LayerId, SystemId } from './types.ts'
+import { keepUnits } from '../lib/text.ts'
+
+export type SystemInfo = {
+  id: SystemId
+  nama: string
+  ringkas: string
+  organ: string[]
+  /** Lapisan yang dinyalakan saat sistem dipilih. */
+  lapisan: LayerId[]
+  /** Komponen animasi yang muncul di panel sistem. */
+  animasi?: 'darah' | 'napas' | 'cerna' | 'saraf'
+  /** Kelompok bagian non-organ yang ikut disorot. */
+  bagian: string[]
+}
+
+export const SYSTEMS: SystemInfo[] = [
+  {
+    id: 'rangka', nama: 'Rangka',
+    ringkas: 'Kerangka tubuh dari 206 tulang pada orang dewasa. Menopang tubuh, melindungi organ, menjadi tempat menempel otot, dan sumsumnya membuat sel darah.',
+    organ: ['tengkorak', 'rusuk', 'tulang-belakang', 'femur'], lapisan: ['tulang'], bagian: ['tulang'],
+  },
+  {
+    id: 'otot', nama: 'Otot',
+    ringkas: 'Lebih dari 600 otot rangka yang menarik tulang supaya kita bisa bergerak. Otot selalu bekerja berpasangan karena hanya bisa menarik, tidak bisa mendorong.',
+    organ: ['bisep', 'diafragma'], lapisan: ['otot'], bagian: ['otot'],
+  },
+  {
+    id: 'saraf', nama: 'Saraf',
+    ringkas: 'Jaringan kabel sinyal tubuh. Otak dan sumsum tulang belakang menjadi pusatnya, saraf tepi menjangkau sampai ujung jari. Sinyal bisa melaju lebih dari 100 meter per detik.',
+    organ: ['otak', 'mata', 'tulang-belakang'], lapisan: ['saraf', 'organ'], animasi: 'saraf', bagian: ['saraf'],
+  },
+  {
+    id: 'peredaran', nama: 'Peredaran darah',
+    ringkas: 'Jantung memompa darah lewat arteri ke seluruh tubuh, lalu darah kembali lewat vena. Orang dewasa punya sekitar 5 liter darah yang berputar penuh kira-kira sekali per menit saat istirahat.',
+    organ: ['jantung', 'limpa'], lapisan: ['pembuluh', 'organ'], animasi: 'darah', bagian: ['pembuluh'],
+  },
+  {
+    id: 'pernapasan', nama: 'Pernapasan',
+    ringkas: 'Hidung, tenggorokan, dan paru-paru bekerja sama memasukkan oksigen dan membuang karbon dioksida. Diafragma adalah otot penggeraknya.',
+    organ: ['paru', 'diafragma', 'rusuk'], lapisan: ['organ'], animasi: 'napas', bagian: [],
+  },
+  {
+    id: 'pencernaan', nama: 'Pencernaan',
+    ringkas: 'Saluran sepanjang sekitar 9 meter dari mulut sampai anus yang memecah makanan menjadi zat yang bisa diserap darah. Hati dan pankreas menyumbang cairan pencerna.',
+    organ: ['lambung', 'usus-halus', 'usus-besar', 'hati', 'pankreas'], lapisan: ['organ'], animasi: 'cerna', bagian: ['kerongkongan'],
+  },
+  {
+    id: 'kemih', nama: 'Kemih',
+    ringkas: 'Ginjal menyaring darah dan membuat urine, ureter mengalirkannya, kandung kemih menampung, lalu uretra mengeluarkannya.',
+    organ: ['ginjal', 'kandung-kemih'], lapisan: ['organ'], bagian: ['ureter'],
+  },
+  {
+    id: 'endokrin', nama: 'Endokrin',
+    ringkas: 'Kelenjar yang mengirim pesan kimia bernama hormon lewat darah. Pesannya lebih lambat dari saraf, tetapi efeknya bisa bertahan lama.',
+    organ: ['tiroid', 'pankreas'], lapisan: ['organ'], bagian: [],
+  },
+].map((s) => ({ ...s, ringkas: keepUnits(s.ringkas) })) as SystemInfo[]
+
+export const SYSTEM_MAP = Object.fromEntries(SYSTEMS.map((s) => [s.id, s])) as Record<SystemId, SystemInfo>
+
+export type TourStop = {
+  id: string
+  judul: string
+  teks: string
+  organ: string
+  lapisan: LayerId[]
+  xray?: boolean
+}
+
+export const TOUR: TourStop[] = ([
+  { id: 'kulit', judul: 'Kulit, pelindung terluar', organ: 'kulit', lapisan: ['kulit', 'otot', 'tulang', 'organ', 'pembuluh', 'saraf'],
+    teks: 'Kita mulai dari luar. Kulit adalah organ terbesar, luasnya sekitar 2 m² pada orang dewasa. Ia menahan kuman, menjaga air tubuh, dan merasakan sentuhan.' },
+  { id: 'otot', judul: 'Otot, mesin penggerak', organ: 'bisep', lapisan: ['otot', 'tulang'],
+    teks: 'Kulit dikupas, tampaklah otot. Otot bisep di lengan atas menekuk siku. Otot hanya bisa menarik, jadi pasangannya, trisep, yang meluruskan lengan.' },
+  { id: 'tulang', judul: 'Tulang, rangka penyangga', organ: 'femur', lapisan: ['tulang'],
+    teks: 'Di bawah otot ada 206 tulang. Tulang paha atau femur adalah yang terpanjang dan terkuat, sekitar seperempat tinggi badan.' },
+  { id: 'jantung', judul: 'Jantung, pompa tanpa henti', organ: 'jantung', lapisan: ['tulang', 'organ', 'pembuluh'], xray: true,
+    teks: 'Di balik tulang rusuk, jantung seberat sekitar 300 gram berdetak sekitar 100.000 kali sehari. Lihat aliran merah keluar dan biru kembali.' },
+  { id: 'paru', judul: 'Paru-paru, pertukaran udara', organ: 'paru', lapisan: ['organ'],
+    teks: 'Paru-paru menampung sekitar 300 juta alveoli, kantong udara mungil tempat oksigen masuk ke darah. Diafragma di bawahnya menjadi penggeraknya.' },
+  { id: 'otak', judul: 'Otak, pusat kendali', organ: 'otak', lapisan: ['organ', 'saraf'],
+    teks: 'Otak seberat sekitar 1,4 kg berisi sekitar 86 miliar sel saraf. Dari sini perintah dikirim lewat sumsum tulang belakang ke seluruh tubuh.' },
+  { id: 'cerna', judul: 'Pencernaan, perjalanan makanan', organ: 'usus-halus', lapisan: ['organ'],
+    teks: 'Makanan melewati lambung, lalu usus halus sepanjang sekitar 6 meter yang menyerap zat makanan, kemudian usus besar yang menyerap air.' },
+  { id: 'ginjal', judul: 'Ginjal, saringan darah', organ: 'ginjal', lapisan: ['organ', 'pembuluh'],
+    teks: 'Dari belakang tampak dua ginjal. Setiap hari keduanya menyaring sekitar 180 liter cairan dan hanya membuang sekitar 1 sampai 2 liter sebagai urine.' },
+] as TourStop[]).map((t) => ({ ...t, teks: keepUnits(t.teks) }))
+
+export type Soal = { tanya: string; pilihan: string[]; benar: number; alasan: string }
+
+export const QUIZ: Soal[] = [
+  { tanya: 'Berapa jumlah tulang pada orang dewasa?', pilihan: ['106', '206', '306', '360'], benar: 1,
+    alasan: 'Orang dewasa punya 206 tulang. Bayi lahir dengan lebih banyak tulang, sebagian lalu menyatu.' },
+  { tanya: 'Kira-kira berapa kali jantung berdetak dalam sehari?', pilihan: ['Sekitar 10.000 kali', 'Sekitar 1 juta kali', 'Sekitar 100.000 kali', 'Sekitar 1.000 kali'], benar: 2,
+    alasan: 'Dengan sekitar 70 detak per menit, jantung berdetak sekitar 100.000 kali sehari.' },
+  { tanya: 'Organ apa yang terbesar di tubuh manusia?', pilihan: ['Hati', 'Kulit', 'Paru-paru', 'Usus halus'], benar: 1,
+    alasan: 'Kulit adalah organ terbesar, luasnya sekitar 2 m². Hati adalah organ dalam terbesar.' },
+  { tanya: 'Di mana oksigen berpindah dari udara ke darah?', pilihan: ['Di lambung', 'Di trakea', 'Di jantung', 'Di alveoli paru-paru'], benar: 3,
+    alasan: 'Pertukaran gas terjadi di alveoli, sekitar 300 juta kantong udara mungil di paru-paru.' },
+  { tanya: 'Berapa panjang usus halus bila dibentangkan?', pilihan: ['Sekitar 60 cm', 'Sekitar 6 meter', 'Sekitar 1,5 meter', 'Sekitar 15 meter'], benar: 1,
+    alasan: 'Usus halus panjangnya sekitar 6 meter. Usus besar justru lebih pendek, sekitar 1,5 meter.' },
+  { tanya: 'Apa tugas utama ginjal?', pilihan: ['Menyaring darah dan membuat urine', 'Memompa darah', 'Membuat empedu', 'Mencerna protein'], benar: 0,
+    alasan: 'Ginjal menyaring sekitar 180 liter cairan per hari dan mengeluarkan sisanya sebagai urine.' },
+  { tanya: 'Otot apa yang menjadi penggerak utama pernapasan?', pilihan: ['Bisep', 'Otot perut', 'Diafragma', 'Otot jantung'], benar: 2,
+    alasan: 'Diafragma, otot berbentuk kubah di bawah paru-paru, turun saat kita menarik napas.' },
+  { tanya: 'Kenapa otot bekerja berpasangan, seperti bisep dan trisep?', pilihan: ['Supaya lebih cepat lelah', 'Karena otot hanya bisa menarik, tidak bisa mendorong', 'Karena satu otot selalu cadangan', 'Supaya tulang tidak patah'], benar: 1,
+    alasan: 'Otot hanya bisa memendek dan menarik. Untuk gerak sebaliknya diperlukan otot pasangannya.' },
+  { tanya: 'Berapa kira-kira berat otak orang dewasa?', pilihan: ['Sekitar 400 gram', 'Sekitar 3 kg', 'Sekitar 1,4 kg', 'Sekitar 800 gram'], benar: 2,
+    alasan: 'Otak dewasa beratnya sekitar 1,3 sampai 1,4 kg dan berisi sekitar 86 miliar sel saraf.' },
+  { tanya: 'Saat tangan menyentuh benda panas, siapa yang pertama memerintahkan tangan menarik diri?', pilihan: ['Sumsum tulang belakang, lewat gerak refleks', 'Otak besar setelah berpikir', 'Jantung', 'Mata'], benar: 0,
+    alasan: 'Gerak refleks diatur sumsum tulang belakang sehingga tangan sudah menarik diri sebelum otak menyadari rasa panas.' },
+  { tanya: 'Organ mana yang bisa tumbuh kembali setelah sebagian diangkat?', pilihan: ['Jantung', 'Otak', 'Hati', 'Mata'], benar: 2,
+    alasan: 'Hati punya kemampuan tumbuh kembali yang luar biasa, sisanya bisa kembali mendekati ukuran semula.' },
+  { tanya: 'Berapa ruas tulang leher manusia?', pilihan: ['5', '7', '12', '33'], benar: 1,
+    alasan: 'Manusia punya 7 ruas tulang leher, sama dengan jerapah.' },
+].map((q) => ({ ...q, tanya: keepUnits(q.tanya), pilihan: q.pilihan.map(keepUnits), alasan: keepUnits(q.alasan) }))
+
+export type Konsep = { id: string; judul: string; teks: string; contoh: string; organ?: string }
+
+export const KONSEP: Konsep[] = [
+  { id: 'sel', judul: 'Sel', organ: 'otak',
+    teks: 'Satuan hidup terkecil. Tubuh orang dewasa tersusun dari sekitar 30 sampai 37 triliun sel dengan ratusan jenis berbeda.',
+    contoh: 'Sel saraf di otak, sel otot, sel darah merah.' },
+  { id: 'jaringan', judul: 'Jaringan', organ: 'bisep',
+    teks: 'Kumpulan sel sejenis yang bekerja bersama untuk satu tugas. Ada empat jenis utama: jaringan otot, saraf, epitel, dan ikat.',
+    contoh: 'Jaringan otot di bisep, jaringan saraf di sumsum tulang belakang.' },
+  { id: 'organ', judul: 'Organ', organ: 'jantung',
+    teks: 'Gabungan beberapa jaringan yang membentuk satu bagian dengan tugas khusus.',
+    contoh: 'Jantung tersusun dari jaringan otot, saraf, dan ikat.' },
+  { id: 'sistem', judul: 'Sistem organ', organ: 'lambung',
+    teks: 'Beberapa organ yang bekerja sama untuk satu fungsi besar. Tubuh punya sekitar 11 sistem organ.',
+    contoh: 'Lambung, usus, hati, dan pankreas membentuk sistem pencernaan.' },
+  { id: 'homeostasis', judul: 'Homeostasis', organ: 'kulit',
+    teks: 'Kemampuan tubuh menjaga keadaan di dalam tetap stabil walau keadaan di luar berubah.',
+    contoh: 'Saat kepanasan kita berkeringat supaya suhu tubuh tetap sekitar 37 °C.' },
+].map((k) => ({ ...k, teks: keepUnits(k.teks), contoh: keepUnits(k.contoh) }))
+
+export type Istilah = { kata: string; arti: string }
+
+export const GLOSARIUM: Istilah[] = [
+  { kata: 'Alveoli', arti: 'Kantong udara mungil di ujung saluran paru-paru, tempat oksigen masuk ke darah.' },
+  { kata: 'Aorta', arti: 'Arteri terbesar yang membawa darah kaya oksigen keluar dari jantung.' },
+  { kata: 'Arteri', arti: 'Pembuluh darah yang membawa darah menjauhi jantung.' },
+  { kata: 'Vena', arti: 'Pembuluh darah yang membawa darah kembali ke jantung.' },
+  { kata: 'Kapiler', arti: 'Pembuluh darah paling halus, tempat zat berpindah antara darah dan sel.' },
+  { kata: 'Bronkus', arti: 'Cabang saluran napas dari tenggorokan menuju paru-paru.' },
+  { kata: 'Empedu', arti: 'Cairan dari hati yang membantu mencerna lemak.' },
+  { kata: 'Enzim', arti: 'Zat yang mempercepat reaksi kimia, misalnya memecah makanan.' },
+  { kata: 'Hormon', arti: 'Pesan kimia yang dikirim kelenjar lewat darah ke organ lain.' },
+  { kata: 'Insulin', arti: 'Hormon dari pankreas yang membantu sel menyerap gula dari darah.' },
+  { kata: 'Kimus', arti: 'Bubur makanan yang keluar dari lambung menuju usus halus.' },
+  { kata: 'Metabolisme', arti: 'Semua proses kimia di tubuh untuk membuat dan memakai energi.' },
+  { kata: 'Nefron', arti: 'Unit penyaring mikroskopis di dalam ginjal.' },
+  { kata: 'Neuron', arti: 'Sel saraf yang menghantarkan sinyal listrik.' },
+  { kata: 'Refleks', arti: 'Gerak otomatis yang sangat cepat tanpa menunggu perintah otak besar.' },
+  { kata: 'Sumsum tulang belakang', arti: 'Berkas saraf di dalam tulang belakang yang menghubungkan otak dengan tubuh.' },
+  { kata: 'Sumsum tulang', arti: 'Jaringan lunak di dalam tulang yang membuat sel darah.' },
+  { kata: 'Tendon', arti: 'Jaringan ikat kuat yang menyambung otot ke tulang.' },
+  { kata: 'Tulang rawan', arti: 'Jaringan lentur dan licin, misalnya di ujung sendi dan daun telinga.' },
+  { kata: 'Ureter', arti: 'Saluran yang mengalirkan urine dari ginjal ke kandung kemih.' },
+  { kata: 'Vili', arti: 'Tonjolan halus seperti jari di dinding usus halus yang memperluas permukaan penyerapan.' },
+  { kata: 'Peristaltik', arti: 'Gerak meremas bergelombang yang mendorong makanan di saluran cerna.' },
+  { kata: 'Serambi', arti: 'Ruang jantung bagian atas yang menerima darah. Disebut juga atrium.' },
+  { kata: 'Bilik', arti: 'Ruang jantung bagian bawah yang memompa darah keluar. Disebut juga ventrikel.' },
+  { kata: 'Homeostasis', arti: 'Kemampuan tubuh menjaga keadaan di dalam tetap stabil.' },
+  { kata: 'Sinaps', arti: 'Titik sambung antara dua sel saraf, tempat sinyal diteruskan.' },
+].map((g) => ({ ...g, arti: keepUnits(g.arti) }))

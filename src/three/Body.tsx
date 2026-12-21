@@ -1,0 +1,121 @@
+import { useMemo, useRef } from 'react'
+import { useFrame, type ThreeEvent } from '@react-three/fiber'
+import * as THREE from 'three'
+import { bodyParts, type Part } from './bodyParts.ts'
+import { REGISTRY, md } from './materials.ts'
+import { useStore, reducedMotion } from '../state/store.ts'
+import { SYSTEM_MAP } from '../data/learn.ts'
+import type { LayerId } from '../data/types.ts'
+import { animState } from './animState.ts'
+
+const XRAY: Record<LayerId, number> = { kulit: 0.13, otot: 0.2, tulang: 0.38, organ: 1, pembuluh: 1, saraf: 1 }
+const ACCENT = new THREE.Color('#ff9f43')
+const LOCAL = new Set(['jantung', 'diafragma'])
+
+export const animGroups: Record<string, THREE.Group | null> = {}
+
+function PartMesh({ p }: { p: Part }) {
+  const pivot = p.pivot
+  if (p.anim && pivot) {
+    const local = LOCAL.has(p.anim)
+    return (
+      <group position={pivot} ref={(g) => { if (g) { const list = (g.userData.anim = p.anim); animGroups[`${p.key}`] = g; void list } }} name={`anim:${p.anim}`}>
+        <mesh geometry={p.geo} material={p.mat} renderOrder={p.order ?? 3} position={local ? [0, 0, 0] : [-pivot[0], -pivot[1], -pivot[2]]} name={p.key} />
+      </group>
+    )
+  }
+  return <mesh geometry={p.geo} material={p.mat} renderOrder={p.order ?? 3} name={p.key} />
+}
+
+/** Bagian yang ikut disorot saat sebuah sistem dipilih. */
+function inSystem(m: THREE.MeshStandardMaterial, sys: ReturnType<typeof useStore.getState>['system']) {
+  if (!sys) return true
+  const info = SYSTEM_MAP[sys]
+  const d = md(m)
+  if (d.organ && info.organ.includes(d.organ)) return true
+  if (d.part && info.bagian.includes(d.part)) return true
+  if (sys === 'endokrin' && d.part === 'endokrin') return true
+  return false
+}
+
+export function Body() {
+  const parts = useMemo(() => bodyParts(), [])
+  const root = useRef<THREE.Group>(null)
+
+  useFrame((state, dt) => {
+    const s = useStore.getState()
+    const rm = reducedMotion(s)
+    const k = 1 - Math.exp(-Math.min(dt, 0.1) * 7)
+    const t = state.clock.elapsedTime
+    const focus = s.selected
+    const hover = s.hovered
+    for (const m of REGISTRY) {
+      const d = md(m)
+      let target = s.layers[d.layer] ? (s.xray ? XRAY[d.layer] : 1) : 0
+      let dimmed = false
+      if (s.system && target > 0 && !inSystem(m, s.system)) {
+        dimmed = true
+        target = d.layer === 'kulit' ? Math.min(target, 0.08) : Math.min(target, 0.14)
+      }
+      if (s.tour.active && focus && target > 0 && d.organ !== focus && d.layer !== 'kulit' && s.xray) target = Math.min(target, d.layer === 'tulang' ? 0.35 : 1)
+      d.cur += (target - d.cur) * (s.softMode ? 1 : k)
+      if (Math.abs(target - d.cur) < 0.002) d.cur = target
+      const op = d.cur * d.alphaMul
+      const transparent = op < 0.995
+      if (m.transparent !== transparent) { m.transparent = transparent; m.needsUpdate = true }
+      m.opacity = op
+      m.depthWrite = op > 0.7
+      m.visible = op > 0.01
+      d.pickable = op > 0.42 && !dimmed
+      // sorotan
+      const isFocus = !!d.organ && d.organ === focus
+      const isHover = !!d.organ && d.organ === hover && !isFocus
+      if (isFocus) {
+        const pulse = rm ? 0.5 : 0.5 + 0.5 * Math.sin(t * 3)
+        m.emissive.copy(ACCENT).multiplyScalar(0.22 + 0.16 * pulse)
+      } else if (isHover) m.emissive.copy(ACCENT).multiplyScalar(0.14)
+      else m.emissive.copy(d.baseEmissive)
+    }
+    animState.time = t
+  })
+
+  const pick = (e: ThreeEvent<PointerEvent | MouseEvent>) => {
+    for (const hit of e.intersections) {
+      const m = (hit.object as THREE.Mesh).material as THREE.MeshStandardMaterial
+      if (!m || !m.userData) continue
+      const d = md(m)
+      if (!d.pickable) continue
+      return d
+    }
+    return null
+  }
+
+  return (
+    <group
+      ref={root}
+      name="tubuh"
+      onClick={(e) => {
+        e.stopPropagation()
+        if (e.delta > 6) return
+        const s = useStore.getState()
+        if (s.tour.active) return
+        const d = pick(e)
+        if (!d) return
+        if (d.organ) s.select(d.organ)
+        else {
+          const sys = d.part === 'tulang' ? 'rangka' : d.part === 'otot' ? 'otot' : d.part === 'pembuluh' ? 'peredaran' : d.part === 'saraf' ? 'saraf' : d.part === 'kerongkongan' ? 'pencernaan' : d.part === 'ureter' ? 'kemih' : d.part === 'endokrin' ? 'endokrin' : null
+          if (sys) s.setSystem(sys)
+        }
+      }}
+      onPointerMove={(e) => {
+        const d = pick(e)
+        const id = d?.organ ?? null
+        if (useStore.getState().hovered !== id) useStore.setState({ hovered: id })
+        document.body.style.cursor = d ? 'pointer' : ''
+      }}
+      onPointerOut={() => { useStore.setState({ hovered: null }); document.body.style.cursor = '' }}
+    >
+      {parts.map((p) => <PartMesh key={p.key} p={p} />)}
+    </group>
+  )
+}
