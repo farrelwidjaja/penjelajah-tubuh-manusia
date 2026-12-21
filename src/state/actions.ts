@@ -1,6 +1,7 @@
 import { useStore } from './store.ts'
 import { SYSTEM_MAP, TOUR } from '../data/learn.ts'
-import type { SystemId } from '../data/types.ts'
+import type { SystemId, Sex } from '../data/types.ts'
+import { save } from '../lib/persist.ts'
 import { setWelcomeSeen } from '../lib/persist.ts'
 import { ORGAN_MAP } from '../data/organs.ts'
 
@@ -11,6 +12,32 @@ const SYSTEM_VIEW: Record<SystemId, View> = {
   pencernaan: { pusat: [0, 1.15, 0.02], arah: [0.2, 0.1, 1], ukuran: 0.3 },
   kemih: { pusat: [0, 0.99, -0.02], arah: [0.3, 0.12, 1], ukuran: 0.17 },
   endokrin: { pusat: [0, 1.3, 0.02], arah: [0.25, 0.1, 1], ukuran: 0.22 },
+  reproduksi: { pusat: [0, 0.95, 0.03], arah: [0.25, 0.1, 1], ukuran: 0.2 },
+  limfatik: null,
+  indra: { pusat: [0, 1.6, 0.03], arah: [0.4, 0.1, 1], ukuran: 0.11 },
+}
+
+/** Organ ini ada di model yang sedang tampil? */
+export const inModel = (id: string, sex: Sex = useStore.getState().sex) => {
+  const o = ORGAN_MAP[id]
+  return !o || !o.sex || o.sex === sex
+}
+
+/**
+ * Ganti model laki-laki atau perempuan. Lapisan dan sistem tetap; panel organ yang tidak ada di model baru ditutup;
+ * kamera kembali menghadap depan (atau ke organ yang tetap terbuka).
+ */
+export function setSex(sex: Sex) {
+  const s = useStore.getState()
+  if (s.sex === sex) return
+  save('model', sex)
+  const keep = s.selected && inModel(s.selected, sex) ? s.selected : null
+  useStore.setState({ sex, hovered: null })
+  if (s.selected && !keep) s.select(null)
+  if (s.tour.active) { goTour(s.tour.step); return }
+  if (keep) s.cam({ kind: 'fly', organ: keep })
+  else if (s.system && SYSTEM_VIEW[s.system]) s.cam({ kind: 'view', ...SYSTEM_VIEW[s.system]! })
+  else s.cam({ kind: 'reset' })
 }
 
 export function openSystem(id: SystemId) {
@@ -55,6 +82,7 @@ export function startTour() {
 export function goTour(step: number) {
   const stop = TOUR[step]
   const s = useStore.getState()
+  if (stop.sex && stop.sex !== s.sex) { save('model', stop.sex); useStore.setState({ sex: stop.sex }) }
   const layers = Object.fromEntries(stop.lapisan.map((l) => [l, true]))
   s.setLayers(layers, true)
   s.setXray(!!stop.xray)
@@ -75,6 +103,9 @@ export function endTour(resetView = true) {
  *  sehingga organ benar-benar tampak dan keadaan lapisan tetap jujur. */
 export function focusOrgan(id: string) {
   const s0 = useStore.getState()
+  // organ milik model lain: pindah model dulu
+  const sx = ORGAN_MAP[id].sex
+  if (sx && sx !== s0.sex) { save('model', sx); useStore.setState({ sex: sx, hovered: null }) }
   if (s0.tour.active) endTour(false)
   if (s0.system && !SYSTEM_MAP[s0.system].organ.includes(id)) closeSystem()
   const s = useStore.getState()

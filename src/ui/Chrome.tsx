@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore, PEEL_ORDER } from '../state/store.ts'
-import { LAYERS, type LayerId } from '../data/types.ts'
+import { LAYERS, SEX_NAMA, type LayerId } from '../data/types.ts'
 import { SYSTEMS, SYSTEM_MAP, TOUR } from '../data/learn.ts'
 import { ORGAN_MAP } from '../data/organs.ts'
 import { searchOrgans } from '../lib/search.ts'
 import { setWelcomeSeen } from '../lib/persist.ts'
 import { Teks } from './Teks.tsx'
-import { focusOrgan, openSystem, closeSystem, startTour, goTour, endTour, resetView } from '../state/actions.ts'
+import { focusOrgan, openSystem, closeSystem, startTour, goTour, endTour, resetView, setSex } from '../state/actions.ts'
 import { IPlus, IMinus, IReset, IRotate, ISearch, IMenu, ILayers, ISettings, IHeart, IMap, IQuiz, IBook, IList, IClose, IXray } from './icons.tsx'
 
 export function TopBar({ mobile }: { mobile: boolean }) {
@@ -47,6 +47,7 @@ export function Search({ autoFocus, onDone }: { autoFocus?: boolean; onDone?: ()
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
   const res = q.trim() ? searchOrgans(q) : []
+  const sex = useStore((s) => s.sex)
   const choose = (id: string) => { focusOrgan(id); setQ(''); setOpen(false); onDone?.() }
   return (
     <div className="search" role="search">
@@ -79,7 +80,7 @@ export function Search({ autoFocus, onDone }: { autoFocus?: boolean; onDone?: ()
           {res.length ? res.map((o, i) => (
             <button key={o.id} role="option" aria-selected={i === active} className={'result' + (i === active ? ' is-active' : '')} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(o.id)}>
               <span className="result-name">{o.nama}</span>{' '}
-              <span className="result-sub">{LAYERS.find((l) => l.id === o.layer)!.nama}</span>
+              <span className="result-sub">{o.sex && o.sex !== sex ? `Ada di model ${SEX_NAMA[o.sex]}, pilih untuk berpindah` : LAYERS.find((l) => l.id === o.layer)!.nama}</span>
             </button>
           )) : (
             <div className="empty">
@@ -166,6 +167,25 @@ export function CamControls({ mobile }: { mobile: boolean }) {
       <button className="icon-btn cam-btn" aria-label="Perkecil" onClick={() => cam({ kind: 'zoom', dir: -1 })}><IMinus /></button>
       <button className="icon-btn cam-btn" aria-label="Kembalikan tampilan" onClick={resetView}><IReset /></button>
       {(!mobile || !sheet) && <button className="icon-btn cam-btn" aria-label={autoRotate ? 'Matikan putar otomatis' : 'Nyalakan putar otomatis'} aria-pressed={autoRotate} onClick={() => useStore.getState().setSettings({ autoRotate: !autoRotate })}><IRotate /></button>}
+    </div>
+  )
+}
+
+/** Sakelar model laki-laki dan perempuan, selalu terlihat di tampilan utama. */
+export function SexSwitch({ mobile }: { mobile: boolean }) {
+  const sex = useStore((s) => s.sex)
+  const sheet = useStore((s) => s.sheet)
+  const tour = useStore((s) => s.tour.active)
+  const cover = useStore((s) => s.cover)
+  if (mobile && (sheet || tour)) return null
+  const style = mobile
+    ? { left: '12px', bottom: `calc(${Math.max(cover.bottom, 64)}px + 12px)` }
+    : { top: '76px', left: `calc((100% - ${cover.right}px) / 2)`, transform: 'translateX(-50%)' }
+  return (
+    <div className="sexswitch" data-block style={style} role="group" aria-label="Pilih model tubuh">
+      {!mobile && <span className="sexswitch-note">Model</span>}
+      <button aria-pressed={sex === 'l'} onClick={() => setSex('l')}>Laki-laki</button>
+      <button aria-pressed={sex === 'p'} onClick={() => setSex('p')}>Perempuan</button>
     </div>
   )
 }

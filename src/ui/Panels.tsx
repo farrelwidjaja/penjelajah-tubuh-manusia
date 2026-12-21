@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
 import { ORGAN_MAP } from '../data/organs.ts'
 import { SYSTEM_MAP } from '../data/learn.ts'
-import { LAYERS } from '../data/types.ts'
+import { LAYERS, SEX_NAMA } from '../data/types.ts'
 import { useStore, BPM, type Pace } from '../state/store.ts'
-import { closeSystem, focusOrgan } from '../state/actions.ts'
+import { closeSystem, focusOrgan, inModel, setSex } from '../state/actions.ts'
+import { PERBEDAAN } from '../data/organsReproduksi.ts'
 import { useAnim } from './hooks.ts'
 import { DIGEST_STAGES } from '../three/anatomy.ts'
 import { IClose, IPlay, IPause, IReset, IFlame } from './icons.tsx'
@@ -43,6 +44,12 @@ export function OrganPanel() {
         <h3>Cara kerjanya</h3>
         <ol className="steps">{o.cara.map((c, i) => <li key={i}><Teks s={c} /></li>)}</ol>
       </section>
+      {o.bagian && (
+        <section>
+          <h3>Bagian-bagiannya</h3>
+          <ul className="parts">{o.bagian.map((b) => <li key={b}><Teks s={b} /></li>)}</ul>
+        </section>
+      )}
       <section>
         <h3>Angka nyata</h3>
         <dl className="facts">
@@ -51,13 +58,19 @@ export function OrganPanel() {
           ))}
         </dl>
       </section>
-      <section className="card wow">
-        <h3>Fakta unik</h3>
-        <p><Teks s={o.unik} /></p>
-      </section>
       <section className="card caution">
-        <h3>Kalau organ ini bermasalah</h3>
+        <h3>Gangguan umum dan tanda waspada</h3>
         <p><Teks s={o.masalah} /></p>
+      </section>
+      {o.jaga && (
+        <section className="card care">
+          <h3>Cara menjaga</h3>
+          <p><Teks s={o.jaga} /></p>
+        </section>
+      )}
+      <section className="card wow">
+        <h3>Fakta menarik</h3>
+        <p><Teks s={o.unik} /></p>
       </section>
       <MedicalNote />
       <div className="row-btns">
@@ -69,8 +82,10 @@ export function OrganPanel() {
 
 export function SystemPanel() {
   const sys = useStore((s) => s.system)
+  const sex = useStore((s) => s.sex)
   if (!sys) return null
   const info = SYSTEM_MAP[sys]
+  const organs = info.organ.filter((id) => inModel(id, sex))
   return (
     <div className="sheet-body" aria-labelledby="judul-sistem">
       <SheetHeader id="judul-sistem" kicker="Sistem tubuh" title={'Sistem ' + info.nama.toLowerCase()} onClose={closeSystem} />
@@ -82,11 +97,21 @@ export function SystemPanel() {
       <section>
         <h3>Organ di sistem ini</h3>
         <div className="chips">
-          {info.organ.map((id) => (
+          {organs.map((id) => (
             <button key={id} className="chip" onClick={() => focusOrgan(id)}>{ORGAN_MAP[id].nama}</button>
           ))}
         </div>
+        {sys === 'reproduksi' && <p className="small">{`Model ${SEX_NAMA[sex]} sedang tampil. `}<button className="link-btn" onClick={() => setSex(sex === 'l' ? 'p' : 'l')}>{`Lihat organ ${SEX_NAMA[sex === 'l' ? 'p' : 'l']}`}</button></p>}
       </section>
+      {sys === 'reproduksi' && (
+        <section>
+          <h3>Perbedaan laki-laki dan perempuan</h3>
+          <dl className="facts">
+            {PERBEDAAN.map((p) => <div key={p.judul} className="fact"><dt>{p.judul}</dt><dd className="plain"><Teks s={p.teks} /></dd></div>)}
+          </dl>
+          <p className="small">Angka di atas adalah rata-rata. Setiap tubuh berbeda.</p>
+        </section>
+      )}
       <p className="hint">Bagian sistem ini disorot, bagian lain diredupkan.</p>
     </div>
   )

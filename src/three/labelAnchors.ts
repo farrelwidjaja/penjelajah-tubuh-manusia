@@ -23,6 +23,17 @@ export const LABEL_AT: Record<string, V3> = {
   limpa: [0.13, 1.15, -0.04],
   tiroid: [0.0135, 1.478, 0.043],
   'kandung-kemih': [0, 0.905, 0.032],
+  testis: [0.022, 0.815, 0.07],
+  epididimis: [0.025, 0.818, 0.047],
+  'vas-deferens': [0.049, 0.9, 0.052],
+  prostat: [0.012, 0.872, 0.022],
+  penis: [0, 0.845, 0.088],
+  skrotum: [-0.026, 0.82, 0.07],
+  ovarium: [0.066, 0.924, -0.012],
+  'tuba-falopi': [0.045, 0.953, -0.006],
+  uterus: [0, 0.948, 0.0],
+  vagina: [0, 0.872, -0.002],
+  'kelenjar-susu': [0.08, 1.31, 0.1],
 }
 
 export const EXTRA_AT: Record<string, V3> = {
@@ -35,4 +46,4 @@ export const EXTRA_AT: Record<string, V3> = {
 }
 
 /** Organ yang letaknya dalam; label tampil bila titiknya tidak terhalang, dari arah mana pun. */
-export const DEEP = ['ginjal', 'pankreas', 'kandung-kemih']
+export const DEEP = ['ginjal', 'pankreas', 'kandung-kemih', 'prostat', 'uterus', 'vagina', 'tuba-falopi', 'ovarium', 'epididimis']

@@ -9,6 +9,8 @@ export type MatData = {
   cur: number
   pickable: boolean
   alphaMul: number
+  /** Hanya ada pada model laki-laki (l) atau perempuan (p). */
+  sex?: 'l' | 'p'
   baseEmissive: THREE.Color
   baseColor: THREE.Color
 }
@@ -26,6 +28,7 @@ type Opts = {
   emissiveIntensity?: number
   side?: THREE.Side
   alphaMul?: number
+  sex?: 'l' | 'p'
 }
 
 export function mat(key: string, color: string, layer: LayerId, o: Opts = {}) {
@@ -48,6 +51,7 @@ export function mat(key: string, color: string, layer: LayerId, o: Opts = {}) {
     cur: 1,
     pickable: true,
     alphaMul: o.alphaMul ?? 1,
+    sex: o.sex,
     baseEmissive: m.emissive.clone(),
     baseColor: m.color.clone(),
   }

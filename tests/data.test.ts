@@ -14,7 +14,12 @@ function ok(cond: unknown, name: string) {
 const WAJIB = ['otak', 'mata', 'jantung', 'paru', 'hati', 'lambung', 'usus-halus', 'usus-besar', 'ginjal', 'kandung-kemih', 'tengkorak', 'rusuk', 'tulang-belakang', 'femur', 'bisep', 'kulit']
 const TAMBAHAN = ['pankreas', 'limpa', 'tiroid', 'diafragma']
 for (const id of [...WAJIB, ...TAMBAHAN]) ok(ORGAN_MAP[id], `organ ${id} ada`)
-ok(ORGANS.length === 20, 'jumlah organ 20')
+ok(ORGANS.filter((o) => !o.sex).length >= 20, 'organ bersama minimal 20')
+const REPRO_L = ['testis', 'epididimis', 'vas-deferens', 'prostat', 'penis', 'skrotum']
+const REPRO_P = ['ovarium', 'tuba-falopi', 'uterus', 'vagina', 'kelenjar-susu']
+for (const id of REPRO_L) ok(ORGAN_MAP[id]?.sex === 'l', `organ laki-laki ${id}`)
+for (const id of REPRO_P) ok(ORGAN_MAP[id]?.sex === 'p', `organ perempuan ${id}`)
+for (const o of ORGANS.filter((o) => o.sex)) ok(o.bagian && o.bagian.length >= 3 && o.jaga && o.jaga.length > 20, `panel ${o.id} lengkap dengan bagian dan cara menjaga`)
 for (const o of ORGANS) {
   ok(o.fungsi.length > 20 && o.analogi.length > 20 && o.masalah.length > 20 && o.unik.length > 20, `teks ${o.id} lengkap`)
   ok(o.cara.length >= 3, `cara kerja ${o.id} minimal 3 langkah`)
@@ -33,7 +38,7 @@ ok(/2 m²/.test(all('kulit')), 'kulit sekitar 2 m²')
 
 // teks: angka dan satuan tidak terpisah, tidak ada spasi ganda atau spasi sebelum tanda baca
 const texts: string[] = []
-for (const o of ORGANS) texts.push(o.nama, o.fungsi, o.analogi, ...o.cara, ...o.angka.flatMap((a) => [a.label, a.nilai]), o.masalah, o.unik)
+for (const o of ORGANS) texts.push(o.nama, o.fungsi, o.analogi, ...o.cara, ...(o.bagian ?? []), ...o.angka.flatMap((a) => [a.label, a.nilai]), o.masalah, o.unik, ...(o.jaga ? [o.jaga] : []))
 for (const s of SYSTEMS) texts.push(s.nama, s.ringkas)
 for (const t of TOUR) texts.push(t.judul, t.teks)
 for (const q of QUIZ) texts.push(q.tanya, ...q.pilihan, q.alasan)
@@ -58,7 +63,8 @@ for (const o of ORGANS) ok(!/\s[A-Z]/.test(o.nama), `nama ${o.nama} memakai huru
 ok(bad === 0, 'teks rapi')
 
 // sistem, tur, kuis, konsep, glosarium
-ok(SYSTEMS.length === 8, '8 sistem')
+ok(SYSTEMS.length >= 9, 'minimal 9 sistem')
+ok(SYSTEMS.some((s) => s.id === 'reproduksi'), 'sistem reproduksi ada')
 for (const s of SYSTEMS) for (const id of s.organ) ok(ORGAN_MAP[id], `sistem ${s.id} merujuk organ ${id}`)
 ok(TOUR.length >= 8, 'tur minimal 8 pemberhentian')
 ok(['kulit', 'bisep', 'femur', 'jantung', 'paru', 'otak', 'usus-halus', 'ginjal'].every((id) => TOUR.some((t) => t.organ === id)), 'tur mencakup 8 topik wajib')

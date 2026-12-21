@@ -1,4 +1,4 @@
-import type { LayerId, SystemId } from './types.ts'
+import type { LayerId, SystemId, Sex } from './types.ts'
 import { keepUnits } from '../lib/text.ts'
 
 export type SystemInfo = {
@@ -53,7 +53,12 @@ export const SYSTEMS: SystemInfo[] = [
   {
     id: 'endokrin', nama: 'Endokrin',
     ringkas: 'Kelenjar hipofisis, tiroid, adrenal, pankreas, dan kelenjar kelamin (ovarium atau testis) mengirim pesan kimia bernama hormon lewat darah. Pesannya lebih lambat dari saraf, tetapi efeknya bisa bertahan lama.',
-    organ: ['tiroid', 'pankreas'], lapisan: ['organ'], bagian: ['hipofisis', 'adrenal', 'gonad'],
+    organ: ['tiroid', 'pankreas', 'testis', 'ovarium'], lapisan: ['organ'], bagian: ['hipofisis', 'adrenal'],
+  },
+  {
+    id: 'reproduksi', nama: 'Reproduksi',
+    ringkas: 'Organ yang memungkinkan manusia memiliki keturunan. Isinya berbeda pada laki-laki dan perempuan. Testis membuat sperma, ovarium melepas sel telur, dan pada perempuan rahim menjadi tempat janin tumbuh.',
+    organ: ['testis', 'epididimis', 'vas-deferens', 'prostat', 'penis', 'skrotum', 'ovarium', 'tuba-falopi', 'uterus', 'vagina', 'kelenjar-susu'], lapisan: ['organ'], bagian: [],
   },
 ].map((s) => ({ ...s, ringkas: keepUnits(s.ringkas) })) as SystemInfo[]
 
@@ -66,6 +71,8 @@ export type TourStop = {
   organ: string
   lapisan: LayerId[]
   xray?: boolean
+  /** Model yang dipakai pemberhentian ini. */
+  sex?: Sex
   /** Sudut kamera khusus bila bingkai organ terlalu sempit. */
   view?: { pusat: [number, number, number]; arah: [number, number, number]; ukuran: number }
 }

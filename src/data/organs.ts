@@ -1,6 +1,7 @@
 // Data organ. Angka diambil dari buku ajar anatomi dan fisiologi umum; bila sumbernya berbeda-beda,
 // ditulis sebagai kisaran dengan kata "sekitar".
-import type { LayerId, SystemId } from './types.ts'
+import type { LayerId, SystemId, Sex } from './types.ts'
+import { REPRODUKSI } from './organsReproduksi.ts'
 import { keepUnits } from '../lib/text.ts'
 
 export type Angka = { label: string; nilai: string }
@@ -15,6 +16,12 @@ export type Organ = {
   fungsi: string
   analogi: string
   cara: string[]
+  /** Bagian-bagian penyusun organ. */
+  bagian?: string[]
+  /** Cara menjaga kesehatannya. */
+  jaga?: string
+  /** Hanya ada pada model laki-laki (l) atau perempuan (p). */
+  sex?: Sex
   angka: Angka[]
   masalah: string
   unik: string
@@ -553,11 +560,13 @@ const raw: Organ[] = [
   },
 ]
 
-export const ORGANS: Organ[] = raw.map((o) => ({
+export const ORGANS: Organ[] = [...raw, ...REPRODUKSI].map((o) => ({
   ...o,
   fungsi: keepUnits(o.fungsi),
   analogi: keepUnits(o.analogi),
   cara: o.cara.map(keepUnits),
+  bagian: o.bagian?.map(keepUnits),
+  jaga: o.jaga ? keepUnits(o.jaga) : undefined,
   angka: o.angka.map((a) => ({ label: a.label, nilai: keepUnits(a.nilai) })),
   masalah: keepUnits(o.masalah),
   unik: keepUnits(o.unik),

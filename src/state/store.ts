@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { LayerId, SystemId } from '../data/types.ts'
+import type { LayerId, SystemId, Sex } from '../data/types.ts'
 import { load, save, welcomeSeen } from '../lib/persist.ts'
 
 export type Sheet = null | 'organ' | 'system' | 'list' | 'learn' | 'quiz' | 'settings' | 'layers' | 'menu'
@@ -18,6 +18,8 @@ export type CamCmd = { kind: 'fly'; organ: string; instant?: boolean } | { kind:
 const allLayers: Record<LayerId, boolean> = { kulit: true, otot: true, tulang: true, organ: true, pembuluh: true, saraf: true }
 
 type State = Settings & {
+  /** Model yang tampil: laki-laki atau perempuan. */
+  sex: Sex
   layers: Record<LayerId, boolean>
   xray: boolean
   selected: string | null
@@ -60,6 +62,7 @@ let camId = 0
 export const useStore = create<State>((set, get) => ({
   ...defaults,
   ...stored,
+  sex: load<Sex>('model', 'l') === 'p' ? 'p' : 'l',
   layers: { ...allLayers },
   xray: false,
   selected: null,

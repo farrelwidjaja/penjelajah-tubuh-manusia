@@ -1,5 +1,8 @@
 export type LayerId = 'kulit' | 'otot' | 'tulang' | 'organ' | 'pembuluh' | 'saraf'
-export type SystemId = 'rangka' | 'otot' | 'saraf' | 'peredaran' | 'pernapasan' | 'pencernaan' | 'kemih' | 'endokrin'
+export type SystemId = 'rangka' | 'otot' | 'saraf' | 'peredaran' | 'pernapasan' | 'pencernaan' | 'kemih' | 'endokrin' | 'reproduksi' | 'limfatik' | 'indra'
+/** Model yang ditampilkan: laki-laki (l) atau perempuan (p). */
+export type Sex = 'l' | 'p'
+export const SEX_NAMA: Record<Sex, string> = { l: 'laki-laki', p: 'perempuan' }
 
 export const LAYERS: { id: LayerId; nama: string; warna: string; urut: number }[] = [
   { id: 'kulit', nama: 'Kulit', warna: '#e0a98a', urut: 6 },

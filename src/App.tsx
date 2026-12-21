@@ -3,7 +3,7 @@ import { Scene, hasWebGL } from './three/Scene.tsx'
 import { LabelLayer } from './three/Labels.tsx'
 import { useStore } from './state/store.ts'
 import { useMedia } from './ui/hooks.ts'
-import { TopBar, LayerDock, LayerControls, CamControls, SystemBar, TourCard, Welcome, Loading } from './ui/Chrome.tsx'
+import { TopBar, LayerDock, LayerControls, CamControls, SystemBar, SexSwitch, TourCard, Welcome, Loading } from './ui/Chrome.tsx'
 import { OrganPanel, SystemPanel, SheetHeader } from './ui/Panels.tsx'
 import { OrganList, LearnSheet, QuizSheet, SettingsSheet, MenuSheet } from './ui/Learn.tsx'
 import { setSound } from './lib/sound.ts'
@@ -92,6 +92,7 @@ export function App() {
       {!mobile && <LayerDock />}
       <SystemBar mobile={mobile} />
       <CamControls mobile={mobile} />
+      <SexSwitch mobile={mobile} />
       {sheet && (
         <aside ref={sheetRef} className={'sheet sheet-' + sheet} data-block aria-label="Panel penjelasan">
           {mobile && <div className="grabber" aria-hidden="true" />}

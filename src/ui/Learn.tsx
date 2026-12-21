@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ORGANS } from '../data/organs.ts'
 import { KONSEP, GLOSARIUM, QUIZ, SYSTEMS, type Soal } from '../data/learn.ts'
-import { LAYERS } from '../data/types.ts'
+import { LAYERS, SEX_NAMA } from '../data/types.ts'
 import { useStore, type Quality } from '../state/store.ts'
 import { focusOrgan, startTour, openSystem } from '../state/actions.ts'
 import { matchScore } from '../lib/search.ts'
@@ -14,14 +14,19 @@ import { IMap, IQuiz, IBook, IList, ISettings, ILayers } from './icons.tsx'
 const close = () => useStore.getState().setSheet(null)
 
 export function OrganList() {
+  const sex = useStore((s) => s.sex)
+  const here = ORGANS.filter((o) => !o.sex || o.sex === sex)
+  const other = ORGANS.filter((o) => o.sex && o.sex !== sex)
   const groups = [
-    { nama: 'Kulit dan otot', ids: ORGANS.filter((o) => o.layer === 'kulit' || o.layer === 'otot') },
-    { nama: 'Tulang', ids: ORGANS.filter((o) => o.layer === 'tulang') },
-    { nama: 'Organ dalam', ids: ORGANS.filter((o) => o.layer === 'organ') },
-  ]
+    { nama: 'Kulit dan otot', ids: here.filter((o) => o.layer === 'kulit' || o.layer === 'otot') },
+    { nama: 'Tulang', ids: here.filter((o) => o.layer === 'tulang') },
+    { nama: 'Organ dalam', ids: here.filter((o) => o.layer === 'organ' && !o.systems.includes('reproduksi')) },
+    { nama: `Organ reproduksi ${SEX_NAMA[sex]}`, ids: here.filter((o) => o.systems.includes('reproduksi')) },
+    { nama: `Ada di model ${SEX_NAMA[sex === 'l' ? 'p' : 'l']}`, ids: other },
+  ].filter((g) => g.ids.length)
   return (
     <div className="sheet-body" aria-labelledby="judul-daftar">
-      <SheetHeader id="judul-daftar" kicker={`${ORGANS.length} bagian tubuh`} title="Daftar organ" onClose={close} />
+      <SheetHeader id="judul-daftar" kicker={`${here.length} bagian tubuh di model ${SEX_NAMA[sex]}`} title="Daftar organ" onClose={close} />
       <p className="lead">Pilih salah satu untuk langsung melihatnya di model dan membaca penjelasannya.</p>
       {groups.map((g) => (
         <section key={g.nama}>

@@ -50,13 +50,15 @@ export function Body() {
     const hover = s.hovered
     // lapisan luar yang benar-benar menutup: bagian di dalamnya tidak perlu digambar
     let skinCur = 0, muscleCur = 0
-    for (const m of REGISTRY) { const d = md(m); if (d.organ === 'kulit') skinCur = d.cur; if (d.part === 'otot') muscleCur = d.cur }
+    for (const m of REGISTRY) { const d = md(m); if (d.sex && d.sex !== s.sex) continue; if (d.organ === 'kulit') skinCur = Math.max(skinCur, d.cur); if (d.part === 'otot') muscleCur = Math.max(muscleCur, d.cur) }
     const coveredBy = !s.xray && skinCur > 0.985 ? 2 : !s.xray && muscleCur > 0.985 ? 1 : 0
     for (const m of REGISTRY) {
       const d = md(m)
       let target = s.layers[d.layer] ? (s.xray ? XRAY[d.layer] : 1) : 0
       // otak berwarna saraf hanya dipakai saat lapisan organ mati, supaya tampilan saraf tidak kosong
       if (d.key === 'otak-saraf' && s.layers.organ) target = 0
+      // bagian milik model lain tidak digambar sama sekali
+      if (d.sex && d.sex !== s.sex) target = 0
       let dimmed = false
       if (s.system && target > 0) {
         if (!inSystem(m, s.system)) {
@@ -65,7 +67,7 @@ export function Body() {
         } else if (d.layer !== 'kulit' && (d.layer !== 'tulang' || s.system === 'rangka')) target = 1 // anggota sistem tampil utuh walau mode tembus pandang menyala
       }
       if (s.tour.active && focus && target > 0 && d.organ !== focus && d.layer !== 'kulit' && s.xray) target = Math.min(target, d.layer === 'tulang' ? 0.35 : 1)
-      d.cur += (target - d.cur) * (s.softMode ? 1 : k)
+      d.cur += (target - d.cur) * (s.softMode || (d.sex && d.sex !== s.sex) || (d.sex && d.cur === 0) ? 1 : k)
       if (Math.abs(target - d.cur) < 0.002) d.cur = target
       const op = d.cur * d.alphaMul
       const transparent = op < 0.995

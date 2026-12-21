@@ -51,7 +51,7 @@ export function bodyParts(): Part[] {
   const add = (key: string, geo: THREE.BufferGeometry, m: THREE.MeshStandardMaterial, extra: Partial<Part> = {}) => parts.push({ key, geo, mat: m, ...extra })
 
   // ================= KULIT =================
-  const mKulit = mat('kulit', C.kulit, 'kulit', { organ: 'kulit', map: tx.kulit, roughness: 0.75 })
+  const mKulit = mat('kulit', C.kulit, 'kulit', { organ: 'kulit', map: tx.kulit, roughness: 0.75, sex: 'l' })
   const skin: THREE.BufferGeometry[] = []
   const eyeDirs = [new THREE.Vector3(0.36, -0.06, 0.93).normalize(), new THREE.Vector3(-0.36, -0.06, 0.93).normalize()]
   skin.push(moved(blob([0.078, 0.108, 0.098], (n) => {
@@ -64,7 +64,6 @@ export function bodyParts(): Part[] {
   }, 36, 28), J.head))
   for (const s of [1, -1] as const) skin.push(moved(blob([0.012, 0.026, 0.016]), [s * 0.078, 1.64, -0.005]))
   skin.push(limb([0, 1.44, -0.008], [0, 1.585, -0.002], 0.054, 0.05, 0, 6, 20))
-  skin.push(lathe([[0.0, 0.83], [0.11, 0.835], [0.158, 0.87], [0.168, 0.93], [0.155, 1.0], [0.142, 1.06], [0.142, 1.12], [0.153, 1.2], [0.166, 1.28], [0.176, 1.35], [0.172, 1.41], [0.13, 1.46], [0.06, 1.48], [0.0, 1.49]], 0.62, 40))
   for (const s of [1, -1] as const) {
     skin.push(moved(blob([0.062, 0.058, 0.058]), L([0.17, 1.42, -0.008], s)))
     skin.push(limb(L(J.shoulderL, s), L(J.elbowL, s), 0.05, 0.04, 0.006))
@@ -75,14 +74,23 @@ export function bodyParts(): Part[] {
     skin.push(limb(L(J.kneeL, s), L(J.ankleL, s), 0.052, 0.033, 0.012))
   }
   skin.push(...handFlesh(1, 0.0088), ...footFlesh(1))
-  add('kulit', merge(skin), mKulit, { order: 6 })
+  // badan laki-laki: bahu dan dada lebih lebar, pinggul lebih ramping, jakun menonjol di leher
+  add('kulit', merge([...skin,
+    lathe([[0.0, 0.83], [0.11, 0.835], [0.158, 0.87], [0.168, 0.93], [0.155, 1.0], [0.142, 1.06], [0.142, 1.12], [0.153, 1.2], [0.166, 1.28], [0.176, 1.35], [0.172, 1.41], [0.13, 1.46], [0.06, 1.48], [0.0, 1.49]], 0.62, 40),
+    moved(blob([0.0085, 0.012, 0.008]), [0, 1.505, 0.047]),
+  ]), mKulit, { order: 6 })
+  // badan perempuan: pinggang lebih ramping, pinggul lebih lebar, dan payudara
+  const mKulitP = mat('kulit-p', C.kulit, 'kulit', { organ: 'kulit', map: tx.kulit, roughness: 0.75, sex: 'p' })
+  add('kulit-p', merge([...skin,
+    lathe([[0.0, 0.83], [0.116, 0.835], [0.168, 0.87], [0.178, 0.93], [0.166, 1.0], [0.139, 1.06], [0.133, 1.12], [0.145, 1.2], [0.157, 1.28], [0.165, 1.35], [0.163, 1.41], [0.125, 1.46], [0.058, 1.48], [0.0, 1.49]], 0.62, 40),
+    ...([1, -1] as const).map((s) => moved(blob([0.056, 0.05, 0.04], (n) => (n.y > 0.1 ? -0.016 * (n.y - 0.1) : 0) + (n.z < -0.2 ? -0.01 : 0)), [s * 0.064, 1.295, 0.072])),
+  ]), mKulitP, { order: 6 })
 
   // ================= OTOT =================
-  const mOtot = mat('otot', C.otot, 'otot', { part: 'otot', map: tx.otot, roughness: 0.55 })
+  const mOtot = mat('otot', C.otot, 'otot', { part: 'otot', map: tx.otot, roughness: 0.55, sex: 'l' })
   const muscles: THREE.BufferGeometry[] = []
   muscles.push(moved(blob([0.07, 0.098, 0.088], (n) => (n.y < -0.15 ? -0.02 * Math.min(1, -n.y) * Math.abs(n.x) : 0)), [0, 1.645, 0.0]))
   muscles.push(limb([0, 1.44, -0.01], [0, 1.58, -0.005], 0.049, 0.045, 0, 6, 18))
-  muscles.push(lathe([[0.0, 0.84], [0.1, 0.845], [0.148, 0.88], [0.156, 0.93], [0.144, 1.0], [0.132, 1.06], [0.132, 1.12], [0.143, 1.2], [0.156, 1.28], [0.165, 1.35], [0.16, 1.41], [0.12, 1.455], [0.055, 1.475], [0.0, 1.48]], 0.6, 40))
   for (const s of [1, -1] as const) {
     muscles.push(moved(blob([0.058, 0.055, 0.054]), L([0.168, 1.415, -0.008], s))) // deltoid
     muscles.push(moved(blob([0.068, 0.05, 0.02]), L([0.07, 1.36, 0.072], s), [0.15, 0, s * -0.2])) // dada
@@ -95,7 +103,8 @@ export function bodyParts(): Part[] {
   }
   muscles.push(...handFlesh(0.9, 0.0079), ...footFlesh(0.9))
   for (let i = 0; i < 3; i++) for (const s of [1, -1] as const) muscles.push(moved(blob([0.026, 0.022, 0.012]), [s * 0.03, 1.2 - i * 0.052, 0.072 - i * 0.002]))
-  add('otot', merge(muscles), mOtot, { order: 5 })
+  add('otot', merge([...muscles, lathe([[0.0, 0.84], [0.1, 0.845], [0.148, 0.88], [0.156, 0.93], [0.144, 1.0], [0.132, 1.06], [0.132, 1.12], [0.143, 1.2], [0.156, 1.28], [0.165, 1.35], [0.16, 1.41], [0.12, 1.455], [0.055, 1.475], [0.0, 1.48]], 0.6, 40)]), mOtot, { order: 5 })
+  add('otot-p', merge([...muscles, lathe([[0.0, 0.84], [0.106, 0.845], [0.158, 0.88], [0.166, 0.93], [0.154, 1.0], [0.129, 1.06], [0.124, 1.12], [0.136, 1.2], [0.148, 1.28], [0.155, 1.35], [0.152, 1.41], [0.115, 1.455], [0.052, 1.475], [0.0, 1.48]], 0.6, 40)]), mat('otot-p', C.otot, 'otot', { part: 'otot', map: tx.otot, roughness: 0.55, sex: 'p' }), { order: 5 })
 
   const mBisep = mat('bisep', '#de5a4c', 'otot', { organ: 'bisep', map: tx.otot, roughness: 0.5 })
   const bis: THREE.BufferGeometry[] = []
@@ -209,8 +218,10 @@ export function bodyParts(): Part[] {
   // tulang kelangkang dan tulang ekor, menyambung ke ruas tulang belakang terbawah
   other.push(moved(blob([0.037, 0.05, 0.016], (n) => (n.y < 0 ? -0.022 * -n.y * Math.abs(n.x) : 0)), [0, 0.95, -0.066], [-0.3, 0, 0]))
   other.push(taperTube([[0, 0.905, -0.075], [0, 0.885, -0.07], [0, 0.872, -0.058]], (t) => 0.007 - 0.004 * t, 10, 8))
-  other.push(...handBone(), ...footBone(), ...pelvis())
+  other.push(...handBone(), ...footBone())
   add('tulang-lain', merge(other), mTulang, { order: 4 })
+  add('panggul', merge(pelvis(false)), mat('panggul', C.tulang, 'tulang', { part: 'tulang', map: tx.tulang, roughness: 0.5, sex: 'l' }), { order: 4 })
+  add('panggul-p', merge(pelvis(true)), mat('panggul-p', C.tulang, 'tulang', { part: 'tulang', map: tx.tulang, roughness: 0.5, sex: 'p' }), { order: 4 })
 
   // ================= ORGAN =================
   const tO = textures().organ
@@ -374,6 +385,30 @@ export function bodyParts(): Part[] {
 
   // kandung kemih
   add('kandung-kemih', moved(blob([0.03, 0.026, 0.025], (n) => (n.y > 0.6 ? -0.006 : 0) + (n.y < -0.7 ? -0.004 : 0)), [0, 0.904, 0.008]), mat('kandung-kemih', C.kandung, 'organ', { organ: 'kandung-kemih', roughness: 0.35 }))
+
+  // ================= REPRODUKSI =================
+  // laki-laki: dua testis di dalam skrotum, epididimis di belakang tiap testis, vas deferens naik ke panggul, prostat di bawah kandung kemih, penis
+  const rL = (key: string, color: string, extra: { alphaMul?: number } = {}) => mat(key, color, 'organ', { organ: key, roughness: 0.5, sex: 'l', ...extra })
+  const rP = (key: string, color: string, extra: { alphaMul?: number } = {}) => mat(key, color, 'organ', { organ: key, roughness: 0.5, sex: 'p', ...extra })
+  add('testis', merge(([1, -1] as const).map((s) => moved(blob([0.0115, 0.0165, 0.0125]), [s * 0.016, 0.818, 0.062], [0.15, 0, s * 0.12]))), rL('testis', '#e3aaa2'))
+  add('epididimis', merge(([1, -1] as const).map((s) => taperTube([[s * 0.017, 0.835, 0.056], [s * 0.022, 0.83, 0.05], [s * 0.024, 0.816, 0.049], [s * 0.021, 0.802, 0.053]], (t) => 0.0052 - 0.002 * t, 14, 8))), rL('epididimis', '#c9877a'))
+  add('vas-deferens', merge(([1, -1] as const).map((s) => taperTube([[s * 0.021, 0.802, 0.053], [s * 0.026, 0.82, 0.046], [s * 0.03, 0.855, 0.052], [s * 0.048, 0.9, 0.05], [s * 0.05, 0.922, 0.02], [s * 0.038, 0.918, -0.006], [s * 0.016, 0.896, -0.016], [s * 0.005, 0.878, 0.002]], () => 0.0018, 40, 6))), rL('vas-deferens', '#e6cfa4'))
+  add('prostat', moved(blob([0.016, 0.013, 0.012]), [0, 0.872, 0.013]), rL('prostat', '#c47e6c'))
+  add('penis', merge([taperTube([[0, 0.868, 0.054], [0, 0.863, 0.068], [0, 0.846, 0.077], [0, 0.828, 0.08]], () => 0.011, 20, 14), moved(blob([0.0113, 0.012, 0.0115]), [0, 0.823, 0.081])]), rL('penis', '#d49c88'))
+  add('skrotum', moved(blob([0.031, 0.026, 0.022], (n) => (n.y > 0.5 ? -0.006 : 0) + 0.002 * Math.sin(n.x * 30)), [0, 0.818, 0.062]), rL('skrotum', '#c58b78', { alphaMul: 0.45 }))
+  // perempuan: dua ovarium di dinding samping panggul, tuba falopi menjangkau dari rahim, rahim di atas dan belakang kandung kemih, vagina, kelenjar susu
+  add('ovarium', merge(([1, -1] as const).map((s) => moved(blob([0.0135, 0.0075, 0.0085]), [s * 0.054, 0.924, -0.014], [0, s * 0.4, 0]))), rP('ovarium', '#e6b2c4'))
+  add('tuba-falopi', merge(([1, -1] as const).flatMap((s) => [
+    taperTube([[s * 0.019, 0.95, -0.012], [s * 0.034, 0.953, -0.01], [s * 0.054, 0.947, -0.006], [s * 0.066, 0.934, -0.012], [s * 0.062, 0.924, -0.022]], (t) => 0.0018 + 0.0022 * t, 30, 8),
+    ...[-0.5, 0, 0.5].map((a) => taperTube([[s * 0.062, 0.924, -0.022], [s * (0.062 + 0.004 * a), 0.918 + 0.004 * a, -0.028]], () => 0.0011, 4, 5)),
+  ])), rP('tuba-falopi', '#e79eac'))
+  add('uterus', merge([moved(blob([0.024, 0.03, 0.017], (n) => (n.y < -0.3 ? -0.012 * (-n.y - 0.3) * (1 - Math.abs(n.y)) : 0)), [0, 0.935, -0.016], [0.45, 0, 0]), taperTube([[0, 0.914, -0.024], [0, 0.904, -0.026]], () => 0.009, 6, 10)]), rP('uterus', '#d67a89'))
+  add('vagina', taperTube([[0, 0.906, -0.027], [0, 0.89, -0.02], [0, 0.872, -0.008], [0, 0.856, 0.006]], (t) => 0.0095 - 0.0015 * t, 18, 12), rP('vagina', '#e296a3'))
+  add('kelenjar-susu', merge(([1, -1] as const).flatMap((s) => {
+    const g: THREE.BufferGeometry[] = [moved(blob([0.036, 0.034, 0.016]), [s * 0.062, 1.302, 0.088])]
+    for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; g.push(moved(blob([0.009, 0.008, 0.009]), [s * 0.062 + Math.cos(a) * 0.022, 1.302 + Math.sin(a) * 0.02, 0.096])) }
+    return g
+  })), rP('kelenjar-susu', '#f0c6a4'))
 
   // ================= PEMBULUH DARAH =================
   const mArteri = mat('arteri', C.arteri, 'pembuluh', { part: 'pembuluh', roughness: 0.35, emissive: '#3a0000' })

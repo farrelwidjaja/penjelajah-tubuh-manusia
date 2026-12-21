@@ -132,9 +132,11 @@ export function footBone(): THREE.BufferGeometry[] {
 export const FEMUR_HEAD: V3 = [0.082, 0.905, 0.004]
 
 /** Tulang panggul utuh: sayap tulang usus, mangkuk sendi paha yang memeluk kepala tulang paha, tulang kemaluan, dan tulang duduk. */
-export function pelvis(): THREE.BufferGeometry[] {
+/** fem: panggul perempuan lebih lebar dan lebih landai, rongganya lebih bulat, dan lengkung kemaluannya lebih lebar. */
+export function pelvis(fem = false): THREE.BufferGeometry[] {
   const g: THREE.BufferGeometry[] = []
-  const crest = along([[0.04, 1.005, -0.072], [0.085, 1.03, -0.058], [0.122, 1.02, -0.02], [0.128, 0.99, 0.018], [0.118, 0.965, 0.04]])
+  const w = fem ? 1.09 : 1
+  const crest = along(([[0.04, 1.005, -0.072], [0.085, 1.03, -0.058], [0.122, 1.02, -0.02], [0.128, 0.99, 0.018], [0.118, 0.965, 0.04]] as V3[]).map(([x, y, z]) => [x * w, fem ? y - 0.01 : y, z] as V3))
   const base = along([[0.036, 0.955, -0.064], [0.056, 0.93, -0.046], [0.072, 0.92, -0.018], [0.082, 0.918, 0.008], [0.1, 0.94, 0.034]])
   const inward = new THREE.Vector3(-1, 0, 0.35).normalize()
   g.push(slab((u, w) => {
@@ -151,10 +153,11 @@ export function pelvis(): THREE.BufferGeometry[] {
   // tulang kemaluan menuju sambungan di tengah depan
   g.push(taperTube([[0.07, 0.906, 0.018], [0.045, 0.9, 0.037], [0.012, 0.892, 0.045]], (t) => 0.0092 - 0.001 * t, 16, 10))
   // tulang duduk dan cabang bawahnya, membentuk lubang kecil di bawah sendi
-  g.push(taperTube([[0.064, 0.9, -0.016], [0.062, 0.878, -0.022], [0.058, 0.857, -0.02]], (t) => 0.0095 + 0.002 * t, 12, 10))
-  g.push(moved(blob([0.012, 0.016, 0.015]), [0.058, 0.855, -0.018]))
-  g.push(taperTube([[0.056, 0.85, -0.008], [0.044, 0.852, 0.014], [0.026, 0.865, 0.034], [0.012, 0.878, 0.044]], () => 0.0068, 16, 8))
+  const ix = fem ? 0.068 : 0.058 // tulang duduk perempuan lebih berjauhan
+  g.push(taperTube([[0.064, 0.9, -0.016], [(0.062 + ix) / 2 + 0.002, 0.878, -0.022], [ix, 0.857, -0.02]], (t) => 0.0095 + 0.002 * t, 12, 10))
+  g.push(moved(blob([0.012, 0.016, 0.015]), [ix, 0.855, -0.018]))
+  g.push(taperTube(fem ? [[ix - 0.002, 0.85, -0.008], [0.05, 0.856, 0.014], [0.03, 0.87, 0.034], [0.012, 0.88, 0.044]] : [[0.056, 0.85, -0.008], [0.044, 0.852, 0.014], [0.026, 0.865, 0.034], [0.012, 0.878, 0.044]], () => 0.0068, 16, 8))
   const out = both(g)
-  out.push(moved(blob([0.012, 0.019, 0.01]), [0, 0.886, 0.046])) // sambungan tulang kemaluan
+  out.push(moved(blob([0.012, fem ? 0.016 : 0.019, 0.01]), [0, 0.886, 0.046])) // sambungan tulang kemaluan
   return out
 }

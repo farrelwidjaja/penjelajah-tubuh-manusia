@@ -4,7 +4,7 @@
 import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { ORGANS } from '../data/organs.ts'
+import { ORGANS, ORGAN_MAP } from '../data/organs.ts'
 import { SYSTEM_MAP } from '../data/learn.ts'
 import type { LayerId, SystemId } from '../data/types.ts'
 import { useStore } from '../state/store.ts'
@@ -64,7 +64,7 @@ const lstate: Record<string, LState> = {}
 const occluded: Record<string, boolean> = {}
 let occAt = 0
 /** Bagian tipis yang tidak dianggap menghalangi label. */
-const THIN = new Set(['rusuk', 'pembuluh', 'saraf', 'tulang', 'tulang-belakang', 'ureter', 'kerongkongan', 'adrenal', 'hipofisis', 'gonad', 'diafragma'])
+const THIN = new Set(['rusuk', 'pembuluh', 'saraf', 'tulang', 'tulang-belakang', 'ureter', 'kerongkongan', 'adrenal', 'hipofisis', 'gonad', 'diafragma', 'skrotum'])
 const ray = new THREE.Raycaster()
 
 function clickLabel(l: LabelDef) {
@@ -168,6 +168,8 @@ export function LabelTracker() {
       let ok: boolean
       if (l.organ) {
         ok = (opOf[l.organ] ?? 0) > 0.4 && pickOf[l.organ] !== false
+        const sx = ORGAN_MAP[l.organ]?.sex
+        if (sx && sx !== s.sex) ok = false
         const rank = l.layer === 'kulit' ? 2 : l.layer === 'otot' ? 1 : 0
         if (l.organ === 'mata') { if (outer >= 2 && (opOf['mata'] ?? 0) < 0.4) ok = false }
         else if (rank < outer) ok = false

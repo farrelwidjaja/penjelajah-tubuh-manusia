@@ -130,6 +130,15 @@ h3 { font-size: 16px; font-weight: 750; margin-bottom: 8px; color: var(--accent-
 .analogi { border-left: 4px solid var(--accent); }
 .wow { background: linear-gradient(135deg, rgba(255,159,67,0.18), rgba(255,159,67,0.05)); border-color: rgba(255,159,67,0.45); }
 .caution { border-left: 4px solid #e5a54b; }
+.care { border-left: 4px solid #5fae7e; }
+.parts { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.parts li::marker { color: var(--accent); }
+.fact dd.plain { font-weight: 450; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 32px; }
+.sexswitch { position: absolute; z-index: 6; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(20,17,15,0.88); border: 1px solid var(--line); backdrop-filter: blur(8px); }
+.sexswitch button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: transparent; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.sexswitch button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.sexswitch-note { font-size: 13px; color: var(--muted); padding: 0 8px 0 4px; align-self: center; }
 .steps { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
 .steps li::marker { color: var(--accent); font-weight: 700; }
 .facts { margin: 0; display: grid; gap: 8px; }
