@@ -9,12 +9,12 @@ Aplikasi web interaktif berbahasa Indonesia untuk menjelajahi tubuh manusia: put
 ## Fitur
 
 - Model tubuh 3D yang bisa diputar, diperbesar, dan digeser, dengan tombol perbesar, perkecil, kembalikan tampilan, dan putar otomatis.
-- Enam lapisan yang bisa dikupas atau dinyalakan sendiri-sendiri: kulit, otot, tulang, organ dalam, pembuluh darah, dan saraf, ditambah mode tembus pandang (X-ray).
+- Enam lapisan yang bisa dikupas atau dinyalakan sendiri-sendiri: kulit, otot, tulang, organ dalam, pembuluh darah, dan saraf, ditambah mode tembus pandang (X-ray). Setiap lapisan menampilkan keadaannya (tampak, tertutup, tembus pandang, atau mati) supaya penggeser, kotak centang, dan model selalu sama.
 - 20 bagian tubuh yang bisa diklik: otak, mata, kelenjar tiroid, jantung, paru-paru, diafragma, hati, lambung, limpa, pankreas, ginjal, usus halus, usus besar, kandung kemih, tulang tengkorak, tulang rusuk, tulang belakang, tulang paha, otot bisep, dan kulit.
 - Panel tiap organ: fungsi, perumpamaan sehari-hari, cara kerja, angka nyata, fakta unik, dan tanda bila organ bermasalah (bahan belajar, bukan nasihat medis).
 - Delapan sistem tubuh: rangka, otot, saraf, peredaran darah, pernapasan, pencernaan, kemih, dan endokrin, lengkap dengan animasi detak jantung (istirahat, jalan, lari), napas dalam dan tahan napas, perjalanan makanan, serta gerak refleks saat menyentuh benda panas.
 - Tur terpandu 8 pemberhentian, kuis 12 soal dengan umpan balik, pencarian yang memaafkan salah ketik, daftar organ, kartu konsep, dan glosarium.
-- Pengaturan suara latar (mati bawaan), kualitas grafis, dan kurangi gerakan. Skor kuis dan pengaturan hanya disimpan di perangkat (localStorage).
+- Pengaturan suara latar (mati bawaan), kualitas grafis, label nama organ, putar otomatis, dan kurangi gerakan. Skor kuis, pengaturan, dan pilihan di layar sambutan hanya disimpan di perangkat (localStorage dan cookie).
 - Bila perangkat tidak bisa menampilkan WebGL, model tetap tampil lewat perender gambar sederhana.
 
 ## Teknologi

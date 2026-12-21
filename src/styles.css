@@ -254,6 +254,10 @@ h3 { font-size: 16px; font-weight: 750; margin-bottom: 8px; color: var(--accent-
 .app.is-mobile .sheet-body { padding: 14px 16px 22px; gap: 16px; }
 .app.is-mobile .sheet-head { margin: -14px -16px 0; padding: 14px 16px 12px; top: -8px; }
 @media (max-width: 360px) {
+  .welcome { padding: 18px; gap: 10px; }
+  .welcome h2 { font-size: 21px; }
+  .welcome .tips { font-size: 15px; }
+  .welcome .small { font-size: 13px; }
   .app.is-mobile .brand-mark { width: 32px; height: 32px; }
   .fact { grid-template-columns: 1fr; gap: 2px; }
   .menu-btn { min-height: 52px; padding: 8px 10px; gap: 8px; font-size: 15px; }
