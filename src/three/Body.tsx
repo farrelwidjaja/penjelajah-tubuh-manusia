@@ -57,9 +57,11 @@ export function Body() {
       const d = md(m)
       let target = s.layers[d.layer] ? (s.xray ? XRAY[d.layer] : 1) : 0
       let dimmed = false
-      if (s.system && target > 0 && !inSystem(m, s.system)) {
-        dimmed = true
-        target = d.layer === 'kulit' ? Math.min(target, 0.08) : Math.min(target, 0.14)
+      if (s.system && target > 0) {
+        if (!inSystem(m, s.system)) {
+          dimmed = true
+          target = d.layer === 'kulit' ? Math.min(target, 0.08) : Math.min(target, 0.14)
+        } else if (d.layer !== 'kulit' && (d.layer !== 'tulang' || s.system === 'rangka')) target = 1 // anggota sistem tampil utuh walau mode tembus pandang menyala
       }
       if (s.tour.active && focus && target > 0 && d.organ !== focus && d.layer !== 'kulit' && s.xray) target = Math.min(target, d.layer === 'tulang' ? 0.35 : 1)
       d.cur += (target - d.cur) * (s.softMode ? 1 : k)

@@ -165,4 +165,4 @@ export const GLOSARIUM: Istilah[] = [
   { kata: 'Bilik', arti: 'Ruang jantung bagian bawah yang memompa darah keluar. Disebut juga ventrikel.' },
   { kata: 'Homeostasis', arti: 'Kemampuan tubuh menjaga keadaan di dalam tetap stabil.' },
   { kata: 'Sinaps', arti: 'Titik sambung antara dua sel saraf, tempat sinyal diteruskan.' },
-].map((g) => ({ ...g, arti: keepUnits(g.arti) }))
+].sort((a, b) => a.kata.localeCompare(b.kata, 'id')).map((g) => ({ ...g, arti: keepUnits(g.arti) }))
