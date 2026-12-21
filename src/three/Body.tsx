@@ -8,10 +8,17 @@ import { useStore, reducedMotion } from '../state/store.ts'
 import { SYSTEM_MAP } from '../data/learn.ts'
 import type { LayerId } from '../data/types.ts'
 import { animState } from './animState.ts'
+import { LABELS } from '../ui/LabelLayer.tsx'
 
 const XRAY: Record<LayerId, number> = { kulit: 0.13, otot: 0.2, tulang: 0.38, organ: 1, pembuluh: 1, saraf: 1 }
 const ACCENT = new THREE.Color('#ff9f43')
 const LOCAL = new Set(['jantung', 'diafragma', 'paru-kiri', 'paru-kanan'])
+
+/** Organ yang menghalangi organ yang sedang difokus dari arah kamera; dibuat samar supaya organ itu terlihat. */
+const focusOcc = new Set<THREE.Material>()
+const occRay = new THREE.Raycaster()
+const THIN_OCC = new Set(['rusuk', 'diafragma', 'skrotum', 'adrenal', 'hipofisis'])
+let occCheckAt = 0
 
 export const animGroups: Record<string, THREE.Group | null> = {}
 
@@ -63,6 +70,30 @@ export function Body() {
 
   useFrame((state, dt) => {
     const s = useStore.getState()
+    const nowMs = performance.now()
+    if (nowMs - occCheckAt > 200) {
+      occCheckAt = nowMs
+      focusOcc.clear()
+      const at = s.selected ? LABELS.find((l) => l.organ === s.selected)?.at : undefined
+      if (at && root.current && s.layers.organ) {
+        const cam = state.camera.getWorldPosition(new THREE.Vector3())
+        const target = new THREE.Vector3(...at)
+        const dir = target.clone().sub(cam)
+        const len = dir.length()
+        occRay.set(cam, dir.normalize())
+        occRay.far = len - 0.01
+        const cands: THREE.Object3D[] = []
+        root.current.traverse((o) => {
+          const mesh = o as THREE.Mesh
+          if (!mesh.isMesh) return
+          const d = md(mesh.material as THREE.Material)
+          if (d.layer !== 'organ' || (d.sex && d.sex !== s.sex) || !d.organ || THIN_OCC.has(d.organ)) return
+          if (partOf(d.organ, s.selected) || partOf(s.selected, d.organ)) return
+          cands.push(o)
+        })
+        for (const h of occRay.intersectObjects(cands, false)) if (h.distance < len - 0.02) focusOcc.add((h.object as THREE.Mesh).material as THREE.Material)
+      }
+    }
     const rm = reducedMotion(s)
     const k = 1 - Math.exp(-Math.min(dt, 0.1) * 7)
     const t = state.clock.elapsedTime
@@ -86,6 +117,7 @@ export function Body() {
           target = d.layer === 'kulit' ? Math.min(target, 0.08) : Math.min(target, 0.14)
         } else if (d.layer !== 'kulit' && (d.layer !== 'tulang' || s.system === 'rangka')) target = 1 // anggota sistem tampil utuh walau mode tembus pandang menyala
       }
+      if (focusOcc.has(m) && target > 0) { target = Math.min(target, 0.16); dimmed = true }
       if (s.tour.active && focus && target > 0 && d.organ !== focus && d.layer !== 'kulit' && s.xray) target = Math.min(target, d.layer === 'tulang' ? 0.35 : 1)
       d.cur += (target - d.cur) * (s.softMode || (d.sex && d.sex !== s.sex) || (d.sex && d.cur === 0) ? 1 : k)
       if (Math.abs(target - d.cur) < 0.002) d.cur = target
