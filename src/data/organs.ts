@@ -454,7 +454,7 @@ const raw: Organ[] = [
     layer: 'tulang',
     systems: ['rangka', 'saraf'],
     fungsi: 'Menopang tubuh tetap tegak, memungkinkan membungkuk dan memutar, dan melindungi sumsum tulang belakang.',
-    analogi: 'Seperti tumpukan gulungan benang yang diberi bantalan karet di antaranya: kokoh tetapi bisa melengkung.',
+    analogi: 'Seperti tumpukan cincin tebal yang diselipi bantalan karet di antaranya: kokoh tetapi tetap bisa melengkung.',
     cara: [
       'Ruas-ruas tulang tersusun dari leher sampai tulang ekor.',
       'Bantalan tulang rawan di antara ruas meredam guncangan.',

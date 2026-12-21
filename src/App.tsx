@@ -50,7 +50,9 @@ export function App() {
       if (Math.abs(prev.right - cover.right) > 2 || Math.abs(prev.bottom - cover.bottom) > 2 || Math.abs(prev.left - cover.left) > 2 || Math.abs(prev.top - cover.top) > 2) {
         useStore.setState({ cover })
         const s = useStore.getState()
-        if (s.selected && Math.abs(prev.bottom - cover.bottom) + Math.abs(prev.right - cover.right) > 40) s.cam({ kind: 'fly', organ: s.selected })
+        const moved = Math.abs(prev.bottom - cover.bottom) + Math.abs(prev.right - cover.right) > 40
+        if (moved && s.selected) s.cam({ kind: 'fly', organ: s.selected })
+        else if (moved && !s.system && !s.tour.active) s.cam({ kind: 'reset' })
       }
     }
     measure()

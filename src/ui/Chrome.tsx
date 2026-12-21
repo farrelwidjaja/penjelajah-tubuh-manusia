@@ -36,7 +36,7 @@ export function TopBar({ mobile }: { mobile: boolean }) {
           </>
         )}
       </nav>
-      {mobile && searchOpen && <div className="search-pop"><Search autoFocus onDone={() => setSearchOpen(false)} /></div>}
+      {mobile && searchOpen && <div className="search-pop" data-block><Search autoFocus onDone={() => setSearchOpen(false)} /></div>}
     </header>
   )
 }
