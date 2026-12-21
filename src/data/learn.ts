@@ -42,7 +42,7 @@ export const SYSTEMS: SystemInfo[] = [
   },
   {
     id: 'pencernaan', nama: 'Pencernaan',
-    ringkas: 'Saluran sepanjang sekitar 9 meter dari mulut sampai anus yang memecah makanan menjadi zat yang bisa diserap darah. Hati dan pankreas menyumbang cairan pencerna.',
+    ringkas: 'Saluran sepanjang sekitar 9 meter bila dibentangkan, dari mulut sampai anus yang memecah makanan menjadi zat yang bisa diserap darah. Hati dan pankreas menyumbang cairan pencerna.',
     organ: ['lambung', 'usus-halus', 'usus-besar', 'hati', 'pankreas'], lapisan: ['organ'], animasi: 'cerna', bagian: ['kerongkongan'],
   },
   {

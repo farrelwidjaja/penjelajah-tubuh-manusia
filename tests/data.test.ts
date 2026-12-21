@@ -1,0 +1,78 @@
+// Uji data dan logika tanpa browser: node --experimental-strip-types tests/data.test.ts
+import { ORGANS, ORGAN_MAP } from '../src/data/organs.ts'
+import { SYSTEMS, TOUR, QUIZ, KONSEP, GLOSARIUM } from '../src/data/learn.ts'
+import { searchOrgans } from '../src/lib/search.ts'
+
+let pass = 0
+let fail = 0
+function ok(cond: unknown, name: string) {
+  if (cond) pass++
+  else { fail++; console.error('GAGAL:', name) }
+}
+
+const WAJIB = ['otak', 'mata', 'jantung', 'paru', 'hati', 'lambung', 'usus-halus', 'usus-besar', 'ginjal', 'kandung-kemih', 'tengkorak', 'rusuk', 'tulang-belakang', 'femur', 'bisep', 'kulit']
+const TAMBAHAN = ['pankreas', 'limpa', 'tiroid', 'diafragma']
+for (const id of [...WAJIB, ...TAMBAHAN]) ok(ORGAN_MAP[id], `organ ${id} ada`)
+ok(ORGANS.length === 20, 'jumlah organ 20')
+for (const o of ORGANS) {
+  ok(o.fungsi.length > 20 && o.analogi.length > 20 && o.masalah.length > 20 && o.unik.length > 20, `teks ${o.id} lengkap`)
+  ok(o.cara.length >= 3, `cara kerja ${o.id} minimal 3 langkah`)
+  ok(o.angka.length >= 3, `angka ${o.id} minimal 3`)
+  ok(o.analogi.toLowerCase().startsWith('seperti'), `analogi ${o.id} diawali "Seperti"`)
+}
+
+// angka acuan dari spesifikasi
+const all = (id: string) => ORGAN_MAP[id].angka.map((a) => a.nilai).join(' ')
+ok(/300\u00a0gram/.test(all('jantung')) && /100\.000\u00a0kali sehari/.test(all('jantung')), 'jantung 300 gram, 100.000 kali sehari')
+ok(/1,4\u00a0kg/.test(all('otak')), 'otak sekitar 1,4 kg')
+ok(/300\u00a0juta/.test(all('paru')), 'paru 300 juta alveoli')
+ok(/6\u00a0meter/.test(all('usus-halus')), 'usus halus 6 meter')
+ok(/206/.test(all('femur')), '206 tulang')
+ok(/2\u00a0m²/.test(all('kulit')), 'kulit sekitar 2 m²')
+
+// teks: angka dan satuan tidak terpisah, tidak ada spasi ganda atau spasi sebelum tanda baca
+const texts: string[] = []
+for (const o of ORGANS) texts.push(o.nama, o.fungsi, o.analogi, ...o.cara, ...o.angka.flatMap((a) => [a.label, a.nilai]), o.masalah, o.unik)
+for (const s of SYSTEMS) texts.push(s.nama, s.ringkas)
+for (const t of TOUR) texts.push(t.judul, t.teks)
+for (const q of QUIZ) texts.push(q.tanya, ...q.pilihan, q.alasan)
+for (const k of KONSEP) texts.push(k.judul, k.teks, k.contoh)
+for (const g of GLOSARIUM) texts.push(g.kata, g.arti)
+const units = /\d (?:%|°|m²|mm|cm|kg|gram|liter|ml|meter|°C|jam|menit|detik|hari|juta|miliar|triliun|kali)(?![a-z])/
+let bad = 0
+for (const t of texts) {
+  if (units.test(t)) { bad++; console.error('angka-satuan terpisah:', t) }
+  if (/ {2}|\s[,.;:!?]|[,;:][^\s\d)]|\.[A-Za-z]/.test(t.replace(/\d[.,]\d/g, '0'))) { bad++; console.error('spasi atau tanda baca:', t) }
+}
+ok(bad === 0, 'teks rapi')
+
+// sistem, tur, kuis, konsep, glosarium
+ok(SYSTEMS.length === 8, '8 sistem')
+for (const s of SYSTEMS) for (const id of s.organ) ok(ORGAN_MAP[id], `sistem ${s.id} merujuk organ ${id}`)
+ok(TOUR.length >= 8, 'tur minimal 8 pemberhentian')
+ok(['kulit', 'bisep', 'femur', 'jantung', 'paru', 'otak', 'usus-halus', 'ginjal'].every((id) => TOUR.some((t) => t.organ === id)), 'tur mencakup 8 topik wajib')
+ok(QUIZ.length >= 10, 'kuis minimal 10 soal')
+for (const q of QUIZ) ok(q.benar >= 0 && q.benar < q.pilihan.length && new Set(q.pilihan).size === q.pilihan.length && q.alasan.length > 20, `soal "${q.tanya}" valid`)
+const pos = QUIZ.map((q) => q.benar)
+ok(new Set(pos).size >= 3, 'posisi jawaban benar tersebar')
+ok(KONSEP.map((k) => k.id).join() === 'sel,jaringan,organ,sistem,homeostasis', '5 kartu konsep')
+ok(GLOSARIUM.length >= 20, 'glosarium minimal 20 istilah')
+
+// pencarian toleran salah ketik
+const first = (q: string) => searchOrgans(q)[0]?.id
+ok(first('jntung') === 'jantung', 'jntung -> jantung')
+ok(first('paru') === 'paru', 'paru -> paru-paru')
+ok(first('ginjl') === 'ginjal', 'ginjl -> ginjal')
+ok(first('otka') === 'otak', 'otka -> otak')
+ok(first('lambng') === 'lambung', 'lambng -> lambung')
+ok(first('usus besr') === 'usus-besar', 'usus besr -> usus besar')
+ok(first('tulang belakng') === 'tulang-belakang', 'tulang belakng')
+ok(first('femur') === 'femur', 'femur')
+ok(first('bisep') === 'bisep', 'bisep')
+ok(first('Kandung kemih') === 'kandung-kemih', 'kandung kemih')
+ok(first('tengkorak') === 'tengkorak', 'tengkorak')
+ok(first('pankreas') === 'pankreas', 'pankreas')
+for (const w of ['kulkas', 'xyzzy', 'mobil', 'qwerty', 'asdf', 'pesawat']) ok(searchOrgans(w).length === 0, `"${w}" tidak menemukan apa-apa`)
+
+console.log(`${pass} lulus, ${fail} gagal`)
+if (fail) process.exit(1)

@@ -10,7 +10,7 @@ import { animState } from './animState.ts'
 
 const XRAY: Record<LayerId, number> = { kulit: 0.13, otot: 0.2, tulang: 0.38, organ: 1, pembuluh: 1, saraf: 1 }
 const ACCENT = new THREE.Color('#ff9f43')
-const LOCAL = new Set(['jantung', 'diafragma'])
+const LOCAL = new Set(['jantung', 'diafragma', 'paru-kiri', 'paru-kanan'])
 
 export const animGroups: Record<string, THREE.Group | null> = {}
 
@@ -49,6 +49,10 @@ export function Body() {
     const t = state.clock.elapsedTime
     const focus = s.selected
     const hover = s.hovered
+    // lapisan luar yang benar-benar menutup: bagian di dalamnya tidak perlu digambar
+    let skinCur = 0, muscleCur = 0
+    for (const m of REGISTRY) { const d = md(m); if (d.organ === 'kulit') skinCur = d.cur; if (d.part === 'otot') muscleCur = d.cur }
+    const coveredBy = !s.xray && skinCur > 0.985 ? 2 : !s.xray && muscleCur > 0.985 ? 1 : 0
     for (const m of REGISTRY) {
       const d = md(m)
       let target = s.layers[d.layer] ? (s.xray ? XRAY[d.layer] : 1) : 0
@@ -65,7 +69,9 @@ export function Body() {
       if (m.transparent !== transparent) { m.transparent = transparent; m.needsUpdate = true }
       m.opacity = op
       m.depthWrite = op > 0.7
-      m.visible = op > 0.01
+      const rank = d.layer === 'kulit' ? 2 : d.layer === 'otot' ? 1 : 0
+      const hidden = rank < coveredBy && d.organ !== 'mata'
+      m.visible = op > 0.01 && !hidden
       d.pickable = op > 0.42 && !dimmed
       // sorotan
       const isFocus = !!d.organ && d.organ === focus

@@ -86,7 +86,7 @@ export function bodyParts(): Part[] {
   muscles.push(lathe([[0.0, 0.84], [0.1, 0.845], [0.148, 0.88], [0.156, 0.93], [0.144, 1.0], [0.132, 1.06], [0.132, 1.12], [0.143, 1.2], [0.156, 1.28], [0.165, 1.35], [0.16, 1.41], [0.12, 1.455], [0.055, 1.475], [0.0, 1.48]], 0.6, 40))
   for (const s of [1, -1] as const) {
     muscles.push(moved(blob([0.058, 0.055, 0.054]), L([0.168, 1.415, -0.008], s))) // deltoid
-    muscles.push(moved(blob([0.07, 0.05, 0.022]), L([0.07, 1.36, 0.085], s), [0.15, 0, s * -0.2])) // dada
+    muscles.push(moved(blob([0.068, 0.05, 0.02]), L([0.07, 1.36, 0.072], s), [0.15, 0, s * -0.2])) // dada
     muscles.push(limb(L(J.shoulderL, s), L(J.elbowL, s), 0.044, 0.035, 0.004))
     muscles.push(limb(L(J.elbowL, s), L(J.wristL, s), 0.036, 0.022, 0.008))
     muscles.push(moved(blob([0.016, 0.045, 0.03]), L(J.handL, s), [0.05, 0, s * 0.18]))
@@ -94,7 +94,7 @@ export function bodyParts(): Part[] {
     muscles.push(limb(L(J.kneeL, s), L(J.ankleL, s), 0.046, 0.026, 0.016))
     muscles.push(moved(blob([0.036, 0.026, 0.11]), L([0.105, 0.035, 0.045], s)))
   }
-  for (let i = 0; i < 3; i++) for (const s of [1, -1] as const) muscles.push(moved(blob([0.026, 0.022, 0.012]), [s * 0.03, 1.2 - i * 0.052, 0.082 - i * 0.002]))
+  for (let i = 0; i < 3; i++) for (const s of [1, -1] as const) muscles.push(moved(blob([0.026, 0.022, 0.012]), [s * 0.03, 1.2 - i * 0.052, 0.072 - i * 0.002]))
   add('otot', merge(muscles), mOtot, { order: 5 })
 
   const mBisep = mat('bisep', '#cc4a42', 'otot', { organ: 'bisep', map: tx.otot, roughness: 0.5 })
