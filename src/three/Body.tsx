@@ -118,6 +118,8 @@ export function Body() {
         } else if (d.layer !== 'kulit' && (d.layer !== 'tulang' || s.system === 'rangka')) target = 1 // anggota sistem tampil utuh walau mode tembus pandang menyala
       }
       if (focusOcc.has(m) && target > 0) { target = Math.min(target, 0.16); dimmed = true }
+      // kelenjar susu terletak di depan dada; saat organ lain atau sistem lain dibuka, ia disamarkan supaya paru-paru dan jantung terlihat
+      if (d.organ === 'kelenjar-susu' && target > 0 && ((s.selected && s.selected !== 'kelenjar-susu') || (s.system && s.system !== 'reproduksi'))) { target = Math.min(target, 0.18); dimmed = true }
       if (s.tour.active && focus && target > 0 && d.organ !== focus && d.layer !== 'kulit' && s.xray) target = Math.min(target, d.layer === 'tulang' ? 0.35 : 1)
       d.cur += (target - d.cur) * (s.softMode || (d.sex && d.sex !== s.sex) || (d.sex && d.cur === 0) ? 1 : k)
       if (Math.abs(target - d.cur) < 0.002) d.cur = target
