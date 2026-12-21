@@ -16,6 +16,12 @@ const SYSTEM_VIEW: Record<SystemId, View> = {
   limfatik: null,
   indra: { pusat: [0, 1.6, 0.03], arah: [0.4, 0.1, 1], ukuran: 0.11 },
 }
+/** Organ reproduksi laki-laki berkumpul di panggul; pada perempuan kelenjar susu di dada ikut terlihat. */
+const REPRO_VIEW: Record<Sex, View> = {
+  l: { pusat: [0, 0.86, 0.04], arah: [0.3, 0.1, 1], ukuran: 0.1 },
+  p: { pusat: [0, 1.095, 0.03], arah: [0.25, 0.1, 1], ukuran: 0.25 },
+}
+const viewOf = (id: SystemId, sex: Sex = useStore.getState().sex) => (id === 'reproduksi' ? REPRO_VIEW[sex] : SYSTEM_VIEW[id])
 
 /** Organ ini ada di model yang sedang tampil? */
 export const inModel = (id: string, sex: Sex = useStore.getState().sex) => {
@@ -36,7 +42,7 @@ export function setSex(sex: Sex) {
   if (s.selected && !keep) s.select(null)
   if (s.tour.active) { goTour(s.tour.step); return }
   if (keep) s.cam({ kind: 'fly', organ: keep })
-  else if (s.system && SYSTEM_VIEW[s.system]) s.cam({ kind: 'view', ...SYSTEM_VIEW[s.system]! })
+  else if (s.system && viewOf(s.system, sex)) s.cam({ kind: 'view', ...viewOf(s.system, sex)! })
   else s.cam({ kind: 'reset' })
 }
 
@@ -50,7 +56,7 @@ export function openSystem(id: SystemId) {
   s.setXray(false)
   s.setSystem(id)
   useStore.setState({ digest: { playing: false, t: 0 }, nerve: { t0: null }, breath: 'normal', tourDone: false, lymphPump: false, sense: { id: id === 'indra' ? 'lihat' : null, t0: performance.now() / 1000 } })
-  const view = SYSTEM_VIEW[id]
+  const view = viewOf(id)
   if (view) s.cam({ kind: 'view', ...view })
   else s.cam({ kind: 'reset' })
 }
