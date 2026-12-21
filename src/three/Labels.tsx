@@ -40,6 +40,11 @@ const blockers: { boxes: Box[]; at: number } = { boxes: [], at: 0 }
 
 type LState = { shown: boolean; okFrames: number; badFrames: number; slot: number; w: number; h: number }
 const lstate: Record<string, LState> = {}
+const occluded: Record<string, boolean> = {}
+let occAt = 0
+/** Bagian tipis yang tidak dianggap menghalangi label. */
+const THIN = new Set(['rusuk', 'pembuluh', 'saraf', 'tulang', 'tulang-belakang', 'ureter', 'kerongkongan', 'endokrin'])
+const ray = new THREE.Raycaster()
 
 /** Lapisan label (DOM), diletakkan di luar kanvas. */
 export function LabelLayer() {
@@ -67,6 +72,7 @@ const SLOTS = [
 
 export function LabelTracker() {
   const camera = useThree((s) => s.camera)
+  const scene = useThree((s) => s.scene)
   const size = useThree((s) => s.size)
   const v = useRef(new THREE.Vector3())
   const camPos = useRef(new THREE.Vector3())
@@ -102,6 +108,29 @@ export function LabelTracker() {
     const camDist = camera.position.length() > 0 ? camPos.current.distanceTo(new THREE.Vector3(0, 0.92, 0)) : 3
     const near = Math.min(camDist, 3)
 
+    // label yang titiknya tertutup bagian lain disembunyikan (dicek beberapa kali per detik)
+    if (now - occAt > 220) {
+      occAt = now
+      const body = scene.getObjectByName('tubuh')
+      const meshes: THREE.Object3D[] = []
+      body?.traverse((o) => {
+        const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
+        if ((o as THREE.Mesh).isMesh && m && m.visible && md(m).cur > 0.85 && !THIN.has(md(m).organ ?? md(m).part ?? '')) meshes.push(o)
+      })
+      for (const o of ORGANS) {
+        const at = LABEL_AT[o.id] ?? o.pusat
+        const target = new THREE.Vector3(at[0], at[1], at[2])
+        const dir = target.clone().sub(camPos.current)
+        const len = dir.length()
+        ray.set(camPos.current, dir.normalize())
+        ray.far = len - 0.012
+        const hits = ray.intersectObjects(meshes, false)
+        occluded[o.id] = hits.some((h) => {
+          const d = md((h.object as THREE.Mesh).material as THREE.Material)
+          return d.organ !== o.id && h.distance < len - 0.03
+        })
+      }
+    }
     const cands: { id: string; x: number; y: number; pri: number; alpha: number }[] = []
     for (const o of ORGANS) {
       const st = (lstate[o.id] ??= { shown: false, okFrames: 0, badFrames: 0, slot: 0, w: 0, h: 0 })
@@ -111,6 +140,7 @@ export function LabelTracker() {
       if (o.id === 'mata') { if (outer >= 2 && (opOf['mata'] ?? 0) < 0.4) ok = false }
       else if (rank < outer) ok = false
       if (o.id === 'otak' && skullCovers) ok = false
+      if (occluded[o.id] && o.layer !== 'kulit') ok = false
       if (s.selected && !focus && s.selected !== null && camDist < 1.2) {
         // saat diperbesar, tampilkan hanya label yang dekat organ terpilih
       }

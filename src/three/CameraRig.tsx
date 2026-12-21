@@ -63,7 +63,7 @@ export function CameraRig() {
     const target = new THREE.Vector3(...o.pusat)
     const dir = new THREE.Vector3(...o.arah).normalize()
     const r = o.ukuran
-    const d = Math.max(0.28, fitDistance(camera, size.width, size.height, s.cover, r * 1.35, r * 1.35))
+    const d = Math.max(0.5, fitDistance(camera, size.width, size.height, s.cover, r * 2.3 + 0.03, r * 2.3 + 0.03))
     return { target, pos: target.clone().addScaledVector(dir, d) }
   }
 

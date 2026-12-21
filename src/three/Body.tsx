@@ -78,8 +78,8 @@ export function Body() {
       const isHover = !!d.organ && d.organ === hover && !isFocus
       if (isFocus) {
         const pulse = rm ? 0.5 : 0.5 + 0.5 * Math.sin(t * 3)
-        m.emissive.copy(ACCENT).multiplyScalar(0.22 + 0.16 * pulse)
-      } else if (isHover) m.emissive.copy(ACCENT).multiplyScalar(0.14)
+        m.emissive.copy(ACCENT).multiplyScalar(0.1 + 0.1 * pulse)
+      } else if (isHover) m.emissive.copy(ACCENT).multiplyScalar(0.08)
       else m.emissive.copy(d.baseEmissive)
     }
     animState.time = t
