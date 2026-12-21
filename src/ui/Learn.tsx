@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
-import { ORGANS } from '../data/organs.ts'
-import { KONSEP, GLOSARIUM, QUIZ, SYSTEMS, type Soal } from '../data/learn.ts'
+import { ORGANS, ORGAN_MAP } from '../data/organs.ts'
+import { KONSEP, GLOSARIUM, QUIZ, SYSTEMS, PERBANDINGAN, type Soal } from '../data/learn.ts'
 import { LAYERS, SEX_NAMA } from '../data/types.ts'
 import { useStore, type Quality } from '../state/store.ts'
-import { focusOrgan, startTour, openSystem } from '../state/actions.ts'
+import { focusOrgan, startTour, openSystem, inModel } from '../state/actions.ts'
 import { matchScore } from '../lib/search.ts'
 import { save, setWelcomeSeen } from '../lib/persist.ts'
 import { setSound } from '../lib/sound.ts'
@@ -58,7 +58,7 @@ export function OrganList() {
 }
 
 export function LearnSheet() {
-  const [tab, setTab] = useState<'konsep' | 'glosarium'>('konsep')
+  const [tab, setTab] = useState<'jalur' | 'kartu' | 'konsep' | 'banding' | 'glosarium'>('jalur')
   const [q, setQ] = useState('')
   const terms = useMemo(() => {
     if (!q.trim()) return GLOSARIUM
@@ -69,10 +69,22 @@ export function LearnSheet() {
     <div className="sheet-body" aria-labelledby="judul-belajar">
       <SheetHeader id="judul-belajar" kicker="Belajar" title="Konsep dan istilah" onClose={close} />
       <div className="seg" role="tablist" aria-label="Bagian belajar">
-        <button role="tab" className="seg-btn" aria-selected={tab === 'konsep'} aria-pressed={tab === 'konsep'} onClick={() => setTab('konsep')}>Kartu konsep</button>
-        <button role="tab" className="seg-btn" aria-selected={tab === 'glosarium'} aria-pressed={tab === 'glosarium'} onClick={() => setTab('glosarium')}>Glosarium</button>
+        {([['jalur', 'Jalur belajar'], ['kartu', 'Kartu ingatan'], ['konsep', 'Konsep dasar'], ['banding', 'Perbandingan ukuran'], ['glosarium', 'Glosarium']] as const).map(([id, nama]) => (
+          <button key={id} role="tab" className="seg-btn" aria-selected={tab === id} aria-pressed={tab === id} onClick={() => setTab(id)}>{nama}</button>
+        ))}
       </div>
-      {tab === 'konsep' ? (
+      {tab === 'jalur' ? <LearningPath /> : tab === 'kartu' ? <Flashcards /> : tab === 'banding' ? (
+        <div className="concepts">
+          <p className="small">Ukuran tubuh yang sulit dibayangkan, dibandingkan dengan benda sehari-hari. Hitungannya ditulis supaya bisa dicek sendiri.</p>
+          {PERBANDINGAN.map((p) => (
+            <article key={p.judul} className="card compare">
+              <h3>{p.judul}</h3>
+              <p><Teks s={p.teks} /></p>
+              <button className="btn" onClick={() => focusOrgan(p.organ)}>{`Lihat ${ORGAN_MAP[p.organ].nama.toLowerCase()}`}</button>
+            </article>
+          ))}
+        </div>
+      ) : tab === 'konsep' ? (
         <div className="concepts">
           <p className="small">Dari yang terkecil sampai yang terbesar: sel membentuk jaringan, jaringan membentuk organ, organ membentuk sistem organ.</p>
           {KONSEP.map((k, i) => (
@@ -116,7 +128,8 @@ function shuffle<T>(a: T[]): T[] {
 export function QuizSheet() {
   const best = useStore((s) => s.quizBest)
   const [round, setRound] = useState(0)
-  const qs = useMemo<Soal[]>(() => shuffle(QUIZ), [round])
+  // setiap putaran berisi 12 soal yang diambil acak dari bank soal
+  const qs = useMemo<Soal[]>(() => shuffle(QUIZ).slice(0, 12), [round])
   const [i, setI] = useState(0)
   const [pick, setPick] = useState<number | null>(null)
   const [score, setScore] = useState(0)
@@ -252,6 +265,74 @@ export function MenuSheet() {
         <button className="menu-btn" onClick={() => go('learn')}><IBook /> <span>Konsep dan istilah</span></button>
         <button className="menu-btn" onClick={() => go('layers')}><ILayers /> <span>Lapisan tubuh</span></button>
         <button className="menu-btn" onClick={() => go('settings')}><ISettings /> <span>Pengaturan</span></button>
+      </div>
+    </div>
+  )
+}
+
+/** Kalimat pertama sebuah teks, untuk ringkasan satu kalimat. */
+const firstSentence = (t: string) => (t.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? t)
+
+function SystemPicker({ value, onChange }: { value: string; onChange: (id: string) => void }) {
+  return (
+    <div className="chips" role="group" aria-label="Pilih sistem">
+      {SYSTEMS.map((x) => <button key={x.id} className="chip" aria-pressed={value === x.id} onClick={() => onChange(x.id)}>{x.nama}</button>)}
+    </div>
+  )
+}
+
+/** Jalur belajar bertahap: urutan baca organ per sistem dengan ringkasan satu kalimat. */
+function LearningPath() {
+  const sex = useStore((s) => s.sex)
+  const [sys, setSys] = useState('peredaran')
+  const info = SYSTEMS.find((x) => x.id === sys)!
+  const ids = info.organ.filter((id) => inModel(id, sex))
+  return (
+    <div className="concepts">
+      <p className="small">Pilih sistem, lalu baca berurutan dari atas. Setiap langkah berisi satu kalimat inti; tekan namanya untuk melihat organnya di model dan membaca penjelasan lengkap.</p>
+      <SystemPicker value={sys} onChange={setSys} />
+      <article className="card">
+        <h3>{`Sistem ${info.nama.toLowerCase()}`}</h3>
+        <p className="small"><Teks s={firstSentence(info.ringkas)} /></p>
+        <ol className="path-list">
+          {ids.map((id) => (
+            <li key={id}>
+              <button className="link-btn" onClick={() => focusOrgan(id)}>{ORGAN_MAP[id].nama}</button>{' '}
+              <span className="small"><Teks s={firstSentence(ORGAN_MAP[id].fungsi)} /></span>
+            </li>
+          ))}
+        </ol>
+        <div className="row-btns"><button className="btn" onClick={() => openSystem(info.id)}>Lihat sistem ini di model</button></div>
+      </article>
+    </div>
+  )
+}
+
+/** Kartu ingatan: nama organ di depan, fungsi dan satu angka di belakang. */
+function Flashcards() {
+  const sex = useStore((s) => s.sex)
+  const [sys, setSys] = useState('rangka')
+  const [i, setI] = useState(0)
+  const [flip, setFlip] = useState(false)
+  const [hafal, setHafal] = useState<string[]>([])
+  const deck = SYSTEMS.find((x) => x.id === sys)!.organ.filter((id) => inModel(id, sex))
+  const id = deck[i % deck.length]
+  const o = ORGAN_MAP[id]
+  const next = () => { setFlip(false); setI((v) => (v + 1) % deck.length) }
+  return (
+    <div className="flash">
+      <p className="small">Tebak dulu fungsinya, lalu balik kartunya. Tandai kartu yang sudah kamu hafal.</p>
+      <SystemPicker value={sys} onChange={(v) => { setSys(v); setI(0); setFlip(false); setHafal([]) }} />
+      <p className="kicker" aria-live="polite">{`Kartu ${(i % deck.length) + 1} dari ${deck.length}, sudah hafal ${hafal.filter((h) => deck.includes(h)).length}`}</p>
+      <button className="flash-card" onClick={() => setFlip((f) => !f)} aria-label={flip ? 'Kartu sisi belakang, tekan untuk membalik' : 'Kartu sisi depan, tekan untuk membalik'}>
+        {flip ? (
+          <span><Teks s={o.fungsi} /><br /><span className="small">{`${o.angka[0].label}: `}<Teks s={o.angka[0].nilai} /></span></span>
+        ) : <strong>{o.nama}</strong>}
+      </button>
+      <div className="row-btns">
+        <button className="btn" onClick={() => setFlip((f) => !f)}>{flip ? 'Lihat depan' : 'Balik kartu'}</button>
+        <button className="btn" onClick={() => { setHafal((h) => (h.includes(id) ? h : [...h, id])); next() }}>Sudah hafal</button>
+        <button className="btn primary" onClick={next}>Berikutnya</button>
       </div>
     </div>
   )
