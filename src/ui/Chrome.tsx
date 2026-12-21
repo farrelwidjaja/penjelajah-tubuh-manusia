@@ -160,7 +160,7 @@ export function CamControls({ mobile }: { mobile: boolean }) {
   const cover = useStore((s) => s.cover)
   const sheet = useStore((s) => s.sheet)
   const cam = useStore((s) => s.cam)
-  const style = mobile ? { bottom: `calc(${Math.max(cover.bottom, 64)}px + 12px)` } : { right: `${cover.right + 16}px` }
+  const style = mobile ? { bottom: `calc(${Math.max(cover.bar, 64)}px + 12px)` } : { right: `${cover.right + 16}px` }
   return (
     <div className="cam" data-block style={style} role="group" aria-label="Kendali kamera">
       <button className="icon-btn cam-btn" aria-label="Perbesar" onClick={() => cam({ kind: 'zoom', dir: 1 })}><IPlus /></button>
@@ -179,7 +179,7 @@ export function SexSwitch({ mobile }: { mobile: boolean }) {
   const cover = useStore((s) => s.cover)
   if (mobile && (sheet || tour)) return null
   const style = mobile
-    ? { left: '12px', bottom: `calc(${Math.max(cover.bottom, 64)}px + 12px)` }
+    ? { left: '12px', bottom: `calc(${Math.max(cover.bar, 64)}px + 12px)` }
     : { top: '80px', left: '16px' }
   return (
     <div className="sexswitch" data-block style={style} role="group" aria-label="Pilih model tubuh">

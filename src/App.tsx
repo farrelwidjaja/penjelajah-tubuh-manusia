@@ -33,7 +33,7 @@ export function App() {
     const measure = () => {
       const W = window.innerWidth
       const H = window.innerHeight
-      const cover = { right: 0, bottom: 0, left: 0, top: 0 }
+      const cover = { right: 0, bottom: 0, left: 0, top: 0, bar: 0 }
       const top = document.querySelector('.topbar')?.getBoundingClientRect()
       if (top) cover.top = top.bottom
       const els = [sheetRef.current, document.querySelector('.tour') as HTMLElement | null].filter(Boolean) as HTMLElement[]
@@ -47,13 +47,14 @@ export function App() {
       const sys = document.querySelector('.systembar')?.getBoundingClientRect()
       if (sys && sys.height) cover.bottom = Math.max(cover.bottom, H - sys.top)
       // di ponsel, pilihan model berada di atas bilah sistem; kaki model tidak boleh tertutup olehnya
+      cover.bar = cover.bottom
       const sw = mobile ? document.querySelector('.sexswitch')?.getBoundingClientRect() : null
-      if (sw && sw.height) cover.bottom = Math.max(cover.bottom, H - sw.top)
+      if (sw && sw.height) cover.bottom = Math.max(cover.bottom, Math.max(cover.bar, 64) + 12 + sw.height)
       const dock = document.querySelector('.dock')?.getBoundingClientRect()
       if (dock && !mobile && dock.width && dock.bottom > H * 0.45) cover.left = Math.max(cover.left, dock.right)
       cover.top = Math.round(cover.top * (mobile ? 1 : 0.6))
       const prev = useStore.getState().cover
-      if (Math.abs(prev.right - cover.right) > 2 || Math.abs(prev.bottom - cover.bottom) > 2 || Math.abs(prev.left - cover.left) > 2 || Math.abs(prev.top - cover.top) > 2) {
+      if (Math.abs(prev.right - cover.right) > 2 || Math.abs(prev.bottom - cover.bottom) > 2 || Math.abs(prev.left - cover.left) > 2 || Math.abs(prev.top - cover.top) > 2 || Math.abs(prev.bar - cover.bar) > 2) {
         useStore.setState({ cover })
         const s = useStore.getState()
         const moved = Math.abs(prev.bottom - cover.bottom) + Math.abs(prev.right - cover.right) > 40

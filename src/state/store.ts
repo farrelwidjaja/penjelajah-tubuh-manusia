@@ -41,7 +41,8 @@ type State = Settings & {
   sense: { id: 'lihat' | 'dengar' | 'cium' | 'kecap' | 'raba' | null; t0: number }
   camCmd: { id: number; cmd: CamCmd } | null
   /** Ruang yang tertutup panel, dipakai kamera supaya organ tidak tertutup. */
-  cover: { right: number; bottom: number; left: number; top: number }
+  /** bar: tinggi bagian bawah yang tertutup panel atau bilah sistem saja, dipakai untuk menempatkan tombol di atasnya */
+  cover: { right: number; bottom: number; left: number; top: number; bar: number }
   autoLevel: 'rendah' | 'sedang' | 'tinggi'
   prefersReduced: boolean
   ready: boolean
@@ -87,7 +88,7 @@ export const useStore = create<State>((set, get) => ({
   lymphPump: false,
   sense: { id: null, t0: 0 },
   camCmd: null,
-  cover: { right: 0, bottom: 0, left: 0, top: 0 },
+  cover: { right: 0, bottom: 0, left: 0, top: 0, bar: 0 },
   autoLevel: 'tinggi',
   prefersReduced: typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
   ready: false,
