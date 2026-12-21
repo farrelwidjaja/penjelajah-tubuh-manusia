@@ -97,10 +97,10 @@ export function bodyParts(): Part[] {
   for (let i = 0; i < 3; i++) for (const s of [1, -1] as const) muscles.push(moved(blob([0.026, 0.022, 0.012]), [s * 0.03, 1.2 - i * 0.052, 0.072 - i * 0.002]))
   add('otot', merge(muscles), mOtot, { order: 5 })
 
-  const mBisep = mat('bisep', '#cc4a42', 'otot', { organ: 'bisep', map: tx.otot, roughness: 0.5 })
+  const mBisep = mat('bisep', '#de5a4c', 'otot', { organ: 'bisep', map: tx.otot, roughness: 0.5 })
   const bis: THREE.BufferGeometry[] = []
   for (const s of [1, -1] as const) {
-    bis.push(taperTube([L([0.19, 1.39, 0.02], s), L([0.207, 1.33, 0.04], s), L([0.228, 1.25, 0.042], s), L([0.252, 1.17, 0.022], s)], (t) => 0.007 + 0.024 * Math.sin(Math.PI * Math.min(1, t * 1.05)) ** 0.8, 24, 14))
+    bis.push(taperTube([L([0.19, 1.39, 0.02], s), L([0.207, 1.33, 0.04], s), L([0.228, 1.25, 0.042], s), L([0.252, 1.17, 0.022], s)], (t) => 0.008 + 0.027 * Math.sin(Math.PI * Math.min(1, t * 1.05)) ** 0.8, 24, 14))
   }
   add('bisep', merge(bis), mBisep, { order: 5 })
   const mTendon = mat('tendon', C.tendon, 'otot', { part: 'otot', roughness: 0.4 })

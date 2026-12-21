@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { ORGAN_MAP } from '../data/organs.ts'
 import { SYSTEM_MAP } from '../data/learn.ts'
 import { LAYERS } from '../data/types.ts'
@@ -144,6 +145,7 @@ function DigestControls() {
   const stage = useAnim((a) => a.digestStage, 150)
   const done = digest.t >= 5
   const started = digest.t > 0
+  useEffect(() => { if (started) document.querySelector('.stages li.is-now')?.scrollIntoView({ block: 'nearest' }) }, [stage, started])
   return (
     <section className="card anim-card">
       <h3>Perjalanan makanan</h3>

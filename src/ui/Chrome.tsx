@@ -157,9 +157,11 @@ export function SystemBar({ mobile }: { mobile: boolean }) {
   const system = useStore((s) => s.system)
   const sheet = useStore((s) => s.sheet)
   const tour = useStore((s) => s.tour.active)
+  const coverRight = useStore((s) => (s.sheet ? s.cover.right : 0))
   if (tour || (mobile && sheet)) return null
+  const style = !mobile && coverRight ? { left: `calc((100% - ${coverRight}px) / 2)`, maxWidth: `calc(100% - ${coverRight}px - 32px)` } : undefined
   return (
-    <nav className="systembar" data-block aria-label="Sistem tubuh">
+    <nav className="systembar" data-block aria-label="Sistem tubuh" style={style}>
       {mobile && <button className="chip chip-layers" onClick={() => useStore.getState().setSheet('layers')}><ILayers size={16} /> Lapisan</button>}
       {SYSTEMS.map((s) => (
         <button key={s.id} className="chip" aria-pressed={system === s.id} onClick={() => (system === s.id ? closeSystem() : openSystem(s.id))}>{s.nama}</button>

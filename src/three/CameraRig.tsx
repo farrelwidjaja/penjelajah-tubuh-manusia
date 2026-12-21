@@ -57,8 +57,8 @@ export function CameraRig() {
     return { target: HOME_TARGET.clone(), pos: HOME_TARGET.clone().addScaledVector(HOME_DIR, d) }
   }
 
-  const organPose = (id: string) => {
-    const o = ORGAN_MAP[id]
+  const organPose = (id: string) => viewPose(ORGAN_MAP[id])
+  const viewPose = (o: { pusat: [number, number, number]; arah: [number, number, number]; ukuran: number }) => {
     const s = useStore.getState()
     const target = new THREE.Vector3(...o.pusat)
     const dir = new THREE.Vector3(...o.arah).normalize()
@@ -85,6 +85,7 @@ export function CameraRig() {
       if (!c) return
       if (cmd.cmd.kind === 'reset') { const p = homePose(); flyTo(p.target, p.pos) }
       else if (cmd.cmd.kind === 'fly') { const p = organPose(cmd.cmd.organ); flyTo(p.target, p.pos, cmd.cmd.instant) }
+      else if (cmd.cmd.kind === 'view') { const p = viewPose(cmd.cmd); flyTo(p.target, p.pos) }
       else if (cmd.cmd.kind === 'zoom') {
         const dirv = camera.position.clone().sub(c.target)
         const len = THREE.MathUtils.clamp(dirv.length() * (cmd.cmd.dir > 0 ? 0.72 : 1.38), c.minDistance, c.maxDistance)

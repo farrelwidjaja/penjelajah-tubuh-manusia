@@ -78,11 +78,13 @@ export function textures() {
   _tex = {
     otot: canvasTex(128, (c, s) => {
       c.fillStyle = '#ffffff'; c.fillRect(0, 0, s, s)
-      for (let y = 0; y < s; y += 3) {
-        c.fillStyle = `rgba(90,10,10,${0.12 + r() * 0.18})`
-        c.fillRect(0, y, s, 1)
+      for (let i = 0; i < 260; i++) {
+        const x = r() * s, y = r() * s, len = 10 + r() * 26
+        c.strokeStyle = `rgba(90,10,10,${0.1 + r() * 0.16})`
+        c.lineWidth = 1 + r()
+        c.beginPath(); c.moveTo(x, y); c.lineTo(x + len * 0.25, y + len); c.stroke()
       }
-    }, [1, 6]),
+    }, [2, 2]),
     kulit: canvasTex(128, (c, s) => {
       c.fillStyle = '#ffffff'; c.fillRect(0, 0, s, s)
       for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(120,70,50,${r() * 0.06})`; c.fillRect(r() * s, r() * s, 2, 2) }

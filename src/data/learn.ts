@@ -38,11 +38,11 @@ export const SYSTEMS: SystemInfo[] = [
   {
     id: 'pernapasan', nama: 'Pernapasan',
     ringkas: 'Hidung, tenggorokan, dan paru-paru bekerja sama memasukkan oksigen dan membuang karbon dioksida. Diafragma adalah otot penggeraknya.',
-    organ: ['paru', 'diafragma', 'rusuk'], lapisan: ['organ'], animasi: 'napas', bagian: [],
+    organ: ['paru', 'diafragma', 'rusuk'], lapisan: ['organ', 'tulang'], animasi: 'napas', bagian: [],
   },
   {
     id: 'pencernaan', nama: 'Pencernaan',
-    ringkas: 'Saluran sepanjang sekitar 9 meter bila dibentangkan, dari mulut sampai anus yang memecah makanan menjadi zat yang bisa diserap darah. Hati dan pankreas menyumbang cairan pencerna.',
+    ringkas: 'Saluran dari mulut sampai anus, panjangnya sekitar 9 meter bila dibentangkan. Di sepanjang saluran ini makanan dipecah menjadi zat yang bisa diserap darah. Hati dan pankreas menyumbang cairan pencerna.',
     organ: ['lambung', 'usus-halus', 'usus-besar', 'hati', 'pankreas'], lapisan: ['organ'], animasi: 'cerna', bagian: ['kerongkongan'],
   },
   {

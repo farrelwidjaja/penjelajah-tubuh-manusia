@@ -4,9 +4,13 @@ import type { SystemId } from '../data/types.ts'
 import { save } from '../lib/persist.ts'
 import { ORGAN_MAP } from '../data/organs.ts'
 
-const SYSTEM_VIEW: Record<SystemId, string | null> = {
+type View = { pusat: [number, number, number]; arah: [number, number, number]; ukuran: number } | null
+const SYSTEM_VIEW: Record<SystemId, View> = {
   rangka: null, otot: null, saraf: null, peredaran: null,
-  pernapasan: 'paru', pencernaan: 'usus-besar', kemih: 'ginjal', endokrin: null,
+  pernapasan: { pusat: [0, 1.32, 0.0], arah: [0.25, 0.15, 1], ukuran: 0.17 },
+  pencernaan: { pusat: [0, 1.15, 0.02], arah: [0.2, 0.1, 1], ukuran: 0.3 },
+  kemih: { pusat: [0, 0.99, -0.02], arah: [0.35, 0.15, -1], ukuran: 0.17 },
+  endokrin: { pusat: [0, 1.3, 0.02], arah: [0.25, 0.1, 1], ukuran: 0.22 },
 }
 
 export function openSystem(id: SystemId) {
@@ -19,7 +23,7 @@ export function openSystem(id: SystemId) {
   s.setSystem(id)
   useStore.setState({ digest: { playing: false, t: 0 }, nerve: { t0: null }, breath: 'normal' })
   const view = SYSTEM_VIEW[id]
-  if (view) s.cam({ kind: 'fly', organ: view })
+  if (view) s.cam({ kind: 'view', ...view })
   else s.cam({ kind: 'reset' })
 }
 
