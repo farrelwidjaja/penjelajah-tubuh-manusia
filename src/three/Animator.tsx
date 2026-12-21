@@ -93,7 +93,9 @@ export function BloodFlow() {
     const rm = reducedMotion(s)
     const vessel = REGISTRY.find((m) => md(m).part === 'pembuluh')
     const op = vessel ? md(vessel).cur : 0
-    const show = !!vessel && vessel.visible && op > 0.3 && (!rm || s.system === 'peredaran')
+    // kualitas rendah: butir aliran darah hanya tampil saat sistem peredaran dibuka, supaya ringan di perangkat lambat
+    const low = (s.quality === 'otomatis' ? s.autoLevel : s.quality) === 'rendah'
+    const show = !!vessel && vessel.visible && op > 0.3 && (!rm || s.system === 'peredaran') && (!low || s.system === 'peredaran')
     for (const [ref, mm] of [[red, mRed], [blue, mBlue]] as const) {
       if (!ref.current) continue
       ref.current.visible = show

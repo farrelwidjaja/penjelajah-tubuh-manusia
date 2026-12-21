@@ -44,7 +44,20 @@ const C = {
 }
 
 let _parts: Part[] | null = null
+/** Hasil yang sudah jadi (bila ada), supaya tidak dibangun ulang. */
+export const builtParts = () => _parts
+export type Stage = { teks: string; parts: Part[] }
+export const STAGE_COUNT = 5
+/** Semua bagian sekaligus (dipakai alat uji dan perender pemeriksa). */
 export function bodyParts(): Part[] {
+  if (_parts) return _parts
+  const g = bodyPartStages()
+  let r = g.next()
+  while (!r.done) r = g.next()
+  return r.value
+}
+/** Membangun model bertahap: kulit dulu, lalu otot, tulang, organ, pembuluh dan saraf. Setiap tahap bisa langsung digambar. */
+export function* bodyPartStages(): Generator<Stage, Part[]> {
   if (_parts) return _parts
   const tx = textures()
   const parts: Part[] = []
@@ -87,6 +100,7 @@ export function bodyParts(): Part[] {
     ...([1, -1] as const).map((s) => moved(blob([0.056, 0.05, 0.04], (n) => (n.y > 0.1 ? -0.016 * (n.y - 0.1) : 0) + (n.z < -0.2 ? -0.01 : 0)), [s * 0.064, 1.295, 0.072])),
   ]), mKulitP, { order: 6 })
 
+  yield { teks: 'Menyusun otot', parts }
   // ================= OTOT =================
   const mOtot = mat('otot', C.otot, 'otot', { part: 'otot', map: tx.otot, roughness: 0.55, sex: 'l' })
   const muscles: THREE.BufferGeometry[] = []
@@ -124,6 +138,7 @@ export function bodyParts(): Part[] {
   }
   add('bisep', merge(bis), mBisep, { order: 5 })
 
+  yield { teks: 'Menyusun tulang', parts }
   // ================= TULANG =================
   const mTulang = mat('tulang', C.tulang, 'tulang', { part: 'tulang', map: tx.tulang, roughness: 0.5 })
   const mTengkorak = mat('tengkorak', C.tulang, 'tulang', { organ: 'tengkorak', map: tx.tulang, roughness: 0.45 })
@@ -239,6 +254,7 @@ export function bodyParts(): Part[] {
   add('panggul', merge(pelvis(false)), mat('panggul', '#ece0c6', 'tulang', { organ: 'panggul', map: tx.tulang, roughness: 0.5, sex: 'l' }), { order: 4 })
   add('panggul-p', merge(pelvis(true)), mat('panggul-p', '#ece0c6', 'tulang', { organ: 'panggul', map: tx.tulang, roughness: 0.5, sex: 'p' }), { order: 4 })
 
+  yield { teks: 'Menyusun organ dalam', parts }
   // ================= ORGAN =================
   const tO = textures().organ
   // otak: dua belahan dengan lobus depan, lobus samping (temporal) yang turun di sisi, otak kecil di belakang bawah, dan batang otak
@@ -482,6 +498,7 @@ export function bodyParts(): Part[] {
     return g
   })), rP('kelenjar-susu', '#f0c6a4'))
 
+  yield { teks: 'Menyusun pembuluh darah dan saraf', parts }
   // ================= PEMBULUH DARAH =================
   const mArteri = mat('arteri', C.arteri, 'pembuluh', { part: 'pembuluh', roughness: 0.35, emissive: '#3a0000' })
   const mVena = mat('vena', C.vena, 'pembuluh', { part: 'pembuluh', roughness: 0.35, emissive: '#00103a' })

@@ -45,6 +45,8 @@ type State = Settings & {
   autoLevel: 'rendah' | 'sedang' | 'tinggi'
   prefersReduced: boolean
   ready: boolean
+  /** Kemajuan membangun model: tahap ke-n dari total. */
+  loadStage: { n: number; total: number; teks: string }
   softMode: boolean
   quizBest: number | null
   setLayer: (id: LayerId, on: boolean) => void
@@ -89,6 +91,7 @@ export const useStore = create<State>((set, get) => ({
   autoLevel: 'tinggi',
   prefersReduced: typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
   ready: false,
+  loadStage: { n: 0, total: 5, teks: 'Memuat mesin 3D' },
   softMode: false,
   quizBest: load<number | null>('kuis-terbaik', null),
   setLayer: (id, on) => set((s) => ({ layers: { ...s.layers, [id]: on } })),

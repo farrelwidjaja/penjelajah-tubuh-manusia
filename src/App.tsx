@@ -1,6 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Scene, hasWebGL } from './three/Scene.tsx'
-import { LabelLayer } from './three/Labels.tsx'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { hasWebGL } from './lib/webgl.ts'
+import { LabelLayer } from './ui/LabelLayer.tsx'
+// mesin 3D dimuat terpisah supaya antarmuka dan layar muat tampil lebih dulu
+const Scene = lazy(() => import('./three/Scene.tsx').then((m) => ({ default: m.Scene })))
 import { useStore } from './state/store.ts'
 import { useMedia } from './ui/hooks.ts'
 import { TopBar, LayerDock, LayerControls, CamControls, SystemBar, SexSwitch, TourCard, Welcome, Loading } from './ui/Chrome.tsx'
@@ -85,7 +87,7 @@ export function App() {
   return (
     <div className={'app' + (mobile ? ' is-mobile' : '')}>
       <main className="stage" aria-label="Model tubuh manusia">
-        <Scene soft={SOFT} />
+        <Suspense fallback={null}><Scene soft={SOFT} /></Suspense>
       </main>
       <LabelLayer />
       <TopBar mobile={mobile} />

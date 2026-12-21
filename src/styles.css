@@ -290,3 +290,5 @@ h3 { font-size: 16px; font-weight: 750; margin-bottom: 8px; color: var(--accent-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
+
+.load-pill { position: absolute; z-index: 30; left: 50%; transform: translateX(-50%); top: 72px; margin: 0; padding: 6px 14px; border-radius: 999px; background: rgba(20,17,15,0.92); border: 1px solid var(--line); font-size: 14px; color: var(--muted); pointer-events: none; }

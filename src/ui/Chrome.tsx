@@ -292,15 +292,22 @@ export function Welcome({ soft }: { soft: boolean }) {
 
 export function Loading() {
   const ready = useStore((s) => s.ready)
+  const stage = useStore((s) => s.loadStage)
   const [gone, setGone] = useState(false)
-  useEffect(() => { if (ready) { const t = setTimeout(() => setGone(true), 450); return () => clearTimeout(t) } }, [ready])
-  if (gone) return null
+  // layar muat penuh hanya sampai kulit tampil; sisanya ditunjukkan oleh pita kecil
+  const first = stage.n >= 1
+  useEffect(() => { if (first) { const t = setTimeout(() => setGone(true), 450); return () => clearTimeout(t) } }, [first])
   return (
-    <div className={'loading' + (ready ? ' is-done' : '')} role="status" aria-live="polite">
-      <div className="pulse" aria-hidden="true"><IHeart size={40} /></div>
-      <p className="loading-title">Menyiapkan tubuh 3D</p>
-      <p className="small">Menyusun tulang, otot, dan organ. Biasanya hanya beberapa detik.</p>
-    </div>
+    <>
+      {!gone && (
+        <div className={'loading' + (first ? ' is-done' : '')} role="status" aria-live="polite">
+          <div className="pulse" aria-hidden="true"><IHeart size={40} /></div>
+          <p className="loading-title">Menyiapkan tubuh 3D</p>
+          <p className="small">{stage.n === 0 ? 'Memuat mesin 3D. Biasanya hanya beberapa detik.' : 'Kulit sudah siap, bagian lain menyusul.'}</p>
+        </div>
+      )}
+      {first && !ready && <p className="load-pill" role="status" aria-live="polite">{`${stage.teks} (${stage.n} dari ${stage.total})`}</p>}
+    </>
   )
 }
 

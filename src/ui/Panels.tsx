@@ -7,7 +7,7 @@ import { useStore, BPM, type Pace } from '../state/store.ts'
 import { closeSystem, focusOrgan, inModel, setSex } from '../state/actions.ts'
 import { PERBEDAAN } from '../data/organsReproduksi.ts'
 import { useAnim } from './hooks.ts'
-import { DIGEST_STAGES } from '../three/anatomy.ts'
+import { DIGEST_STAGES } from '../data/digest.ts'
 import { IClose, IPlay, IPause, IReset, IFlame } from './icons.tsx'
 import { Teks } from './Teks.tsx'
 

@@ -1,8 +1,8 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { ORGAN_MAP, partOf } from '../data/organs.ts'
-import { bodyParts, type Part } from './bodyParts.ts'
+import { bodyPartStages, builtParts, STAGE_COUNT, type Part } from './bodyParts.ts'
 import { REGISTRY, md } from './materials.ts'
 import { useStore, reducedMotion } from '../state/store.ts'
 import { SYSTEM_MAP } from '../data/learn.ts'
@@ -39,7 +39,26 @@ function inSystem(m: THREE.MeshStandardMaterial, sys: ReturnType<typeof useStore
 }
 
 export function Body() {
-  const parts = useMemo(() => bodyParts(), [])
+  const [parts, setParts] = useState<Part[]>(() => builtParts() ?? [])
+  // dibangun bertahap supaya kulit sudah tampil sementara organ masih disusun
+  useEffect(() => {
+    const done = builtParts()
+    if (done) { useStore.setState({ ready: true, loadStage: { n: STAGE_COUNT, total: STAGE_COUNT, teks: '' } }); return }
+    const g = bodyPartStages()
+    let alive = true
+    let n = 0
+    const step = () => {
+      if (!alive) return
+      const r = g.next()
+      n++
+      if (r.done) { setParts([...r.value]); useStore.setState({ ready: true, loadStage: { n: STAGE_COUNT, total: STAGE_COUNT, teks: '' } }); return }
+      setParts([...r.value.parts])
+      useStore.setState({ loadStage: { n, total: STAGE_COUNT, teks: r.value.teks } })
+      setTimeout(step, 30)
+    }
+    const t = setTimeout(step, 0)
+    return () => { alive = false; clearTimeout(t) }
+  }, [])
   const root = useRef<THREE.Group>(null)
 
   useFrame((state, dt) => {

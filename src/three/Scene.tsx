@@ -10,14 +10,6 @@ import { SoftRenderer, setOwnerResolver } from './softRenderer.ts'
 
 setOwnerResolver((o) => ((o as THREE.Mesh).material as THREE.Material | undefined)?.userData?.organ ?? null)
 
-export function hasWebGL() {
-  try {
-    const c = document.createElement('canvas')
-    return !!(c.getContext('webgl2') || c.getContext('webgl'))
-  } catch {
-    return false
-  }
-}
 
 const softGl = (d: { canvas?: unknown }) => {
   const r = new SoftRenderer(d.canvas as HTMLCanvasElement)
@@ -38,7 +30,6 @@ export function Scene({ soft }: { soft: boolean }) {
       dpr={dpr}
       gl={glProps}
       camera={{ fov: 34, near: 0.02, far: 40, position: [1, 1.2, 3.2] }}
-      onCreated={() => useStore.setState({ ready: true })}
       onPointerMissed={(e) => {
         if (e.type !== 'click') return
         const s = useStore.getState()

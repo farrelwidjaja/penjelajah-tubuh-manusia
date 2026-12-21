@@ -4,55 +4,17 @@
 import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { ORGANS, ORGAN_MAP, partOf } from '../data/organs.ts'
+import { ORGAN_MAP, partOf } from '../data/organs.ts'
 import { SYSTEM_MAP } from '../data/learn.ts'
-import type { LayerId, SystemId } from '../data/types.ts'
 import { useStore } from '../state/store.ts'
-import { openSystem } from '../state/actions.ts'
 import { REGISTRY, md } from './materials.ts'
-import type { V3 } from './geo.ts'
 
 export { LABEL_AT } from './labelAnchors.ts'
-import { LABEL_AT, EXTRA_AT, DEEP } from './labelAnchors.ts'
-
-type LabelDef = {
-  id: string
-  nama: string
-  at: V3
-  layer: LayerId
-  /** Organ yang dipilih saat label diklik. */
-  organ?: string
-  /** Material yang menjadi bagian label ini (bila bukan organ). */
-  keys?: string[]
-  /** Sistem yang dibuka saat label diklik. */
-  sys?: SystemId
-  /** Hanya tampil saat sistem ini terbuka. */
-  only?: SystemId
-  /** Arah hadap titik label; null berarti di tengah tubuh dan selalu boleh tampil. */
-  normal: THREE.Vector3 | null
-  wajib: boolean
-}
-
-const normalOf = (at: V3, center: boolean) => {
-  if (center) return null
-  // organ yang terletak dalam tidak memakai arah hadap; yang menentukan adalah apakah titiknya terhalang bagian lain
-  const n = new THREE.Vector3(at[0], 0, at[2])
-  return n.length() > 0.035 ? n.normalize() : null
-}
-const CENTER = new Set(['otak', 'tulang-belakang', 'tengkorak', ...DEEP])
-
-export const LABELS: LabelDef[] = [
-  ...ORGANS.map((o) => {
-    const at = LABEL_AT[o.id] ?? o.pusat
-    return { id: o.id, nama: o.nama, at, layer: o.layer, organ: o.id, normal: normalOf(at, CENTER.has(o.id)), wajib: o.wajib }
-  }),
-  { id: 'x-vena', nama: 'Vena', at: EXTRA_AT['x-vena'], layer: 'pembuluh' as LayerId, keys: ['vena'], sys: 'peredaran' as SystemId, normal: normalOf(EXTRA_AT['x-vena'], false), wajib: false },
-]
+import { LABELS, labelEls, type LabelDef } from '../ui/LabelLayer.tsx'
 
 type Box = { x0: number; y0: number; x1: number; y1: number }
 const hit = (a: Box, b: Box, pad = 0) => a.x0 - pad < b.x1 && a.x1 + pad > b.x0 && a.y0 - pad < b.y1 && a.y1 + pad > b.y0
 
-export const labelEls: Record<string, HTMLDivElement | null> = {}
 const blockers: { boxes: Box[]; at: number } = { boxes: [], at: 0 }
 
 type LState = { shown: boolean; okFrames: number; cand: number; w: number; h: number; measuredAt: number }
@@ -62,29 +24,6 @@ let occAt = 0
 /** Bagian tipis yang tidak dianggap menghalangi label. */
 const THIN = new Set(['rusuk', 'pembuluh', 'saraf', 'tulang', 'tulang-belakang', 'ureter', 'kerongkongan', 'adrenal', 'hipofisis', 'gonad', 'diafragma', 'skrotum'])
 const ray = new THREE.Raycaster()
-
-function clickLabel(l: LabelDef) {
-  const s = useStore.getState()
-  if (l.organ) s.select(l.organ)
-  else if (l.sys && s.system !== l.sys) openSystem(l.sys)
-}
-
-/** Lapisan label (DOM), diletakkan di luar kanvas. */
-export function LabelLayer() {
-  const selected = useStore((s) => s.selected)
-  const on = useStore((s) => s.labels)
-  return (
-    <div className={'labels' + (on ? '' : ' is-off')} aria-hidden="true">
-      {LABELS.map((l) => (
-        <div key={l.id} ref={(el) => { labelEls[l.id] = el }} className={'label' + (selected && selected === l.organ ? ' is-focus' : '') + (l.organ ? '' : ' is-extra')} onClick={() => clickLabel(l)}>
-          <span className="label-line" />
-          <span className="label-dot" />
-          <span className="label-text">{l.nama}</span>
-        </div>
-      ))}
-    </div>
-  )
-}
 
 const hideEl = (el: HTMLDivElement | null | undefined) => { if (el) { el.style.opacity = '0'; el.style.pointerEvents = 'none'; el.dataset.shown = '0' } }
 
@@ -182,7 +121,7 @@ export function LabelTracker() {
       // sisi tubuh yang membelakangi kamera: labelnya tidak ditampilkan
       if (l.normal) {
         toCam.set(camPos.current.x - l.at[0], 0, camPos.current.z - l.at[2]).normalize()
-        if (toCam.dot(l.normal) < 0.08) ok = false
+        if ((toCam.x * l.normal[0] + toCam.z * l.normal[1]) < 0.08) ok = false
       }
       v.current.set(...l.at)
       const dist = v.current.distanceTo(camPos.current)
@@ -197,7 +136,7 @@ export function LabelTracker() {
       v.current.set(right.x * halfW(l.at[1]), l.at[1], right.z * halfW(l.at[1])).project(camera)
       const ex = Math.abs((v.current.x * 0.5 + 0.5) * size.width + ox - bx)
       const fade = THREE.MathUtils.clamp(1 - (dist - near * 0.9) / (near * 0.9), 0.45, 1)
-      if (focus) ok = (opOf[l.organ!] ?? 0) > 0.05 && Math.abs(v.current.z) <= 1 && !(l.normal && toCam.dot(l.normal) < -0.25) && !occluded[l.id]
+      if (focus) ok = (opOf[l.organ!] ?? 0) > 0.05 && Math.abs(v.current.z) <= 1 && !(l.normal && (toCam.x * l.normal[0] + toCam.z * l.normal[1]) < -0.25) && !occluded[l.id]
       if (!ok) { st.okFrames = 0; continue }
       const child = !!l.organ && !!ORGAN_MAP[l.organ]?.induk
       const pri = (focus ? 1000 : 0) + (l.organ && s.hovered === l.organ ? 500 : 0) + (sys && l.organ && sys.organ.includes(l.organ) ? 200 : 0) + (l.wajib ? 20 : 0) + (l.organ ? 0 : -5) + (child && !(s.selected && partOf(l.organ, s.selected)) ? -60 : 0) - dist * 10
