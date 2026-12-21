@@ -76,7 +76,7 @@ function foot(side: 1 | -1, k: number, toe: number): THREE.BufferGeometry[] {
   for (let i = 0; i < 5; i++) {
     const x = 0.088 + i * 0.009
     const z = 0.138 - i * 0.008 - (i === 0 ? -0.004 : 0)
-    out.push(moved(blob([toe * (i === 0 ? 1.35 : 1), toe * 0.85, toe * 1.5]), L([x, 0.018, z], side)))
+    out.push(moved(blob([toe * (i === 0 ? 1.35 : 1), toe * 0.85, toe * 1.5]), L([x, 0.021, z], side)))
   }
   return out
 }
