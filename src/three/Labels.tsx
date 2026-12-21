@@ -152,6 +152,8 @@ export function LabelTracker() {
     const placed: Box[] = []
     const dots: { x: number; y: number }[] = cands.slice(0, cap).map((c) => ({ x: c.x, y: c.y }))
     const shownNow = new Set<string>()
+    type Final = { c: (typeof cands)[number]; el: HTMLDivElement; box: Box; w: number; h: number }
+    const finals: Final[] = []
     for (const c of cands) {
       if (shownNow.size >= cap) break
       const el = labelEls[c.l.id]
@@ -193,6 +195,33 @@ export function LabelTracker() {
       st.cand = chosen
       placed.push(box)
       shownNow.add(c.l.id)
+      finals.push({ c, el, box, w, h })
+    }
+    // garis penunjuk yang saling bersilangan ditukar posisinya, supaya tiap label jelas menunjuk titiknya
+    const seg = (f: Final) => {
+      const qx = Math.min(Math.max(f.c.x, f.box.x0), f.box.x1), qy = Math.min(Math.max(f.c.y, f.box.y0), f.box.y1)
+      return [f.c.x, f.c.y, qx, qy] as const
+    }
+    const cross = (a: readonly number[], b: readonly number[]) => {
+      const d = (x1: number, y1: number, x2: number, y2: number, x3: number, y3: number) => (x2 - x1) * (y3 - y1) - (y2 - y1) * (x3 - x1)
+      const d1 = d(a[0], a[1], a[2], a[3], b[0], b[1]), d2 = d(a[0], a[1], a[2], a[3], b[2], b[3])
+      const d3 = d(b[0], b[1], b[2], b[3], a[0], a[1]), d4 = d(b[0], b[1], b[2], b[3], a[2], a[3])
+      return d1 * d2 < 0 && d3 * d4 < 0
+    }
+    for (let pass = 0; pass < 2; pass++) {
+      for (let a = 0; a < finals.length; a++) for (let b = a + 1; b < finals.length; b++) {
+        const A = finals[a], B = finals[b]
+        const sa = Math.sign((A.box.x0 + A.box.x1) / 2 - A.c.x), sb = Math.sign((B.box.x0 + B.box.x1) / 2 - B.c.x)
+        if (sa !== sb || !cross(seg(A), seg(B))) continue
+        // tukar letak tegak, sisi tetap; tepi dalam label tetap sejajar
+        const na: Box = sa > 0 ? { x0: B.box.x0, x1: B.box.x0 + A.w, y0: B.box.y0 + (B.h - A.h) / 2, y1: B.box.y0 + (B.h + A.h) / 2 } : { x1: B.box.x1, x0: B.box.x1 - A.w, y0: B.box.y0 + (B.h - A.h) / 2, y1: B.box.y0 + (B.h + A.h) / 2 }
+        const nb: Box = sb > 0 ? { x0: A.box.x0, x1: A.box.x0 + B.w, y0: A.box.y0 + (A.h - B.h) / 2, y1: A.box.y0 + (A.h + B.h) / 2 } : { x1: A.box.x1, x0: A.box.x1 - B.w, y0: A.box.y0 + (A.h - B.h) / 2, y1: A.box.y0 + (A.h + B.h) / 2 }
+        const others = finals.filter((f) => f !== A && f !== B).map((f) => f.box)
+        if (others.some((o) => hit(o, na, 2) || hit(o, nb, 2)) || hit(na, nb, 2) || na.x0 < 4 || nb.x0 < 4 || na.x1 > W - 4 || nb.x1 > W - 4) continue
+        A.box = na; B.box = nb
+      }
+    }
+    for (const { c, el, box, w, h } of finals) {
       el.style.transform = `translate(${Math.round(box.x0)}px, ${Math.round(box.y0)}px)`
       el.style.opacity = String(c.alpha)
       el.style.pointerEvents = 'auto'
