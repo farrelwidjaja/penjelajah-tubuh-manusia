@@ -73,7 +73,7 @@ export type TourStop = {
 export const TOUR: TourStop[] = ([
   { id: 'kulit', judul: 'Kulit, pelindung terluar', organ: 'kulit', lapisan: ['kulit', 'otot', 'tulang', 'organ', 'pembuluh', 'saraf'],
     teks: 'Kita mulai dari luar. Kulit adalah organ terbesar, luasnya sekitar 2 m² pada orang dewasa. Ia menahan kuman, menjaga air tubuh, dan merasakan sentuhan.' },
-  { id: 'otot', judul: 'Otot, mesin penggerak', organ: 'bisep', lapisan: ['otot', 'tulang'], view: { pusat: [0.12, 1.2, 0.0], arah: [0.55, 0.08, 1], ukuran: 0.3 },
+  { id: 'otot', judul: 'Otot, mesin penggerak', organ: 'bisep', lapisan: ['otot', 'tulang'], view: { pusat: [0.04, 0.92, 0.0], arah: [0.55, 0.08, 1], ukuran: 0.38 },
     teks: 'Kulit dikupas, tampaklah otot. Otot bisep di lengan atas menekuk siku. Otot hanya bisa menarik, jadi pasangannya, trisep, yang meluruskan lengan.' },
   { id: 'tulang', judul: 'Tulang, rangka penyangga', organ: 'femur', lapisan: ['tulang'],
     teks: 'Di bawah otot ada 206 tulang. Tulang paha atau femur adalah yang terpanjang dan terkuat, sekitar seperempat tinggi badan.' },

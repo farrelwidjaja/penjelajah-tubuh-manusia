@@ -279,7 +279,7 @@ export function bodyParts(): Part[] {
   brN.push(taperTube([[0, 1.66, -0.012], [0, 1.628, -0.024], [0, 1.6, -0.03]], (t) => 0.012 - 0.005 * t, 10, 12))
   add('otak-saraf', merge(brN), mat('otak-saraf', '#f2c94c', 'saraf', { organ: 'otak', roughness: 0.5, emissive: '#3a2a00', alphaMul: 0.92 }), { order: 1 })
   // kelenjar hipofisis di bawah otak
-  add('hipofisis', moved(blob([0.0055, 0.005, 0.005]), [0, 1.632, 0.006]), mat('hipofisis', '#d98c5f', 'organ', { part: 'hipofisis', roughness: 0.5 }))
+  add('hipofisis', moved(blob([0.007, 0.0065, 0.0065]), [0, 1.632, 0.006]), mat('hipofisis', '#d98c5f', 'organ', { part: 'hipofisis', roughness: 0.5 }))
 
   // mata
   const mMata = mat('mata', C.mataPutih, 'organ', { organ: 'mata', roughness: 0.25 })
@@ -288,7 +288,7 @@ export function bodyParts(): Part[] {
   const eyes: THREE.BufferGeometry[] = [], iris: THREE.BufferGeometry[] = [], pupil: THREE.BufferGeometry[] = []
   for (const s of [1, -1] as const) {
     eyes.push(moved(new THREE.SphereGeometry(0.012, 20, 14), [s * 0.032, 1.638, 0.078]))
-    const look: V3 = [-Math.PI / 2, 0, 0]
+    const look: V3 = [Math.PI / 2, 0, 0]
     iris.push(moved(new THREE.SphereGeometry(0.01215, 20, 6, 0, Math.PI * 2, 0, 0.5), [s * 0.032, 1.638, 0.078], look))
     pupil.push(moved(new THREE.SphereGeometry(0.0123, 16, 4, 0, Math.PI * 2, 0, 0.22), [s * 0.032, 1.638, 0.078], look))
   }
@@ -399,8 +399,8 @@ export function bodyParts(): Part[] {
   }
   add('ginjal', merge(kid), mGinjal)
   add('ureter', merge(ure), mat('ureter', '#e3c48c', 'organ', { part: 'ureter', roughness: 0.5 }))
-  add('adrenal', merge([1, -1].map((s) => moved(blob([0.012, 0.0085, 0.0055], (n) => (n.y < -0.3 ? -0.003 : 0)), [s * 0.062, s === 1 ? 1.141 : 1.124, -0.064], [0, 0, s * -0.35]))), mat('adrenal', '#c98d4a', 'organ', { part: 'adrenal', roughness: 0.6 }))
-  add('gonad', merge([1, -1].map((s) => moved(blob([0.009, 0.006, 0.006]), [s * 0.058, 0.9, 0.005], [0, 0, s * 0.4]))), mat('gonad', '#d7a0b4', 'organ', { part: 'gonad', roughness: 0.5 }))
+  add('adrenal', merge([1, -1].map((s) => moved(blob([0.014, 0.01, 0.0065], (n) => (n.y < -0.3 ? -0.003 : 0)), [s * 0.062, s === 1 ? 1.141 : 1.124, -0.064], [0, 0, s * -0.35]))), mat('adrenal', '#c98d4a', 'organ', { part: 'adrenal', roughness: 0.6 }))
+  add('gonad', merge([1, -1].map((s) => moved(blob([0.011, 0.0075, 0.0075]), [s * 0.058, 0.9, 0.005], [0, 0, s * 0.4]))), mat('gonad', '#d7a0b4', 'organ', { part: 'gonad', roughness: 0.5 }))
 
   // usus halus
   const mUsus = mat('usus-halus', C.usus, 'organ', { organ: 'usus-halus', roughness: 0.55, map: tO })
