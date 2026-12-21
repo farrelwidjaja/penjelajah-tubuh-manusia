@@ -1,8 +1,8 @@
 // Angka dan satuannya, juga rentang angka, tidak boleh terpisah baris.
 // Teks disimpan dengan spasi biasa (aman saat disalin dan dibaca pembaca layar);
 // saat ditampilkan, potongan angka dibungkus elemen yang tidak boleh patah baris.
-const UNITS = '%|°C|°|meter|m²|mm|cm|km|m|ml|liter|gram|kg|jam|menit|detik|hari|minggu|tahun|juta|miliar|triliun|ribu|kali|ruas|tulang|pasang|lobus|ureter|kepala|otot|sel|nefron|kantong|napas|bpm|detak|bagian|tarikan'
-const NUM = '\\d[\\d.,]*\\d|\\d'
+const UNITS = '%|°C|°|mmHg|meter|m²|mm|cm|km|m|ml|liter|desibel|derajat|gram|kg|jam|menit|detik|hari|minggu|tahun|juta|miliar|triliun|ribu|kali|ruas|tulang|pasang|lobus|ureter|kepala|otot|sel|nefron|kantong|napas|bpm|detak|bagian|tarikan'
+const NUM = '\\d[\\d.,]*\\d(?:/\\d+)?|\\d'
 const CHUNK = new RegExp(`(?:pH\\s+)?(?:${NUM})(?:\\s*(?:sampai|hingga|–)\\s*(?:${NUM}))?(?:\\s*(?:${UNITS})(?![\\p{L}\\d]))?`, 'gu')
 
 /** Merapikan spasi: spasi tak terputus diganti spasi biasa. */

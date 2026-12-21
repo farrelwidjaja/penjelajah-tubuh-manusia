@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
-import { ORGAN_MAP } from '../data/organs.ts'
-import { SYSTEM_MAP } from '../data/learn.ts'
+import { ORGAN_MAP, CHILDREN } from '../data/organs.ts'
+import { Insets } from './Inset.tsx'
+import { SYSTEM_MAP, PERBANDINGAN } from '../data/learn.ts'
 import { LAYERS, SEX_NAMA } from '../data/types.ts'
 import { useStore, BPM, type Pace } from '../state/store.ts'
 import { closeSystem, focusOrgan, inModel, setSex } from '../state/actions.ts'
@@ -35,6 +36,7 @@ export function OrganPanel() {
   return (
     <div className="sheet-body" aria-labelledby="judul-organ">
       <SheetHeader id="judul-organ" kicker={['Lapisan ' + layer.nama.toLowerCase(), ...systems.map((n) => 'Sistem ' + n.toLowerCase())].join(' · ')} title={o.nama} onClose={() => useStore.getState().select(null)} />
+      {o.induk && <p className="small">Bagian dari <button className="link-btn" onClick={() => focusOrgan(o.induk!)}>{ORGAN_MAP[o.induk].nama}</button></p>}
       <p className="lead"><Teks s={o.fungsi} /></p>
       <section className="card analogi">
         <h3>Seperti apa?</h3>
@@ -48,6 +50,12 @@ export function OrganPanel() {
         <section>
           <h3>Bagian-bagiannya</h3>
           <ul className="parts">{o.bagian.map((b) => <li key={b}><Teks s={b} /></li>)}</ul>
+          {CHILDREN[o.id] && (
+            <>
+              <p className="small">Klik bagian ini di model atau di sini:</p>
+              <div className="chips">{CHILDREN[o.id].map((c) => <button key={c} className="chip" onClick={() => focusOrgan(c)}>{ORGAN_MAP[c].nama}</button>)}</div>
+            </>
+          )}
         </section>
       )}
       <section>
@@ -58,6 +66,13 @@ export function OrganPanel() {
           ))}
         </dl>
       </section>
+      {PERBANDINGAN.filter((p) => p.organ === o.id).map((p) => (
+        <section key={p.judul} className="card compare">
+          <h3>{`Perbandingan: ${p.judul.toLowerCase()}`}</h3>
+          <p><Teks s={p.teks} /></p>
+        </section>
+      ))}
+      <Insets organ={o.id} />
       <section className="card caution">
         <h3>Gangguan umum dan tanda waspada</h3>
         <p><Teks s={o.masalah} /></p>
@@ -94,6 +109,8 @@ export function SystemPanel() {
       {info.animasi === 'napas' && <BreathControls />}
       {info.animasi === 'cerna' && <DigestControls />}
       {info.animasi === 'saraf' && <NerveControls />}
+      {info.animasi === 'limfa' && <LymphControls />}
+      {info.animasi === 'indra' && <SenseControls />}
       <section>
         <h3>Organ di sistem ini</h3>
         <div className="chips">
@@ -221,6 +238,40 @@ function NerveControls() {
       </ol>
       {t0 && phase === 4 && <p className="small" aria-live="polite">{NERVE_TEXT[4]}</p>}
       <p className="small">Refleks adalah jalan pintas: sumsum tulang belakang bertindak dulu supaya tangan tidak terluka lebih parah.</p>
+    </section>
+  )
+}
+
+function LymphControls() {
+  const pump = useStore((s) => s.lymphPump)
+  return (
+    <section className="card anim-card">
+      <h3>Aliran limfa</h3>
+      <p className="small">Butir hijau menunjukkan limfa yang mengalir pelan dari tungkai dan lengan ke kelenjar getah bening, lalu naik lewat saluran dada ke vena di bawah tulang selangka kiri.</p>
+      <button className="btn primary" aria-pressed={pump} onClick={() => useStore.setState({ lymphPump: !pump })}>{pump ? 'Kembali diam' : 'Gerakkan otot'}</button>
+      <p className="small" aria-live="polite">{pump ? 'Otot yang bergerak meremas pembuluh limfa, sehingga alirannya menjadi lebih cepat.' : 'Saat diam, limfa mengalir pelan karena tidak punya pompa sendiri.'}</p>
+    </section>
+  )
+}
+
+export const SENSES: { id: 'lihat' | 'dengar' | 'cium' | 'kecap' | 'raba'; nama: string; teks: string }[] = [
+  { id: 'lihat', nama: 'Melihat', teks: 'Cahaya ditangkap retina, sinyalnya berjalan lewat saraf optik, bersilang di depan hipofisis, lalu tiba di lobus oksipital di belakang otak.' },
+  { id: 'dengar', nama: 'Mendengar', teks: 'Getaran suara diubah rumah siput menjadi sinyal, lalu berjalan lewat saraf pendengaran ke batang otak dan lobus temporal.' },
+  { id: 'cium', nama: 'Mencium', teks: 'Molekul bau menempel di atap rongga hidung, sinyalnya langsung naik ke bagian bawah lobus frontal dan pusat emosi, itu sebabnya bau mudah membangkitkan kenangan.' },
+  { id: 'kecap', nama: 'Mengecap', teks: 'Kuncup pengecap di lidah mengirim sinyal lewat saraf ke batang otak, lalu ke otak besar.' },
+  { id: 'raba', nama: 'Meraba', teks: 'Reseptor di kulit ujung jari mengirim sinyal lewat saraf lengan, naik di sumsum tulang belakang, lalu tiba di lobus parietal.' },
+]
+
+function SenseControls() {
+  const sense = useStore((s) => s.sense)
+  const cur = SENSES.find((x) => x.id === sense.id)
+  return (
+    <section className="card anim-card">
+      <h3>Jalur sinyal ke otak</h3>
+      <div className="seg seg-wrap" role="group" aria-label="Pilih indra">
+        {SENSES.map((x) => <button key={x.id} className="seg-btn" aria-pressed={sense.id === x.id} onClick={() => useStore.setState({ sense: { id: x.id, t0: performance.now() / 1000 } })}>{x.nama}</button>)}
+      </div>
+      <p className="small" aria-live="polite">{cur ? cur.teks : 'Pilih satu indra untuk melihat sinyalnya berjalan ke otak.'}</p>
     </section>
   )
 }

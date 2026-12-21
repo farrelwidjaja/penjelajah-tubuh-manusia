@@ -127,10 +127,32 @@ export function bloodPaths(): FlowPath[] {
     out.push({ id: `pulmo-a-${sn}`, kind: 'vena', r: 0.0055, pts: [[0.008, 1.32, 0.05], [s * 0.03, 1.35, 0.03], [s * 0.07, 1.33, 0.01]] })
     out.push({ id: `pulmo-v-${sn}`, kind: 'arteri', r: 0.005, pts: [[s * 0.07, 1.3, -0.005], [s * 0.035, 1.3, 0.0], [0.02, 1.3, 0.015]] })
     // ginjal
+    if (s === 1) out.push({ id: 'porta', kind: 'vena', r: 0.0048, pts: [[0.01, 1.02, 0.03], [0.0, 1.05, 0.02], [-0.012, 1.08, 0.012], [-0.028, 1.105, 0.012], [-0.045, 1.12, 0.02]] })
     out.push({ id: `renalis-${sn}`, kind: 'arteri', r: 0.003, pts: [[0.012 + s * 0.004, 1.08, -0.04], [s * 0.04, 1.078, -0.05], [s * 0.052, 1.075, -0.055]] })
   }
   return out
 }
+
+// ---------- limfatik ----------
+/** Kelenjar getah bening: x, y, z, jari-jari. */
+export const LYMPH_NODES: [number, number, number, number][] = [
+  ...([1, -1] as const).flatMap((s) => [
+    [s * 0.03, 1.52, 0.02, 0.005], [s * 0.034, 1.49, 0.01, 0.0045], [s * 0.04, 1.46, 0.0, 0.004], // leher
+    [s * 0.13, 1.37, -0.01, 0.006], [s * 0.14, 1.355, 0.005, 0.005], [s * 0.125, 1.35, -0.02, 0.0045], // ketiak
+    [s * 0.07, 0.9, 0.05, 0.0055], [s * 0.08, 0.89, 0.04, 0.005], [s * 0.062, 0.88, 0.046, 0.0045], // lipat paha
+  ] as [number, number, number, number][]),
+  [0.0, 1.37, 0.02, 0.005], [0.012, 1.35, 0.01, 0.0045], [-0.012, 1.34, 0.012, 0.0045], // dada
+  [0.0, 1.0, 0.0, 0.0055], [0.02, 0.99, -0.005, 0.005], [-0.02, 1.01, -0.005, 0.005], [0.01, 1.03, -0.01, 0.0045], // perut
+]
+/** Pembuluh limfa utama: dari tungkai dan lengan menuju saluran dada, lalu bermuara ke vena di bawah tulang selangka kiri. */
+export const LYMPH_PATHS: { id: string; pts: V3[]; r: number }[] = [
+  { id: 'duktus', r: 0.0022, pts: [[0, 0.98, -0.04], [0.004, 1.08, -0.05], [0.006, 1.2, -0.06], [0.01, 1.33, -0.05], [0.02, 1.43, -0.02], [0.04, 1.44, 0.0], [0.055, 1.43, 0.008]] },
+  ...([1, -1] as const).flatMap((s) => [
+    { id: `tungkai-${s}`, r: 0.0016, pts: [[s * 0.098, 0.06, 0.05], [s * 0.09, 0.3, 0.02], [s * 0.088, 0.55, 0.03], [s * 0.08, 0.8, 0.04], [s * 0.07, 0.9, 0.05], [s * 0.03, 0.95, 0.0], [0, 0.98, -0.04]] as V3[] },
+    { id: `lengan-${s}`, r: 0.0016, pts: [[s * 0.32, 0.86, 0.03], [s * 0.3, 0.98, 0.02], [s * 0.27, 1.13, 0.0], [s * 0.2, 1.3, -0.01], [s * 0.13, 1.37, -0.01], [s * 0.08, 1.42, 0.0], [s * 0.055, 1.43, 0.008]] as V3[] },
+    { id: `leher-${s}`, r: 0.0014, pts: [[s * 0.03, 1.56, 0.02], [s * 0.032, 1.5, 0.015], [s * 0.04, 1.46, 0.0], [s * 0.055, 1.43, 0.008]] as V3[] },
+  ]),
+]
 
 // ---------- saraf ----------
 /** Sumsum tulang belakang di dalam saluran tulang belakang, berakhir meruncing di ruas pinggang 1 sampai 2. */
@@ -171,6 +193,8 @@ export function nervePaths(): { id: string; pts: V3[]; r: number; taper?: number
       const cord = y > 1.1 ? cordZ(y) : -0.08
       out.push({ id: `akar-${sn}-${i}`, r: 0.0022, pts: [[0, y, cord], [s * 0.03, y - 0.014, cord + 0.014], [s * 0.06, y - 0.032, cord + 0.032]] })
     }
+    // saraf vagus: dari batang otak turun di leher di samping arteri karotis, ke jantung, paru, dan lambung
+    out.push({ id: `vagus-${sn}`, r: 0.0018, pts: [[s * 0.01, 1.61, -0.025], [s * 0.022, 1.56, -0.006], [s * 0.024, 1.47, 0.01], [s * 0.02, 1.4, 0.0], [s * 0.022, 1.33, -0.02], [s * 0.012, 1.24, -0.03], [s * 0.012, 1.19, -0.018], [s * 0.03, 1.165, 0.0]] })
     // saraf optik: dari bola mata ke belakang, bersilang di depan tangkai hipofisis, lalu masuk ke otak
     const e = EYE(s)
     out.push({ id: `optik-${sn}`, r: 0.0021, pts: [[e[0] * 0.95, e[1], e[2] - 0.01], [s * 0.019, 1.641, 0.042], [s * 0.004, 1.645, 0.024], [-s * 0.012, 1.651, 0.008], [-s * 0.02, 1.66, -0.008]] })
@@ -183,6 +207,18 @@ function cordZ(y: number) {
     if (y <= a[1] && y >= b[1]) return a[2] + ((y - a[1]) / (b[1] - a[1])) * (b[2] - a[2])
   }
   return SPINAL_CORD[SPINAL_CORD.length - 1][2]
+}
+
+/** Jalur sinyal tiap indra menuju otak, dipakai animasi sistem indra. */
+export function sensePaths(): Record<'lihat' | 'dengar' | 'cium' | 'kecap' | 'raba', V3[]> {
+  const e = EYE(1)
+  return {
+    lihat: [[e[0], e[1], e[2] - 0.008], [0.019, 1.641, 0.042], [0.004, 1.645, 0.024], [-0.012, 1.651, 0.008], [-0.025, 1.665, -0.02], [-0.028, 1.685, -0.062]],
+    dengar: [[0.054, 1.636, -0.004], [0.034, 1.634, -0.014], [0.012, 1.632, -0.022], [0.03, 1.648, -0.01], [0.058, 1.662, -0.002]],
+    cium: [[0, 1.632, 0.062], [0, 1.645, 0.05], [0.006, 1.652, 0.032], [0.014, 1.662, 0.018]],
+    kecap: [[0, 1.582, 0.065], [0.008, 1.59, 0.03], [0.006, 1.61, -0.012], [0.006, 1.63, -0.024], [0.03, 1.665, -0.005]],
+    raba: [...armNerve(-1).slice().reverse(), [0, 1.5, -0.048], [0, 1.575, -0.039], [0, 1.62, -0.026], [-0.01, 1.66, -0.012], [-0.03, 1.715, -0.012]],
+  }
 }
 
 /** Jalur impuls saat tangan kanan menyentuh benda panas. */

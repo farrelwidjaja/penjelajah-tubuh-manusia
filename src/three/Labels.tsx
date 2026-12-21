@@ -4,7 +4,7 @@
 import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { ORGANS, ORGAN_MAP } from '../data/organs.ts'
+import { ORGANS, ORGAN_MAP, partOf } from '../data/organs.ts'
 import { SYSTEM_MAP } from '../data/learn.ts'
 import type { LayerId, SystemId } from '../data/types.ts'
 import { useStore } from '../state/store.ts'
@@ -46,11 +46,7 @@ export const LABELS: LabelDef[] = [
     const at = LABEL_AT[o.id] ?? o.pusat
     return { id: o.id, nama: o.nama, at, layer: o.layer, organ: o.id, normal: normalOf(at, CENTER.has(o.id)), wajib: o.wajib }
   }),
-  { id: 'x-arteri', nama: 'Arteri', at: EXTRA_AT['x-arteri'], layer: 'pembuluh' as LayerId, keys: ['arteri'], sys: 'peredaran' as SystemId, normal: normalOf(EXTRA_AT['x-arteri'], false), wajib: false },
   { id: 'x-vena', nama: 'Vena', at: EXTRA_AT['x-vena'], layer: 'pembuluh' as LayerId, keys: ['vena'], sys: 'peredaran' as SystemId, normal: normalOf(EXTRA_AT['x-vena'], false), wajib: false },
-  { id: 'x-sumsum', nama: 'Sumsum tulang belakang', at: EXTRA_AT['x-sumsum'], layer: 'saraf' as LayerId, keys: ['saraf'], sys: 'saraf' as SystemId, normal: null, wajib: false },
-  { id: 'x-hipofisis', nama: 'Kelenjar hipofisis', at: EXTRA_AT['x-hipofisis'], layer: 'organ' as LayerId, keys: ['hipofisis'], sys: 'endokrin' as SystemId, only: 'endokrin' as SystemId, normal: null, wajib: false },
-  { id: 'x-adrenal', nama: 'Kelenjar adrenal', at: EXTRA_AT['x-adrenal'], layer: 'organ' as LayerId, keys: ['adrenal'], sys: 'endokrin' as SystemId, normal: null, wajib: false },
 ]
 
 type Box = { x0: number; y0: number; x1: number; y1: number }
@@ -123,7 +119,10 @@ export function LabelTracker() {
     for (const m of REGISTRY) {
       const d = md(m)
       opKey[d.key] = m.visible ? d.cur * d.alphaMul : 0
-      if (d.organ) { opOf[d.organ] = Math.max(opOf[d.organ] ?? 0, m.visible ? d.cur : 0); pickOf[d.organ] = (pickOf[d.organ] ?? false) || d.pickable }
+      if (d.organ) {
+        // organ induk (misalnya otak) memakai keadaan bagian-bagiannya
+        for (const id of [d.organ, ORGAN_MAP[d.organ]?.induk]) if (id) { opOf[id] = Math.max(opOf[id] ?? 0, m.visible ? d.cur : 0); pickOf[id] = (pickOf[id] ?? false) || d.pickable }
+      }
       if (!s.xray && d.cur > 0.9) {
         if (d.layer === 'kulit') outer = Math.max(outer, 2)
         else if (d.layer === 'otot' && d.part === 'otot') outer = Math.max(outer, 1)
@@ -153,7 +152,7 @@ export function LabelTracker() {
         const hits = ray.intersectObjects(meshes, false)
         occluded[l.id] = hits.some((h) => {
           const d = md((h.object as THREE.Mesh).material as THREE.Material)
-          const own = l.organ ? d.organ === l.organ : l.keys?.includes(d.key)
+          const own = l.organ ? partOf(d.organ, l.organ) || partOf(l.organ, d.organ) : l.keys?.includes(d.key)
           return !own && h.distance < len - 0.03
         })
       }
@@ -200,7 +199,8 @@ export function LabelTracker() {
       const fade = THREE.MathUtils.clamp(1 - (dist - near * 0.9) / (near * 0.9), 0.45, 1)
       if (focus) ok = (opOf[l.organ!] ?? 0) > 0.05 && Math.abs(v.current.z) <= 1 && !(l.normal && toCam.dot(l.normal) < -0.25) && !occluded[l.id]
       if (!ok) { st.okFrames = 0; continue }
-      const pri = (focus ? 1000 : 0) + (l.organ && s.hovered === l.organ ? 500 : 0) + (sys && l.organ && sys.organ.includes(l.organ) ? 200 : 0) + (l.wajib ? 20 : 0) + (l.organ ? 0 : -5) - dist * 10
+      const child = !!l.organ && !!ORGAN_MAP[l.organ]?.induk
+      const pri = (focus ? 1000 : 0) + (l.organ && s.hovered === l.organ ? 500 : 0) + (sys && l.organ && sys.organ.includes(l.organ) ? 200 : 0) + (l.wajib ? 20 : 0) + (l.organ ? 0 : -5) + (child && !(s.selected && partOf(l.organ, s.selected)) ? -60 : 0) - dist * 10
       cands.push({ l, x, y, bx, ex, pri, alpha: focus ? 1 : fade })
     }
     cands.sort((a, b) => b.pri - a.pri)

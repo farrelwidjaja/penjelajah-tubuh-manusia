@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
+import { ORGAN_MAP, partOf } from '../data/organs.ts'
 import { bodyParts, type Part } from './bodyParts.ts'
 import { REGISTRY, md } from './materials.ts'
 import { useStore, reducedMotion } from '../state/store.ts'
@@ -32,7 +33,7 @@ function inSystem(m: THREE.MeshStandardMaterial, sys: ReturnType<typeof useStore
   if (!sys) return true
   const info = SYSTEM_MAP[sys]
   const d = md(m)
-  if (d.organ && info.organ.includes(d.organ)) return true
+  if (d.organ && (info.organ.includes(d.organ) || info.organ.includes(ORGAN_MAP[d.organ]?.induk ?? ''))) return true
   if (d.part && info.bagian.includes(d.part)) return true
   return false
 }
@@ -79,8 +80,8 @@ export function Body() {
       m.visible = op > 0.01 && !hidden
       d.pickable = op > 0.42 && !dimmed
       // sorotan
-      const isFocus = !!d.organ && d.organ === focus
-      const isHover = !!d.organ && d.organ === hover && !isFocus
+      const isFocus = partOf(d.organ, focus)
+      const isHover = partOf(d.organ, hover) && !isFocus
       if (isFocus) {
         const pulse = rm ? 0.5 : 0.5 + 0.5 * Math.sin(t * 3)
         m.emissive.copy(ACCENT).multiplyScalar(0.06 + 0.07 * pulse)
@@ -114,7 +115,7 @@ export function Body() {
         if (!d) return
         if (d.organ) s.select(d.organ)
         else {
-          const sys = d.part === 'tulang' ? 'rangka' : d.part === 'otot' ? 'otot' : d.part === 'pembuluh' ? 'peredaran' : d.part === 'saraf' ? 'saraf' : d.part === 'kerongkongan' ? 'pencernaan' : d.part === 'ureter' ? 'kemih' : d.part === 'adrenal' || d.part === 'hipofisis' || d.part === 'gonad' ? 'endokrin' : null
+          const sys = d.part === 'tulang' ? 'rangka' : d.part === 'otot' ? 'otot' : d.part === 'pembuluh' ? 'peredaran' : d.part === 'saraf' ? 'saraf' : d.part === 'kerongkongan' ? 'pencernaan' : d.part === 'ureter' ? 'kemih' : d.part === 'limfa' ? 'limfatik' : null
           if (sys) s.setSystem(sys)
         }
       }}

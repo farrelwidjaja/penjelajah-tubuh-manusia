@@ -202,3 +202,28 @@ export function along(pts: V3[]): (t: number) => THREE.Vector3 {
   const c = new THREE.CatmullRomCurve3(pts.map(v), false, 'centripetal')
   return (t) => c.getPoint(Math.min(1, Math.max(0, t)))
 }
+
+/** Pecah geometri menjadi beberapa bagian menurut letak titik tengah tiap segitiga. */
+export function splitBy(g0: THREE.BufferGeometry, n: number, classify: (c: THREE.Vector3) => number): THREE.BufferGeometry[] {
+  const g = g0.index ? g0.toNonIndexed() : g0
+  const pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv
+  const out = Array.from({ length: n }, () => ({ p: [] as number[], n: [] as number[], u: [] as number[] }))
+  const c = new THREE.Vector3()
+  for (let i = 0; i < pos.count; i += 3) {
+    c.set((pos.getX(i) + pos.getX(i + 1) + pos.getX(i + 2)) / 3, (pos.getY(i) + pos.getY(i + 1) + pos.getY(i + 2)) / 3, (pos.getZ(i) + pos.getZ(i + 1) + pos.getZ(i + 2)) / 3)
+    const k = classify(c)
+    for (let j = i; j < i + 3; j++) {
+      out[k].p.push(pos.getX(j), pos.getY(j), pos.getZ(j))
+      if (nor) out[k].n.push(nor.getX(j), nor.getY(j), nor.getZ(j))
+      out[k].u.push(uv ? uv.getX(j) : 0, uv ? uv.getY(j) : 0)
+    }
+  }
+  return out.map((o) => {
+    const r = new THREE.BufferGeometry()
+    r.setAttribute('position', new THREE.Float32BufferAttribute(o.p, 3))
+    if (o.n.length) r.setAttribute('normal', new THREE.Float32BufferAttribute(o.n, 3))
+    else r.computeVertexNormals()
+    r.setAttribute('uv', new THREE.Float32BufferAttribute(o.u, 2))
+    return r
+  })
+}

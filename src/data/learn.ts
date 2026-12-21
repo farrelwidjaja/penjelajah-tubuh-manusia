@@ -9,7 +9,7 @@ export type SystemInfo = {
   /** Lapisan yang dinyalakan saat sistem dipilih. */
   lapisan: LayerId[]
   /** Komponen animasi yang muncul di panel sistem. */
-  animasi?: 'darah' | 'napas' | 'cerna' | 'saraf'
+  animasi?: 'darah' | 'napas' | 'cerna' | 'saraf' | 'limfa' | 'indra'
   /** Kelompok bagian non-organ yang ikut disorot. */
   bagian: string[]
 }
@@ -18,47 +18,57 @@ export const SYSTEMS: SystemInfo[] = [
   {
     id: 'rangka', nama: 'Rangka',
     ringkas: 'Kerangka tubuh dari 206 tulang pada orang dewasa. Menopang tubuh, melindungi organ, menjadi tempat menempel otot, dan sumsumnya membuat sel darah.',
-    organ: ['tengkorak', 'rusuk', 'tulang-belakang', 'femur'], lapisan: ['tulang'], bagian: ['tulang'],
+    organ: ['tengkorak', 'tulang-belakang', 'ruas-leher', 'ruas-dada', 'ruas-pinggang', 'rusuk', 'sternum', 'klavikula', 'skapula', 'humerus', 'radius', 'ulna', 'panggul', 'femur', 'patela', 'tibia', 'fibula'], lapisan: ['tulang'], bagian: ['tulang'],
   },
   {
     id: 'otot', nama: 'Otot',
     ringkas: 'Lebih dari 600 otot rangka yang menarik tulang supaya kita bisa bergerak. Otot selalu bekerja berpasangan karena hanya bisa menarik, tidak bisa mendorong.',
-    organ: ['bisep', 'diafragma'], lapisan: ['otot'], bagian: ['otot'],
+    organ: ['bisep', 'trisep', 'deltoid', 'pektoralis', 'otot-perut', 'latisimus', 'gluteus', 'kuadrisep', 'hamstring', 'betis', 'diafragma'], lapisan: ['otot'], bagian: ['otot'],
   },
   {
     id: 'saraf', nama: 'Saraf',
     ringkas: 'Jaringan kabel sinyal tubuh. Otak dan sumsum tulang belakang menjadi pusatnya, saraf tepi menjangkau sampai ujung jari. Sinyal bisa melaju lebih dari 100 meter per detik.',
-    organ: ['otak', 'mata', 'tulang-belakang'], lapisan: ['saraf', 'organ'], animasi: 'saraf', bagian: ['saraf'],
+    organ: ['otak', 'lobus-frontal', 'lobus-parietal', 'lobus-temporal', 'lobus-oksipital', 'serebelum', 'batang-otak', 'sumsum-tulang-belakang', 'saraf-optik', 'saraf-vagus', 'pleksus-brakialis', 'saraf-skiatik', 'mata'], lapisan: ['saraf', 'organ'], animasi: 'saraf', bagian: ['saraf'],
   },
   {
     id: 'peredaran', nama: 'Peredaran darah',
-    ringkas: 'Jantung memompa darah lewat arteri ke seluruh tubuh, lalu darah kembali lewat vena. Orang dewasa punya sekitar 5 liter darah yang berputar penuh kira-kira sekali per menit saat istirahat.',
-    organ: ['jantung', 'limpa'], lapisan: ['pembuluh', 'organ'], animasi: 'darah', bagian: ['pembuluh'],
+    ringkas: 'Jantung memompa darah lewat arteri ke seluruh tubuh, lalu darah kembali lewat vena. Arteri membawa darah menjauhi jantung dan berdinding tebal berotot, vena membawa darah kembali dan punya katup supaya tidak mengalir mundur. Orang dewasa punya sekitar 5 liter darah yang berputar penuh kira-kira sekali per menit saat istirahat.',
+    organ: ['jantung', 'serambi-kanan', 'serambi-kiri', 'bilik-kanan', 'bilik-kiri', 'katup-jantung', 'aorta', 'vena-kava', 'arteri-karotis', 'arteri-pulmonalis', 'vena-porta', 'arteri-femoralis', 'limpa'], lapisan: ['pembuluh', 'organ'], animasi: 'darah', bagian: ['pembuluh'],
   },
   {
     id: 'pernapasan', nama: 'Pernapasan',
     ringkas: 'Hidung, tenggorokan, dan paru-paru bekerja sama memasukkan oksigen dan membuang karbon dioksida. Diafragma adalah otot penggeraknya.',
-    organ: ['paru', 'diafragma', 'rusuk'], lapisan: ['organ', 'tulang'], animasi: 'napas', bagian: [],
+    organ: ['hidung', 'trakea', 'bronkus', 'paru', 'diafragma', 'rusuk'], lapisan: ['organ', 'tulang'], animasi: 'napas', bagian: [],
   },
   {
     id: 'pencernaan', nama: 'Pencernaan',
     ringkas: 'Saluran dari mulut sampai anus, panjangnya sekitar 9 meter bila dibentangkan. Di sepanjang saluran ini makanan dipecah menjadi zat yang bisa diserap darah. Hati dan pankreas menyumbang cairan pencerna.',
-    organ: ['lambung', 'usus-halus', 'usus-besar', 'hati', 'pankreas'], lapisan: ['organ'], animasi: 'cerna', bagian: ['kerongkongan'],
+    organ: ['lidah', 'lambung', 'usus-halus', 'usus-besar', 'hati', 'pankreas', 'vena-porta'], lapisan: ['organ'], animasi: 'cerna', bagian: ['kerongkongan'],
   },
   {
     id: 'kemih', nama: 'Kemih',
     ringkas: 'Ginjal menyaring darah dan membuat urine, ureter mengalirkannya, kandung kemih menampung, lalu uretra mengeluarkannya.',
-    organ: ['ginjal', 'kandung-kemih'], lapisan: ['organ'], bagian: ['ureter'],
+    organ: ['ginjal', 'kandung-kemih', 'adrenal'], lapisan: ['organ'], bagian: ['ureter'],
   },
   {
     id: 'endokrin', nama: 'Endokrin',
     ringkas: 'Kelenjar hipofisis, tiroid, adrenal, pankreas, dan kelenjar kelamin (ovarium atau testis) mengirim pesan kimia bernama hormon lewat darah. Pesannya lebih lambat dari saraf, tetapi efeknya bisa bertahan lama.',
-    organ: ['tiroid', 'pankreas', 'testis', 'ovarium'], lapisan: ['organ'], bagian: ['hipofisis', 'adrenal'],
+    organ: ['hipofisis', 'tiroid', 'paratiroid', 'timus', 'adrenal', 'pankreas', 'testis', 'ovarium'], lapisan: ['organ'], bagian: [],
   },
   {
     id: 'reproduksi', nama: 'Reproduksi',
     ringkas: 'Organ yang memungkinkan manusia memiliki keturunan. Isinya berbeda pada laki-laki dan perempuan. Testis membuat sperma, ovarium melepas sel telur, dan pada perempuan rahim menjadi tempat janin tumbuh.',
     organ: ['testis', 'epididimis', 'vas-deferens', 'prostat', 'penis', 'skrotum', 'ovarium', 'tuba-falopi', 'uterus', 'vagina', 'kelenjar-susu'], lapisan: ['organ'], bagian: [],
+  },
+  {
+    id: 'limfatik', nama: 'Limfatik',
+    ringkas: 'Jaringan pembuluh dan kelenjar yang mengembalikan cairan jaringan ke darah dan menyaring kuman. Cairannya disebut limfa. Limfa tidak punya pompa sendiri, ia didorong oleh remasan otot saat kita bergerak, lalu bermuara ke vena di bawah tulang selangka kiri.',
+    organ: ['kelenjar-getah-bening', 'limpa', 'timus', 'tonsil'], lapisan: ['organ', 'pembuluh'], animasi: 'limfa', bagian: ['limfa'],
+  },
+  {
+    id: 'indra', nama: 'Indra',
+    ringkas: 'Mata, telinga, hidung, lidah, dan kulit menangkap cahaya, suara, bau, rasa, dan sentuhan, lalu mengubahnya menjadi sinyal listrik yang dikirim lewat saraf ke otak. Otaklah yang menyusun sinyal itu menjadi apa yang kita lihat, dengar, cium, kecap, dan rasakan.',
+    organ: ['mata', 'telinga', 'hidung', 'lidah', 'kulit', 'saraf-optik'], lapisan: ['organ', 'saraf'], animasi: 'indra', bagian: [],
   },
 ].map((s) => ({ ...s, ringkas: keepUnits(s.ringkas) })) as SystemInfo[]
 
@@ -175,3 +185,15 @@ export const GLOSARIUM: Istilah[] = [
   { kata: 'Homeostasis', arti: 'Kemampuan tubuh menjaga keadaan di dalam tetap stabil.' },
   { kata: 'Sinaps', arti: 'Titik sambung antara dua sel saraf, tempat sinyal diteruskan.' },
 ].sort((a, b) => a.kata.localeCompare(b.kata, 'id')).map((g) => ({ ...g, arti: keepUnits(g.arti) }))
+
+/** Perbandingan ukuran nyata dengan benda sehari-hari. Hitungannya ditulis supaya bisa dicek ulang. */
+export const PERBANDINGAN: { organ: string; judul: string; teks: string }[] = [
+  { organ: 'usus-halus', judul: 'Panjang usus halus', teks: 'Sekitar 6 meter, kira-kira sepanjang 3 orang dewasa setinggi 175 cm yang berbaring berjajar (3 × 1,75 m = 5,25 m) ditambah setengah orang lagi.' },
+  { organ: 'paru', judul: 'Luas permukaan alveoli', teks: 'Sekitar 50 sampai 75 m², hampir seluas lapangan bulu tangkis ganda yang luasnya sekitar 82 m² (13,4 m × 6,1 m).' },
+  { organ: 'jantung', judul: 'Detak seumur hidup', teks: 'Pada 70 detak per menit, jantung berdetak sekitar 2,8 miliar kali dalam 75 tahun (70 × 60 × 24 × 365 × 75).' },
+  { organ: 'jantung', judul: 'Darah yang dipompa sehari', teks: 'Sekitar 5 liter per menit saat istirahat, atau sekitar 7.200 liter sehari (5 × 60 × 24). Jumlah itu setara 36 drum berisi 200 liter.' },
+  { organ: 'ginjal', judul: 'Cairan yang disaring ginjal', teks: 'Sekitar 180 liter sehari, setara hampir 9,5 galon air isi ulang 19 liter (180 ÷ 19).' },
+  { organ: 'kulit', judul: 'Luas kulit', teks: 'Sekitar 1,5 sampai 2 m², kira-kira seluas daun pintu berukuran 90 cm × 200 cm (1,8 m²).' },
+  { organ: 'sumsum-tulang-belakang', judul: 'Kecepatan sinyal saraf', teks: 'Serabut saraf tercepat menghantar sinyal sekitar 120 meter per detik, atau sekitar 430 km per jam (120 × 3,6). Itu lebih cepat dari kereta cepat yang melaju sekitar 350 km per jam.' },
+  { organ: 'paru', judul: 'Napas dalam sehari', teks: 'Pada 15 napas per menit, kita bernapas sekitar 21.600 kali sehari (15 × 60 × 24).' },
+]

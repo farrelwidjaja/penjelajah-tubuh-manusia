@@ -3,7 +3,7 @@ import { PerformanceMonitor } from '@react-three/drei'
 import * as THREE from 'three'
 import { useStore } from '../state/store.ts'
 import { Body } from './Body.tsx'
-import { Animator, BloodFlow, NerveImpulse, DigestBolus } from './Animator.tsx'
+import { Animator, BloodFlow, NerveImpulse, DigestBolus, LymphFlow, SenseSignal } from './Animator.tsx'
 import { CameraRig } from './CameraRig.tsx'
 import { LabelTracker } from './Labels.tsx'
 import { SoftRenderer, setOwnerResolver } from './softRenderer.ts'
@@ -64,6 +64,8 @@ export function Scene({ soft }: { soft: boolean }) {
       <Floor />
       <Body />
       <BloodFlow />
+      <LymphFlow />
+      <SenseSignal />
       <NerveImpulse />
       <DigestBolus />
       <Animator />

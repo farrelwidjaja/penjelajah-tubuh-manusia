@@ -20,7 +20,10 @@ export function OrganList() {
   const groups = [
     { nama: 'Kulit dan otot', ids: here.filter((o) => o.layer === 'kulit' || o.layer === 'otot') },
     { nama: 'Tulang', ids: here.filter((o) => o.layer === 'tulang') },
-    { nama: 'Organ dalam', ids: here.filter((o) => o.layer === 'organ' && !o.systems.includes('reproduksi')) },
+    { nama: 'Organ dalam', ids: here.filter((o) => o.layer === 'organ' && !o.systems.includes('reproduksi') && !o.induk) },
+    { nama: 'Bagian jantung, otak, dan saluran napas', ids: here.filter((o) => o.layer === 'organ' && !!o.induk) },
+    { nama: 'Pembuluh darah', ids: here.filter((o) => o.layer === 'pembuluh') },
+    { nama: 'Saraf', ids: here.filter((o) => o.layer === 'saraf') },
     { nama: `Organ reproduksi ${SEX_NAMA[sex]}`, ids: here.filter((o) => o.systems.includes('reproduksi')) },
     { nama: `Ada di model ${SEX_NAMA[sex === 'l' ? 'p' : 'l']}`, ids: other },
   ].filter((g) => g.ids.length)

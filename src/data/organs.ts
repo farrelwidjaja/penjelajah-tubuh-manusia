@@ -2,6 +2,8 @@
 // ditulis sebagai kisaran dengan kata "sekitar".
 import type { LayerId, SystemId, Sex } from './types.ts'
 import { REPRODUKSI } from './organsReproduksi.ts'
+import { RANGKA, OTOT } from './organsRangkaOtot.ts'
+import { PEMBULUH, SARAF, BAGIAN_JANTUNG_OTAK, KELENJAR_INDRA } from './organsBagian.ts'
 import { keepUnits } from '../lib/text.ts'
 
 export type Angka = { label: string; nilai: string }
@@ -22,6 +24,8 @@ export type Organ = {
   jaga?: string
   /** Hanya ada pada model laki-laki (l) atau perempuan (p). */
   sex?: Sex
+  /** Organ induk bila ini bagian dari organ lain, misalnya bilik kiri dari jantung. */
+  induk?: string
   angka: Angka[]
   masalah: string
   unik: string
@@ -67,7 +71,7 @@ const raw: Organ[] = [
     nama: 'Mata',
     alias: ['eye', 'bola mata', 'penglihatan'],
     layer: 'organ',
-    systems: ['saraf'],
+    systems: ['saraf', 'indra'],
     fungsi: 'Menangkap cahaya lalu mengubahnya menjadi sinyal yang dibaca otak sebagai gambar.',
     analogi: 'Seperti kamera: kornea dan lensa memfokuskan cahaya, retina menjadi sensornya.',
     cara: [
@@ -250,7 +254,7 @@ const raw: Organ[] = [
     nama: 'Limpa',
     alias: ['spleen', 'lien'],
     layer: 'organ',
-    systems: ['peredaran'],
+    systems: ['peredaran', 'limfatik'],
     fungsi: 'Menyaring darah, membuang sel darah merah yang sudah tua, dan membantu melawan infeksi.',
     analogi: 'Seperti petugas daur ulang dan pos jaga: memeriksa darah yang lewat dan menyingkirkan yang rusak.',
     cara: [
@@ -537,7 +541,7 @@ const raw: Organ[] = [
     nama: 'Kulit',
     alias: ['skin', 'epidermis', 'dermis'],
     layer: 'kulit',
-    systems: [],
+    systems: ['indra'],
     fungsi: 'Membungkus dan melindungi tubuh dari kuman, sinar matahari, dan kehilangan air, sekaligus merasakan sentuhan dan suhu.',
     analogi: 'Seperti jas hujan pintar yang juga punya sensor dan pendingin otomatis berupa keringat.',
     cara: [
@@ -560,7 +564,31 @@ const raw: Organ[] = [
   },
 ]
 
-export const ORGANS: Organ[] = [...raw, ...REPRODUKSI].map((o) => ({
+/** Bagian-bagian dan cara menjaga untuk organ dasar. */
+const LENGKAP: Record<string, { bagian: string[]; jaga: string }> = {
+  otak: { bagian: ['Otak besar dengan empat lobus di tiap belahan', 'Otak kecil di belakang bawah', 'Batang otak yang tersambung ke sumsum tulang belakang'], jaga: 'Tidur cukup, aktif bergerak, terus belajar hal baru, pakai helm, dan kendalikan tekanan darah.' },
+  mata: { bagian: ['Kornea dan lensa yang memfokuskan cahaya', 'Iris dan pupil yang mengatur banyaknya cahaya', 'Retina berisi sel penangkap cahaya'], jaga: 'Istirahatkan mata dari layar setiap 20 menit dengan melihat jauh, pakai kacamata hitam di terik matahari, dan periksakan mata secara rutin.' },
+  tiroid: { bagian: ['Lobus kanan dan kiri', 'Ismus, jembatan di tengah', 'Kelenjar paratiroid kecil di belakangnya'], jaga: 'Pakai garam beryodium dalam jumlah wajar dan periksakan benjolan di leher.' },
+  jantung: { bagian: ['Serambi kanan dan kiri di atas', 'Bilik kanan dan kiri di bawah', 'Empat katup yang menjaga aliran satu arah'], jaga: 'Aktif bergerak minimal 150 menit per minggu, tidak merokok, batasi garam dan gula, dan periksa tekanan darah secara berkala.' },
+  paru: { bagian: ['Paru kanan dengan 3 lobus dan paru kiri dengan 2 lobus', 'Trakea dan cabang-cabang bronkus', 'Alveoli, kantong udara tempat pertukaran gas'], jaga: 'Tidak merokok, hindari asap dan polusi, pakai masker di udara kotor, dan aktif bergerak.' },
+  diafragma: { bagian: ['Kubah kanan yang sedikit lebih tinggi', 'Kubah kiri', 'Pusat tendon di tengah'], jaga: 'Latih napas perut yang pelan dan dalam, terutama saat cemas.' },
+  hati: { bagian: ['Lobus kanan yang besar', 'Lobus kiri', 'Kantong empedu di bawahnya'], jaga: 'Batasi alkohol, jaga berat badan, lakukan vaksin hepatitis B, dan minum obat sesuai aturan.' },
+  lambung: { bagian: ['Fundus, kubah di atas', 'Badan lambung', 'Antrum dan pilorus menuju usus dua belas jari'], jaga: 'Makan teratur dengan porsi wajar, kunyah sampai halus, dan jangan langsung berbaring setelah makan.' },
+  limpa: { bagian: ['Pulpa merah penyaring sel darah tua', 'Pulpa putih berisi sel kekebalan', 'Simpai pembungkus'], jaga: 'Lindungi perut kiri atas saat olahraga benturan dan lengkapi imunisasi yang dianjurkan.' },
+  pankreas: { bagian: ['Kepala di lengkung duodenum', 'Badan di belakang lambung', 'Ekor menuju limpa'], jaga: 'Batasi alkohol dan makanan berlemak berlebihan, dan jaga berat badan untuk mencegah diabetes.' },
+  ginjal: { bagian: ['Korteks, bagian luar berisi penyaring', 'Medula dengan piramid ginjal', 'Pelvis ginjal yang mengalirkan urine ke ureter'], jaga: 'Minum air putih cukup, batasi garam, jangan sembarangan minum obat pereda nyeri, dan kendalikan tekanan darah dan gula darah.' },
+  'usus-halus': { bagian: ['Duodenum (usus dua belas jari)', 'Jejunum', 'Ileum'], jaga: 'Makan beragam dengan cukup serat, cuci tangan sebelum makan, dan masak makanan sampai matang.' },
+  'usus-besar': { bagian: ['Sekum dan usus buntu', 'Kolon naik, melintang, turun, dan sigmoid', 'Rektum'], jaga: 'Makan sayur, buah, dan biji-bijian, minum cukup air, dan aktif bergerak.' },
+  'kandung-kemih': { bagian: ['Dinding otot detrusor yang bisa meregang', 'Muara dua ureter', 'Leher kandung kemih dan otot penutup'], jaga: 'Minum cukup, jangan menahan buang air kecil terlalu lama, dan basuh dari depan ke belakang.' },
+  tengkorak: { bagian: ['Tempurung kepala yang melindungi otak', 'Tulang wajah', 'Rahang bawah, satu-satunya yang bisa bergerak'], jaga: 'Pakai helm saat bersepeda atau naik motor dan pastikan rumah aman dari risiko jatuh.' },
+  rusuk: { bagian: ['7 pasang rusuk sejati', '3 pasang rusuk palsu', '2 pasang rusuk melayang'], jaga: 'Latih otot dada dan punggung, dan pakai sabuk pengaman.' },
+  'tulang-belakang': { bagian: ['7 ruas leher', '12 ruas dada', '5 ruas pinggang, lalu tulang kelangkang dan ekor'], jaga: 'Duduk tegak, angkat beban dengan menekuk lutut, dan perkuat otot inti.' },
+  femur: { bagian: ['Kepala femur di sendi pinggul', 'Batang yang panjang', 'Ujung bawah di sendi lutut'], jaga: 'Latihan beban, cukup kalsium dan vitamin D, dan cegah jatuh pada usia lanjut.' },
+  bisep: { bagian: ['Kepala panjang', 'Kepala pendek', 'Tendon di siku'], jaga: 'Pemanasan sebelum mengangkat beban dan tambah beban sedikit demi sedikit.' },
+  kulit: { bagian: ['Epidermis, lapisan terluar', 'Dermis dengan pembuluh, saraf, dan kelenjar keringat', 'Lapisan lemak di bawah kulit'], jaga: 'Pakai tabir surya, cukup minum, dan periksakan tahi lalat yang berubah.' },
+}
+
+export const ORGANS: Organ[] = [...raw.map((o) => ({ ...o, ...LENGKAP[o.id] })), ...REPRODUKSI, ...RANGKA, ...OTOT, ...PEMBULUH, ...SARAF, ...BAGIAN_JANTUNG_OTAK, ...KELENJAR_INDRA].map((o) => ({
   ...o,
   fungsi: keepUnits(o.fungsi),
   analogi: keepUnits(o.analogi),
@@ -573,3 +601,9 @@ export const ORGANS: Organ[] = [...raw, ...REPRODUKSI].map((o) => ({
 }))
 
 export const ORGAN_MAP: Record<string, Organ> = Object.fromEntries(ORGANS.map((o) => [o.id, o]))
+
+/** Bagian-bagian yang bisa diklik dari tiap organ induk. */
+export const CHILDREN: Record<string, string[]> = {}
+for (const o of ORGANS) if (o.induk) (CHILDREN[o.induk] ??= []).push(o.id)
+/** Organ ini sama dengan target, atau bagian dari target. */
+export const partOf = (id: string | undefined | null, target: string | null | undefined) => !!id && !!target && (id === target || ORGAN_MAP[id]?.induk === target)

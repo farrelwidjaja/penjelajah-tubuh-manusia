@@ -4,7 +4,8 @@ import * as THREE from 'three'
 import { useStore, reducedMotion, BPM } from '../state/store.ts'
 import { animState } from './animState.ts'
 import { animGroups } from './Body.tsx'
-import { bloodPaths, REFLEX, REFLEX_BACK, ESOPHAGUS, STOMACH, DUODENUM, smallIntestine, LARGE_INTESTINE } from './anatomy.ts'
+import { ORGAN_MAP } from '../data/organs.ts'
+import { bloodPaths, sensePaths, LYMPH_PATHS, REFLEX, REFLEX_BACK, ESOPHAGUS, STOMACH, DUODENUM, smallIntestine, LARGE_INTESTINE } from './anatomy.ts'
 import { v, type V3 } from './geo.ts'
 import { md, REGISTRY } from './materials.ts'
 
@@ -20,12 +21,11 @@ export function Animator() {
     // jantung: angka detak bergerak pelan menuju target supaya terasa alami
     const target = BPM[s.pace]
     animState.bpm += (target - animState.bpm) * (1 - Math.exp(-dt * 0.9))
-    const idle = !rm || s.system === 'peredaran' || s.selected === 'jantung' || (s.tour.active && s.tour.step === 3)
+    const idle = !rm || s.system === 'peredaran' || s.selected === 'jantung' || ORGAN_MAP[s.selected ?? '']?.induk === 'jantung' || (s.tour.active && s.tour.step === 3)
     animState.beatPhase = (animState.beatPhase + dt * (animState.bpm / 60)) % 1
     const h = idle ? beat(animState.beatPhase) : 0
-    for (const key of ['jantung', 'jantung-vena']) {
-      const g = animGroups[key]
-      if (g) { const sc = 1 - 0.075 * h; g.scale.set(sc, sc * 0.98 + 0.02, sc) }
+    for (const g of Object.values(animGroups)) {
+      if (g && g.userData.anim === 'jantung') { const sc = 1 - 0.075 * h; g.scale.set(sc, sc * 0.98 + 0.02, sc) }
     }
 
     // napas
@@ -63,9 +63,8 @@ export function Animator() {
       if (g) g.scale.set(1 + 0.045 * x, 1 + 0.06 * x, 1 + 0.05 * x)
     }
     const dia = animGroups['diafragma']
-    if (dia) { dia.position.y = 1.157 - 0.011 * x; dia.scale.set(1, 1 - 0.22 * x, 1) }
-    const rib = animGroups['rusuk']
-    if (rib) rib.scale.set(1 + 0.012 * x, 1 + 0.004 * x, 1 + 0.02 * x)
+    if (dia) { dia.position.y = 1.155 - 0.011 * x; dia.scale.set(1, 1 - 0.22 * x, 1) }
+    for (const g of Object.values(animGroups)) if (g && g.userData.anim === 'rusuk') g.scale.set(1 + 0.012 * x, 1 + 0.004 * x, 1 + 0.02 * x)
   })
   return null
 }
@@ -213,4 +212,65 @@ export function DigestBolus() {
       <meshBasicMaterial color="#ffe08a" depthTest={false} transparent />
     </mesh>
   )
+}
+
+/** Aliran limfa: butir hijau bergerak pelan menuju vena di bawah tulang selangka kiri. */
+export function LymphFlow() {
+  const paths = useMemo(() => LYMPH_PATHS.map((p) => { const curve = curveOf(p.pts); return { ...p, curve, len: curve.getLength() } }), [])
+  const per = useMemo(() => paths.map((p) => Math.max(3, Math.round(p.len / 0.05))), [paths])
+  const n = per.reduce((a, b) => a + b, 0)
+  const ref = useRef<THREE.InstancedMesh>(null)
+  const geo = useMemo(() => new THREE.SphereGeometry(0.004, 8, 6), [])
+  const mm = useMemo(() => new THREE.MeshBasicMaterial({ color: '#a6f0a8', transparent: true }), [])
+  const travel = useRef(0)
+  const m4 = useMemo(() => new THREE.Matrix4(), [])
+  const p = useMemo(() => new THREE.Vector3(), [])
+  useFrame((_, dtRaw) => {
+    const s = useStore.getState()
+    const lim = REGISTRY.find((m) => md(m).part === 'limfa')
+    const show = !!lim && lim.visible && md(lim).cur > 0.3 && s.system === 'limfatik'
+    if (!ref.current) return
+    ref.current.visible = show
+    if (!show) return
+    travel.current += Math.min(dtRaw, 0.1) * (s.lymphPump ? 0.09 : 0.025) * (reducedMotion(s) ? 0.5 : 1)
+    let k = 0
+    paths.forEach((path, i) => {
+      for (let j = 0; j < per[i]; j++) {
+        path.curve.getPointAt(((j / per[i]) + travel.current / path.len) % 1, p)
+        m4.makeTranslation(p.x, p.y, p.z)
+        ref.current!.setMatrixAt(k++, m4)
+      }
+    })
+    ref.current.instanceMatrix.needsUpdate = true
+  })
+  return <instancedMesh ref={ref} args={[geo, mm, n]} frustumCulled={false} renderOrder={7} />
+}
+
+/** Sinyal indra: cahaya kecil berjalan dari organ indra ke otak. */
+export function SenseSignal() {
+  const curves = useMemo(() => Object.fromEntries(Object.entries(sensePaths()).map(([k, v]) => [k, curveOf(v)])) as Record<string, THREE.CatmullRomCurve3>, [])
+  const ref = useRef<THREE.InstancedMesh>(null)
+  const geo = useMemo(() => new THREE.SphereGeometry(0.0035, 10, 8), [])
+  const mm = useMemo(() => new THREE.MeshBasicMaterial({ color: '#fff2a8', transparent: true }), [])
+  const m4 = useMemo(() => new THREE.Matrix4(), [])
+  const p = useMemo(() => new THREE.Vector3(), [])
+  useFrame(() => {
+    const s = useStore.getState()
+    if (!ref.current) return
+    const id = s.sense.id
+    const show = s.system === 'indra' && !!id
+    ref.current.visible = show
+    if (!show) return
+    const dur = id === 'raba' ? 3.2 : 2.2
+    const e = (performance.now() / 1000 - s.sense.t0) % (dur + 0.8)
+    const u = Math.min(1, e / dur)
+    for (let k = 0; k < 6; k++) {
+      curves[id].getPointAt(Math.max(0, u - k * 0.025), p)
+      const sc = 1 - k * 0.13
+      m4.makeScale(sc, sc, sc).setPosition(p.x, p.y, p.z)
+      ref.current.setMatrixAt(k, m4)
+    }
+    ref.current.instanceMatrix.needsUpdate = true
+  })
+  return <instancedMesh ref={ref} args={[geo, mm, 6]} frustumCulled={false} renderOrder={8} />
 }

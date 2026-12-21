@@ -35,6 +35,10 @@ type State = Settings & {
   breathT0: number
   digest: { playing: boolean; t: number }
   nerve: { t0: number | null }
+  /** Simulasi otot bergerak yang mempercepat aliran limfa. */
+  lymphPump: boolean
+  /** Jalur indra yang sedang dianimasikan. */
+  sense: { id: 'lihat' | 'dengar' | 'cium' | 'kecap' | 'raba' | null; t0: number }
   camCmd: { id: number; cmd: CamCmd } | null
   /** Ruang yang tertutup panel, dipakai kamera supaya organ tidak tertutup. */
   cover: { right: number; bottom: number; left: number; top: number }
@@ -78,6 +82,8 @@ export const useStore = create<State>((set, get) => ({
   breathT0: 0,
   digest: { playing: false, t: 0 },
   nerve: { t0: null },
+  lymphPump: false,
+  sense: { id: null, t0: 0 },
   camCmd: null,
   cover: { right: 0, bottom: 0, left: 0, top: 0 },
   autoLevel: 'tinggi',

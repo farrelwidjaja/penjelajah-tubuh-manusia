@@ -49,7 +49,7 @@ export function openSystem(id: SystemId) {
   s.setLayers(Object.fromEntries(info.lapisan.map((l) => [l, true])), true)
   s.setXray(false)
   s.setSystem(id)
-  useStore.setState({ digest: { playing: false, t: 0 }, nerve: { t0: null }, breath: 'normal', tourDone: false })
+  useStore.setState({ digest: { playing: false, t: 0 }, nerve: { t0: null }, breath: 'normal', tourDone: false, lymphPump: false, sense: { id: id === 'indra' ? 'lihat' : null, t0: performance.now() / 1000 } })
   const view = SYSTEM_VIEW[id]
   if (view) s.cam({ kind: 'view', ...view })
   else s.cam({ kind: 'reset' })

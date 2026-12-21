@@ -180,7 +180,7 @@ export function SexSwitch({ mobile }: { mobile: boolean }) {
   if (mobile && (sheet || tour)) return null
   const style = mobile
     ? { left: '12px', bottom: `calc(${Math.max(cover.bottom, 64)}px + 12px)` }
-    : { top: '76px', left: `calc((100% - ${cover.right}px) / 2)`, transform: 'translateX(-50%)' }
+    : { top: '80px', left: '16px' }
   return (
     <div className="sexswitch" data-block style={style} role="group" aria-label="Pilih model tubuh">
       {!mobile && <span className="sexswitch-note">Model</span>}
