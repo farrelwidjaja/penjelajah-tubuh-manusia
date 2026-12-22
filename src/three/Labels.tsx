@@ -254,7 +254,9 @@ export function LabelTracker() {
       // titik di luar bingkai (misalnya organ di bawah tepi layar saat kepala diperbesar) tidak diberi label terpotong
       const inFrame = x >= ox + 10 && x <= ox + size.width - 10 && y >= oy + 10 && y <= oy + size.height - 10 && !blockers.boxes.some((p) => x > p.x0 && x < p.x1 && y > p.y0 && y < p.y1)
       if (!inFrame) ok = false
-      v.current.set(0, AT[1], 0).project(camera)
+      // di kepala, garis tengah diambil setinggi dan sedalam titiknya (garis tengah wajah), supaya label Mata atau Hidung
+      // diletakkan di sisi wajah yang sama dengan titiknya walau kepala terlihat agak menyamping
+      v.current.set(0, AT[1], AT[1] > 1.55 ? AT[2] : 0).project(camera)
       const bx = (v.current.x * 0.5 + 0.5) * size.width + ox
       // tepi tubuh di layar pada ketinggian titik ini, supaya label bisa diletakkan di luar tubuh
       const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0)
