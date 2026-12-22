@@ -70,7 +70,7 @@ export const LABEL_AT: Record<string, V3> = {
   'arteri-femoralis': [0.083, 0.7, 0.033],
   'sumsum-tulang-belakang': [0, 1.21, -0.1051],
   'saraf-optik': [-0.003, 1.644, 0.0205],
-  'saraf-vagus': [0.0229, 1.42, 0.0051],
+  'saraf-vagus': [0.0232, 1.36, -0.0085],
   'pleksus-brakialis': [0.0787, 1.4218, -0.0274],
   'saraf-skiatik': [0.0935, 0.79, -0.0466],
   'lobus-frontal': [0.046, 1.692, 0.069],

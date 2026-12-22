@@ -189,7 +189,7 @@ export const SARAF: Organ[] = [
     masalah: 'Pingsan sesaat setelah melihat darah atau berdiri terlalu lama bisa terkait reaksi berlebihan saraf vagus. Pingsan yang berulang atau disertai nyeri dada perlu diperiksakan.',
     jaga: 'Napas pelan dan dalam membantu tubuh masuk ke keadaan tenang yang diatur saraf ini.',
     unik: 'Saraf vagus adalah saraf kranial yang paling panjang dan paling luas jangkauannya, sampai ke usus besar.',
-    pusat: [0.02, 1.42, 0.0], arah: [0.7, 0.05, 1], ukuran: 0.1,
+    pusat: [0.015, 1.39, 0.0], arah: [0.7, 0.05, 1], ukuran: 0.11,
   }),
   B('pleksus-brakialis', 'Pleksus brakialis', {
     layer: 'saraf', systems: ['saraf'], alias: ['pleksus lengan', 'brachial plexus', 'saraf lengan'],

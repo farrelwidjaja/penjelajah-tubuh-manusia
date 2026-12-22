@@ -135,12 +135,12 @@ export function focusOrgan(id: string) {
   const o = ORGAN_MAP[id]
   if (o.layer === 'organ') s.setLayers({ kulit: false, otot: false, tulang: false, organ: true })
   // tulang: pembuluh dan saraf yang melintas di atasnya ikut disembunyikan, supaya titik label jatuh di tulang itu sendiri
-  else if (o.layer === 'tulang') s.setLayers({ kulit: false, otot: false, tulang: true, pembuluh: false, saraf: false })
+  else if (o.layer === 'tulang') s.setLayers({ kulit: false, otot: false, tulang: true, organ: false, pembuluh: false, saraf: false })
   // sumsum tulang belakang tampil di dalam ruas-ruas tulang belakang (disamarkan), tanpa organ dan pembuluh di depannya
   else if (id === 'sumsum-tulang-belakang') s.setLayers({ kulit: false, otot: false, tulang: true, organ: false, pembuluh: false, saraf: true })
   else if (o.layer === 'otot') s.setLayers({ kulit: false, otot: true })
   // pembuluh dan saraf letaknya di bawah kulit dan otot: keduanya disembunyikan supaya yang dicari langsung terlihat
-  else s.setLayers({ kulit: false, otot: false, [o.layer]: true })
+  else s.setLayers({ kulit: false, otot: false, tulang: false, [o.layer]: true })
   if (!s.system) s.setXray(false)
   useStore.getState().select(id)
 }
