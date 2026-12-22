@@ -33,7 +33,7 @@ const C = {
   limpa: '#6e2a45',
   pankreas: '#e3a86c',
   tiroid: '#c9605f',
-  diafragma: '#b64a43',
+  diafragma: '#c9675c',
   arteri: '#d32f2f',
   vena: '#3b63c9',
   saraf: '#f2c94c',
@@ -92,7 +92,7 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
     if (n.z > 0.3) {
       // hidung: batang dari pangkal di antara mata sampai ujung, dengan cuping di kiri dan kanan
       const prof = sm(0.06, -0.12, n.y) * (1 - sm(-0.3, -0.36, n.y))
-      d += 0.026 * prof * Math.max(0, 1 - (n.x / (0.07 + 0.09 * sm(-0.05, -0.3, n.y))) ** 2) ** 2
+      d += 0.02 * prof * Math.max(0, 1 - (n.x / (0.07 + 0.09 * sm(-0.05, -0.3, n.y))) ** 2) ** 2
       // bibir atas dan bawah dengan garis mulut di antaranya
       const lip = Math.max(0, 1 - (n.x / 0.24) ** 2)
       d += 0.0045 * lip * (Math.exp(-(((n.y + 0.445) / 0.035) ** 2)) + Math.exp(-(((n.y + 0.53) / 0.04) ** 2)))
@@ -122,7 +122,7 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   // bibir dan alis, bagian dari kulit wajah
   const mBibir = mat('kulit-bibir', '#b9665c', 'kulit', { organ: 'kulit', roughness: 0.55 })
   const mAlis = mat('kulit-alis', '#4a3226', 'kulit', { organ: 'kulit', roughness: 0.9 })
-  add('kulit-bibir', merge([moved(blob([0.0165, 0.0042, 0.006], (n) => (n.y > 0.3 && Math.abs(n.x) < 0.2 ? -0.0012 : 0)), [0, 1.5975, 0.0955]), moved(blob([0.016, 0.0048, 0.0062]), [0, 1.5885, 0.093])]), mBibir, { order: 6 })
+  add('kulit-bibir', merge([moved(blob([0.015, 0.0036, 0.0045], (n) => (n.y > 0.3 && Math.abs(n.x) < 0.2 ? -0.001 : 0)), [0, 1.5975, 0.0935]), moved(blob([0.0145, 0.0042, 0.0046]), [0, 1.5888, 0.0912])]), mBibir, { order: 6 })
   add('kulit-alis', merge(([1, -1] as const).map((s) => taperTube([[s * 0.012, 1.6545, 0.1005], [s * 0.028, 1.6575, 0.099], [s * 0.043, 1.6525, 0.0915]], (t) => 0.0022 - 0.001 * t, 12, 6))), mAlis, { order: 6 })
   // badan laki-laki: bahu dan dada lebih lebar, pinggul lebih ramping, jakun menonjol di leher
   add('kulit', merge([...skin,

@@ -18,7 +18,7 @@ const LOCAL = new Set(['jantung', 'diafragma', 'paru-kiri', 'paru-kanan'])
 /** Organ yang menghalangi organ yang sedang difokus dari arah kamera; dibuat samar supaya organ itu terlihat. */
 const focusOcc = new Set<THREE.Material>()
 const occRay = new THREE.Raycaster()
-const THIN_OCC = new Set(['rusuk', 'diafragma', 'skrotum', 'adrenal', 'hipofisis'])
+const THIN_OCC = new Set(['rusuk', 'skrotum', 'adrenal', 'hipofisis'])
 let occCheckAt = 0
 
 export const animGroups: Record<string, THREE.Group | null> = {}
@@ -119,7 +119,7 @@ export function Body() {
         } else if (d.layer !== 'kulit' && (d.layer !== 'tulang' || s.system === 'rangka')) target = 1 // anggota sistem tampil utuh walau mode tembus pandang menyala
       }
       // bayangan tubuh: saat kulit dimatikan, siluet kulit tetap samar sebagai acuan letak
-      if (target === 0 && d.layer === 'kulit' && !(d.sex && d.sex !== s.sex) && (s.system || s.tour.active || s.layers.organ || s.layers.tulang || s.layers.saraf || s.layers.pembuluh)) { target = 0.055; dimmed = true }
+      if (target === 0 && d.layer === 'kulit' && !(d.sex && d.sex !== s.sex) && (s.system || s.tour.active || s.layers.organ || s.layers.tulang || s.layers.saraf || s.layers.pembuluh)) { target = 0.07; dimmed = true }
       // sistem saraf: tulang belakang dan panggul tampil samar supaya sumsum tulang belakang terbaca berada di dalam salurannya
       if (target === 0 && s.system === 'saraf' && GHOST_SPINE.has(d.key) && !(d.sex && d.sex !== s.sex)) { target = 0.3; dimmed = true }
       if (focusOcc.has(m) && target > 0) { target = Math.min(target, 0.16); dimmed = true }
