@@ -5,6 +5,7 @@ const S = ({ size = 22, children }: P & { children: React.ReactNode }) => (
 export const IPlus = (p: P) => <S {...p}><path d="M12 5v14M5 12h14" /></S>
 export const IMinus = (p: P) => <S {...p}><path d="M5 12h14" /></S>
 export const IReset = (p: P) => <S {...p}><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></S>
+export const IFlip = (p: P) => <S {...p}><path d="M4 9a8 4 0 0 1 16 0" /><path d="M20 15a8 4 0 0 1-16 0" /><path d="M17 5l3 4-4 1M7 19l-3-4 4-1" /></S>
 export const IRotate = (p: P) => <S {...p}><path d="M21 12a9 9 0 0 1-15.5 6.2" /><path d="M3 12A9 9 0 0 1 18.5 5.8" /><path d="M18 2v4h-4M6 22v-4h4" /></S>
 export const IClose = (p: P) => <S {...p}><path d="M6 6l12 12M18 6L6 18" /></S>
 export const ISearch = (p: P) => <S {...p}><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></S>

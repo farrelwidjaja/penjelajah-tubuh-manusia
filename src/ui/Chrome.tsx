@@ -7,7 +7,7 @@ import { searchOrgans } from '../lib/search.ts'
 import { setWelcomeSeen } from '../lib/persist.ts'
 import { Teks } from './Teks.tsx'
 import { focusOrgan, openSystem, closeSystem, startTour, goTour, endTour, resetView, setSex } from '../state/actions.ts'
-import { IPlus, IMinus, IReset, IRotate, ISearch, IMenu, ILayers, ISettings, IHeart, IMap, IQuiz, IBook, IList, IClose, IXray } from './icons.tsx'
+import { IPlus, IMinus, IReset, IRotate, IFlip, ISearch, IMenu, ILayers, ISettings, IHeart, IMap, IQuiz, IBook, IList, IClose, IXray } from './icons.tsx'
 
 export function TopBar({ mobile }: { mobile: boolean }) {
   const [searchOpen, setSearchOpen] = useState(false)
@@ -166,6 +166,7 @@ export function CamControls({ mobile }: { mobile: boolean }) {
       <button className="icon-btn cam-btn" aria-label="Perbesar" onClick={() => cam({ kind: 'zoom', dir: 1 })}><IPlus /></button>
       <button className="icon-btn cam-btn" aria-label="Perkecil" onClick={() => cam({ kind: 'zoom', dir: -1 })}><IMinus /></button>
       <button className="icon-btn cam-btn" aria-label="Kembalikan tampilan" onClick={resetView}><IReset /></button>
+      <button className="icon-btn cam-btn" aria-label="Balik ke sisi seberang, depan atau belakang" onClick={() => cam({ kind: 'flip' })}><IFlip /></button>
       {(!mobile || !sheet) && <button className="icon-btn cam-btn" aria-label={autoRotate ? 'Matikan putar otomatis' : 'Nyalakan putar otomatis'} aria-pressed={autoRotate} onClick={() => useStore.getState().setSettings({ autoRotate: !autoRotate })}><IRotate /></button>}
     </div>
   )

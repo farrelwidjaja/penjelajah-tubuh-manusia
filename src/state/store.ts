@@ -13,7 +13,7 @@ type Settings = { sound: boolean; quality: Quality; reduceMotion: boolean | null
 const defaults: Settings = { sound: false, quality: 'otomatis', reduceMotion: null, autoRotate: true, labels: true }
 const stored = load<Partial<Settings>>('pengaturan', {})
 
-export type CamCmd = { kind: 'fly'; organ: string; instant?: boolean } | { kind: 'view'; pusat: [number, number, number]; arah: [number, number, number]; ukuran: number } | { kind: 'reset' } | { kind: 'zoom'; dir: 1 | -1 }
+export type CamCmd = { kind: 'fly'; organ: string; instant?: boolean } | { kind: 'view'; pusat: [number, number, number]; arah: [number, number, number]; ukuran: number } | { kind: 'reset' } | { kind: 'zoom'; dir: 1 | -1 } | { kind: 'flip' }
 
 const allLayers: Record<LayerId, boolean> = { kulit: true, otot: true, tulang: true, organ: true, pembuluh: true, saraf: true }
 

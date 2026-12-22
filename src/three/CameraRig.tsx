@@ -110,6 +110,13 @@ export function CameraRig() {
       }
       else if (cmd.cmd.kind === 'fly') { const p = organPose(cmd.cmd.organ); flyTo(p.target, p.pos, cmd.cmd.instant) }
       else if (cmd.cmd.kind === 'view') { const p = viewPose(cmd.cmd); flyTo(p.target, p.pos) }
+      else if (cmd.cmd.kind === 'flip') {
+        // putar setengah lingkaran mengelilingi pusat pandangan: dari depan ke belakang atau sebaliknya
+        const from = camInfo.tweening ? goal.current : { target: c.target, pos: camera.position }
+        const off = from.pos.clone().sub(from.target)
+        off.set(-off.x, off.y, -off.z)
+        flyTo(from.target.clone(), from.target.clone().add(off))
+      }
       else if (cmd.cmd.kind === 'zoom') {
         const from = camInfo.tweening ? goal.current : { target: c.target, pos: camera.position }
         const dirv = from.pos.clone().sub(from.target)
