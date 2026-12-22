@@ -62,7 +62,7 @@ export const LABEL_AT: Record<string, V3> = {
   'gluteus': [0.08, 0.93, -0.086],
   'kuadrisep': [0.1097, 0.72, 0.0938],
   'hamstring': [0.1046, 0.7, -0.0912],
-  'betis': [0.1074, 0.36, -0.0821],
+  'betis': [0.1214, 0.38, -0.0746],
   'aorta': [0.019, 1.171, -0.039],
   'arteri-karotis': [0.022, 1.5, 0.025],
   'arteri-pulmonalis': [-0.0113, 1.3464, 0.0386],

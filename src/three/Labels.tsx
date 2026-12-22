@@ -194,6 +194,8 @@ export function LabelTracker() {
         if (sys && l.sys !== s.system && !(l.id === 'x-adrenal' && s.system === 'kemih')) ok = false
       }
       if (occluded[l.id]) ok = false
+      // pada tur, hanya label dari sistem pemberhentian itu yang ditampilkan, supaya label cocok dengan teksnya
+      if (tourSys && l.organ && s.selected !== l.organ && !ORGAN_MAP[l.organ]?.systems.includes(tourSys)) ok = false
       const fn = facing[l.id]?.[ai]
       if (fn && fn.dot(camPos.current.clone().sub(new THREE.Vector3(...AT)).normalize()) < (FACE_MIN[l.id] ?? -0.12)) ok = false
       // sisi tubuh yang membelakangi kamera: labelnya tidak ditampilkan
@@ -228,7 +230,7 @@ export function LabelTracker() {
     const topY = v.current.y
     v.current.set(0, 0.0, 0).project(camera)
     const bodyPx = Math.abs(topY - v.current.y) * 0.5 * size.height
-    const cap = Math.max(4, Math.min(W < 480 ? 5 : W < 760 ? 6 : 10, Math.round(bodyPx / 70)))
+    const cap = Math.max(4, Math.min(W < 480 ? 5 : W < 760 ? 6 : 10, Math.round(bodyPx / 64)))
     const placed: Box[] = []
     const dots: { x: number; y: number }[] = cands.slice(0, cap + 8).map((c) => ({ x: c.x, y: c.y }))
     const shownNow = new Set<string>()
