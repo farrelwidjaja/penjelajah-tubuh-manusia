@@ -362,6 +362,11 @@ export function LabelTracker() {
           const mine = [c.x, c.y, qx, qy] as const
           if (finals.some((f) => cross(mine, seg(f)))) continue
           if (dots.some((d) => !(d.x === c.x && d.y === c.y) && segNear(c.x, c.y, qx, qy, d) < 7)) continue
+        }
+        // garis yang menembus kotak label lain, atau kotak yang menutupi garis label lain, tetap ditolak di putaran kedua
+        // (kecuali untuk organ yang sedang dipilih), sebab label seperti itu tampak menunjuk organ yang salah
+        if (strict || c.pri < 900) {
+          const qx = Math.min(Math.max(c.x, b.x0), b.x1), qy = Math.min(Math.max(c.y, b.y0), b.y1)
           // garis penunjuk tidak boleh melintasi kotak label lain
           let thru = false
           for (let k = 1; k < 12 && !thru; k++) {
