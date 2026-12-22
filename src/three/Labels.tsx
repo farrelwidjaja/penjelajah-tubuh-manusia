@@ -195,7 +195,7 @@ export function LabelTracker() {
       }
       if (occluded[l.id]) ok = false
       // pada tur, hanya label dari sistem pemberhentian itu yang ditampilkan, supaya label cocok dengan teksnya
-      if (tourSys && l.organ && s.selected !== l.organ && !ORGAN_MAP[l.organ]?.systems.includes(tourSys)) ok = false
+      if (tourSys && (l.organ ? s.selected !== l.organ && !ORGAN_MAP[l.organ]?.systems.includes(tourSys) : l.sys !== tourSys)) ok = false
       const fn = facing[l.id]?.[ai]
       if (fn && fn.dot(camPos.current.clone().sub(new THREE.Vector3(...AT)).normalize()) < (FACE_MIN[l.id] ?? -0.12)) ok = false
       // sisi tubuh yang membelakangi kamera: labelnya tidak ditampilkan

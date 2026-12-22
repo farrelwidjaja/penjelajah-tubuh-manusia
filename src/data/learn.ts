@@ -102,7 +102,7 @@ export const TOUR: TourStop[] = ([
     teks: 'Paru-paru menampung sekitar 300 juta alveoli, kantong udara mungil tempat oksigen masuk ke darah. Diafragma di bawahnya menjadi penggeraknya.' },
   { id: 'otak', judul: 'Otak, pusat kendali', organ: 'otak', sistem: 'saraf', lapisan: ['organ', 'saraf'], view: { pusat: [0, 1.6, 0.0], arah: [0.55, 0.12, 1], ukuran: 0.1 },
     teks: 'Otak seberat sekitar 1,4 kg berisi sekitar 86 miliar sel saraf. Dari sini perintah dikirim lewat sumsum tulang belakang ke seluruh tubuh.' },
-  { id: 'cerna', judul: 'Pencernaan, perjalanan makanan', organ: 'usus-halus', sistem: 'pencernaan', lapisan: ['tulang', 'organ'], xray: true, view: { pusat: [0, 1.1, 0.03], arah: [0.25, 0.08, 1], ukuran: 0.215 },
+  { id: 'cerna', judul: 'Pencernaan, perjalanan makanan', organ: 'usus-halus', sistem: 'pencernaan', lapisan: ['tulang', 'organ'], xray: true, view: { pusat: [0, 1.17, 0.03], arah: [0.25, 0.08, 1], ukuran: 0.235 },
     teks: 'Makanan melewati lambung, lalu usus halus sepanjang sekitar 6 meter yang menyerap zat makanan, kemudian usus besar yang menyerap air.' },
   { id: 'ginjal', judul: 'Ginjal, saringan darah', organ: 'ginjal', sistem: 'kemih', lapisan: ['tulang', 'organ', 'pembuluh'], xray: true, view: { pusat: [0, 1.24, -0.05], arah: [-0.35, 0.12, -1], ukuran: 0.215 },
     teks: 'Dari belakang tampak dua ginjal. Setiap hari keduanya menyaring sekitar 180 liter cairan dan hanya membuang sekitar 1 sampai 2 liter sebagai urine.' },
