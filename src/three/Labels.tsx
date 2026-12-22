@@ -323,6 +323,15 @@ export function LabelTracker() {
           const mine = [c.x, c.y, qx, qy] as const
           if (finals.some((f) => cross(mine, seg(f)))) continue
           if (dots.some((d) => !(d.x === c.x && d.y === c.y) && segNear(c.x, c.y, qx, qy, d) < 7)) continue
+          // garis penunjuk tidak boleh melintasi kotak label lain
+          let thru = false
+          for (let k = 1; k < 12 && !thru; k++) {
+            const px = c.x + ((qx - c.x) * k) / 12, py = c.y + ((qy - c.y) * k) / 12
+            thru = placed.some((p) => px > p.x0 + 2 && px < p.x1 - 2 && py > p.y0 + 2 && py < p.y1 - 2)
+          }
+          if (thru) continue
+          // kotak baru juga tidak boleh menutupi garis penunjuk label yang sudah tampil
+          if (finals.some((f) => { const [ax, ay, bx2, by2] = seg(f); for (let k = 1; k < 12; k++) { const px = ax + ((bx2 - ax) * k) / 12, py = ay + ((by2 - ay) * k) / 12; if (px > b.x0 + 2 && px < b.x1 - 2 && py > b.y0 + 2 && py < b.y1 - 2) return true } return false })) continue
         }
         chosen = i; box = b; break
       }
