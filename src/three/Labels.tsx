@@ -372,7 +372,14 @@ export function LabelTracker() {
       }
       // label yang terdesak ke seberang tubuh (garisnya melintang badan) pindah ke titik kembarannya di sisi lain bila terlihat
       const ai0 = pickAt[c.l.id] ?? 0
-      if ((chosen < 0 || (chosen >= 20 && chosen < 26)) && MIRROR.has(c.l.id) && c.x > W / 2 && now - (preferAt[c.l.id]?.at ?? -1e9) > 3000) {
+      // juga bila kotak label jatuh di seberang garis tengah tubuh dari titiknya (misalnya garis Mata melintasi mata yang lain),
+      // asalkan titik kembarannya memang ada di sisi kotak itu
+      let across = false
+      if (box && MIRROR.has(c.l.id) && Math.abs(c.x - c.bx) > 4 && ((box.x0 + box.x1) / 2 - c.bx) * (c.x - c.bx) < 0) {
+        const oa = anchorsOf(c.l).find((_, i) => i !== ai0)
+        if (oa) { v.current.set(...oa).project(camera); const ox2 = (v.current.x * 0.5 + 0.5) * size.width + ox; across = ((box.x0 + box.x1) / 2 - c.bx) * (ox2 - c.bx) > 0 }
+      }
+      if ((across || ((chosen < 0 || (chosen >= 20 && chosen < 26)) && c.x > W / 2)) && MIRROR.has(c.l.id) && now - (preferAt[c.l.id]?.at ?? -1e9) > 3000) {
         const other = anchorsOf(c.l).map((_, i) => i).find((i) => i !== ai0)
         if (other !== undefined) { preferAt[c.l.id] = { ai: other, at: now }; occAt = 0 }
       }

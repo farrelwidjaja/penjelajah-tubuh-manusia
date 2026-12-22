@@ -120,7 +120,7 @@ export const LABEL_ALT: Record<string, V3[]> = {
 
 /** Label anggota gerak yang punya kembaran di sisi tubuh seberang. Bila garis penunjuknya terdesak melintang badan
  *  (misalnya sisi kanan layar ponsel tertutup tombol kamera), label pindah ke kembarannya. */
-export const MIRROR = new Set(['klavikula', 'skapula', 'humerus', 'radius', 'ulna', 'tulang-tangan', 'patela', 'tibia', 'fibula', 'trisep', 'deltoid', 'kuadrisep', 'hamstring', 'betis'])
+export const MIRROR = new Set(['klavikula', 'skapula', 'humerus', 'radius', 'ulna', 'tulang-tangan', 'patela', 'tibia', 'fibula', 'trisep', 'deltoid', 'kuadrisep', 'hamstring', 'betis', 'mata', 'telinga'])
 for (const id of MIRROR) {
   const a = LABEL_AT[id]
   if (a && !LABEL_ALT[id]) LABEL_ALT[id] = [[-a[0], a[1], a[2]]]
