@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { ORGAN_MAP, partOf } from '../data/organs.ts'
-import { SYSTEM_MAP } from '../data/learn.ts'
+import { SYSTEM_MAP, TOUR } from '../data/learn.ts'
 import { useStore } from '../state/store.ts'
 import { REGISTRY, md } from './materials.ts'
 
@@ -69,6 +69,9 @@ export function LabelTracker() {
     }
     const skullCovers = (opOf['tengkorak'] ?? 0) > 0.9 && !s.xray
     const sys = s.system ? SYSTEM_MAP[s.system] : null
+    // pada tur, sistem pemberhentian itu didahulukan labelnya
+    const tourSys = s.tour.active ? TOUR[s.tour.step]?.sistem : undefined
+    const prio = sys ?? (tourSys ? SYSTEM_MAP[tourSys] : null)
     const camDist = camPos.current.distanceTo(new THREE.Vector3(0, 0.92, 0))
     const near = Math.min(camDist, 3)
 
@@ -139,7 +142,7 @@ export function LabelTracker() {
       if (focus) ok = (opOf[l.organ!] ?? 0) > 0.05 && Math.abs(v.current.z) <= 1 && !occluded[l.id]
       if (!ok) { st.okFrames = 0; continue }
       const child = !!l.organ && !!ORGAN_MAP[l.organ]?.induk
-      const pri = (focus ? 1000 : 0) + (l.organ && s.hovered === l.organ ? 500 : 0) + (sys && l.organ && sys.organ.includes(l.organ) ? 200 : 0) + (l.wajib ? 20 : 0) + (l.organ ? 0 : -5) + (child && !(s.selected && partOf(l.organ, s.selected)) ? -60 : 0) - dist * 10
+      const pri = (focus ? 1000 : 0) + (l.organ && s.hovered === l.organ ? 500 : 0) + (prio && l.organ && prio.organ.includes(l.organ) ? 200 : 0) + (l.wajib ? 20 : 0) + (l.organ ? 0 : -5) + (child && !(s.selected && partOf(l.organ, s.selected)) ? -60 : 0) - dist * 10
       cands.push({ l, x, y, bx, ex, pri, alpha: focus ? 1 : fade })
     }
     cands.sort((a, b) => b.pri - a.pri)
@@ -150,7 +153,7 @@ export function LabelTracker() {
     const bodyPx = Math.abs(topY - v.current.y) * 0.5 * size.height
     const cap = Math.max(4, Math.min(W < 480 ? 5 : W < 760 ? 6 : 10, Math.round(bodyPx / 70)))
     const placed: Box[] = []
-    const dots: { x: number; y: number }[] = cands.slice(0, cap).map((c) => ({ x: c.x, y: c.y }))
+    const dots: { x: number; y: number }[] = cands.slice(0, cap + 8).map((c) => ({ x: c.x, y: c.y }))
     const shownNow = new Set<string>()
     type Final = { c: (typeof cands)[number]; el: HTMLDivElement; box: Box; w: number; h: number }
     const finals: Final[] = []
@@ -161,6 +164,8 @@ export function LabelTracker() {
       if (!el) continue
       // titik yang terlalu dekat dengan titik label lain yang sudah tampil tidak diberi label, supaya tidak berdesakan
       if (finals.some((f) => Math.hypot(f.c.x - c.x, f.c.y - c.y) < 22)) { st.okFrames = 0; continue }
+      // titik yang sudah tertutup kotak label lain juga dilewati
+      if (finals.some((f) => c.x > f.box.x0 - 4 && c.x < f.box.x1 + 4 && c.y > f.box.y0 - 4 && c.y < f.box.y1 + 4)) { st.okFrames = 0; continue }
       if (!st.w || now - st.measuredAt > 1000) { st.w = el.offsetWidth || 90; st.h = el.offsetHeight || 28; st.measuredAt = now }
       const w = st.w, h = st.h
       const side = Math.abs(c.x - c.bx) < 6 ? (c.l.at[0] >= 0 ? 1 : -1) * (camPos.current.z >= 0 ? -1 : 1) : Math.sign(c.x - c.bx)
