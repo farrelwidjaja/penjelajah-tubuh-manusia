@@ -127,3 +127,6 @@ export const EXTRA_AT: Record<string, V3> = {
 export const FACE_MIN: Record<string, number> = { 'lobus-frontal': 0.25, 'lobus-parietal': 0.2, 'lobus-temporal': 0.45, 'lobus-oksipital': 0.25, 'batang-otak': 0.5, serebelum: 0.2 }
 
 export const DEEP = ['ginjal', 'pankreas', 'kandung-kemih', 'prostat', 'uterus', 'vagina', 'tuba-falopi', 'ovarium', 'epididimis', 'adrenal', 'hipofisis', 'paratiroid', 'vena-kava', 'aorta', 'vena-porta', 'sumsum-tulang-belakang', 'batang-otak', 'katup-jantung', 'serambi-kiri', 'telinga', 'hidung', 'lidah', 'tonsil', 'timus', 'saraf-optik', 'saraf-vagus', 'trakea', 'bronkus', 'ruas-leher', 'ruas-dada', 'ruas-pinggang', 'kelenjar-getah-bening']
+
+/** Arah hadap yang ditetapkan untuk label organ pipih; dari belakang labelnya disembunyikan. */
+export const FACE_DIR: Record<string, [number, number, number]> = { sternum: [0, 0.2, 1] }

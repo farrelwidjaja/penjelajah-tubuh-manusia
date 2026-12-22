@@ -11,7 +11,7 @@ import { REGISTRY, md } from './materials.ts'
 
 export { LABEL_AT } from './labelAnchors.ts'
 import { LABELS, labelEls, type LabelDef } from '../ui/LabelLayer.tsx'
-import { FACE_MIN } from './labelAnchors.ts'
+import { FACE_MIN, FACE_DIR } from './labelAnchors.ts'
 
 type Box = { x0: number; y0: number; x1: number; y1: number }
 const hit = (a: Box, b: Box, pad = 0) => a.x0 - pad < b.x1 && a.x1 + pad > b.x0 && a.y0 - pad < b.y1 && a.y1 + pad > b.y0
@@ -75,6 +75,9 @@ function buildFacing(scene: THREE.Object3D) {
       // titik yang jauh dari permukaan organnya tidak diberi arah hadap
       return bestN && best < 0.012 * 0.012 ? bestN : null
     })
+    // organ pipih yang titik sudutnya jauh dari titik label (tulang dada): arah hadapnya ditetapkan langsung
+    const fd = FACE_DIR[l.id]
+    if (fd) facing[l.id] = anchorsOf(l).map(() => new THREE.Vector3(...fd).normalize())
   }
   return true
 }
