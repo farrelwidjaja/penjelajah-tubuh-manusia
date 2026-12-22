@@ -548,7 +548,7 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
     const Y = yc + (y > 0 ? y * T * 0.52 + 0.034 * y * Math.max(0, 1 - u * 1.3) : y * T * 0.5) - groove - (z > 0.55 && y < 0.2 ? 0.008 * (z - 0.55) / 0.45 * (1 - u * 0.6) : 0)
     const depth = 0.068 * (1 - 0.42 * u)
     const Z = 0.018 + z * depth - (y < 0 ? 0.012 * -y : 0) + 0.02 * Math.max(0, u - 0.55)
-    return [-0.04 + x * 0.096, Y, Z]
+    return [-0.043 + x * 0.092, Y, Z]
   }), mHati)
 
   // kerongkongan
