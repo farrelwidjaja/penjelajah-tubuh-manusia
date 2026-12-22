@@ -97,6 +97,10 @@ export const LABEL_AT: Record<string, V3> = {
   hipofisis: [0.002, 1.634, 0.0175],
 }
 
+/** Titik cadangan di sisi belakang atau samping, untuk label yang juga perlu terlihat dari arah lain. */
+export const LABEL_ALT: Record<string, V3[]> = {
+}
+
 export const EXTRA_AT: Record<string, V3> = {
   // arteri femoralis di paha kiri, vena femoralis di paha kanan, supaya warnanya tidak tertukar
   'x-arteri': [0.083, 0.68, 0.032],

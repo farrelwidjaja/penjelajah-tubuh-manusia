@@ -24,6 +24,44 @@ let occAt = 0
 /** Bagian tipis yang tidak dianggap menghalangi label. */
 const THIN = new Set(['pembuluh', 'saraf', 'ureter', 'kerongkongan', 'limfa'])
 const ray = new THREE.Raycaster()
+/** Arah hadap permukaan tiap titik label, diambil dari normal permukaan organnya sendiri yang paling dekat.
+ *  Label hanya tampil bila permukaan itu menghadap kamera, jadi label otot depan tidak muncul dari belakang. */
+const facing: Record<string, (THREE.Vector3 | null)[]> = {}
+/** Titik label yang dipakai saat ini (sebagian label punya titik cadangan di sisi lain organ). */
+const pickAt: Record<string, number> = {}
+const anchorsOf = (l: LabelDef) => (l.alts ? [l.at, ...l.alts] : [l.at])
+let facingReady = false
+function buildFacing(scene: THREE.Object3D) {
+  const body = scene.getObjectByName('tubuh')
+  if (!body) return false
+  const meshes: THREE.Mesh[] = []
+  body.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.geometry?.attributes?.normal) meshes.push(m) })
+  if (meshes.length < 20) return false
+  body.updateMatrixWorld(true)
+  const p = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3()
+  for (const l of LABELS) {
+    facing[l.id] = anchorsOf(l).map((a) => {
+      const at = new THREE.Vector3(...a)
+      let best = Infinity
+      let bestN: THREE.Vector3 | null = null
+      for (const m of meshes) {
+        const d = md(m.material as THREE.Material)
+        const own = l.organ ? partOf(d.organ, l.organ) || (l.organ === 'tulang-belakang' && !!d.organ?.startsWith('ruas')) : !!l.keys?.includes(d.key)
+        if (!own) continue
+        const pos = m.geometry.attributes.position, nor = m.geometry.attributes.normal
+        nm.getNormalMatrix(m.matrixWorld)
+        for (let i = 0; i < pos.count; i++) {
+          p.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld)
+          const dd = p.distanceToSquared(at)
+          if (dd < best) { best = dd; bestN = n.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize().clone() }
+        }
+      }
+      // titik yang jauh dari permukaan organnya tidak diberi arah hadap
+      return bestN && best < 0.012 * 0.012 ? bestN : null
+    })
+  }
+  return true
+}
 
 const hideEl = (el: HTMLDivElement | null | undefined) => { if (el) { el.style.opacity = '0'; el.style.pointerEvents = 'none'; el.dataset.shown = '0' } }
 
@@ -80,6 +118,7 @@ export function LabelTracker() {
     // organ dalam tidak menembus tengkorak, rusuk, atau paru-paru. Dicek beberapa kali per detik.
     if (now - occAt > 200) {
       occAt = now
+      if (!facingReady && s.ready) facingReady = buildFacing(scene)
       const body = scene.getObjectByName('tubuh')
       const meshes: THREE.Object3D[] = []
       body?.traverse((o) => {
@@ -91,25 +130,35 @@ export function LabelTracker() {
       })
       for (const l of LABELS) {
         if (l.organ ? (opOf[l.organ] ?? 0) < 0.05 : false) { occluded[l.id] = true; continue }
-        const target = new THREE.Vector3(...l.at)
-        const dir = target.clone().sub(camPos.current)
-        const len = dir.length()
-        ray.set(camPos.current, dir.normalize())
-        ray.far = len + 0.03
-        const hit = ray.intersectObjects(meshes, false)[0]
-        if (!hit) { occluded[l.id] = false; continue }
-        const d = md((hit.object as THREE.Mesh).material as THREE.Material)
-        const own = l.organ ? partOf(d.organ, l.organ) || partOf(l.organ, d.organ) || (l.organ === 'tulang-belakang' && !!d.organ?.startsWith('ruas')) : !!l.keys?.includes(d.key)
-        occluded[l.id] = !(hit.distance > len - 0.004 || (own && hit.distance > len - 0.02))
+        const list = anchorsOf(l)
+        let chosen = -1
+        for (let ai = 0; ai < list.length && chosen < 0; ai++) {
+          const target = new THREE.Vector3(...list[ai])
+          const fn = facing[l.id]?.[ai]
+          if (fn && fn.dot(camPos.current.clone().sub(target).normalize()) < -0.12) continue
+          const dir = target.clone().sub(camPos.current)
+          const len = dir.length()
+          ray.set(camPos.current, dir.normalize())
+          ray.far = len + 0.03
+          const hit = ray.intersectObjects(meshes, false)[0]
+          if (!hit) { chosen = ai; break }
+          const d = md((hit.object as THREE.Mesh).material as THREE.Material)
+          const own = l.organ ? partOf(d.organ, l.organ) || partOf(l.organ, d.organ) || (l.organ === 'tulang-belakang' && !!d.organ?.startsWith('ruas')) : !!l.keys?.includes(d.key)
+          if (hit.distance > len - 0.004 || (own && hit.distance > len - 0.02)) chosen = ai
+        }
+        occluded[l.id] = chosen < 0
+        if (chosen >= 0) pickAt[l.id] = chosen
       }
     }
 
     // titik tengah tubuh di layar, untuk menentukan sisi kiri atau kanan label
     const halfW = (y: number) => (y > 1.55 ? 0.1 : y > 0.85 ? 0.19 : 0.15)
-    const cands: { l: LabelDef; x: number; y: number; bx: number; ex: number; pri: number; alpha: number }[] = []
+    const cands: { l: LabelDef; x: number; y: number; bx: number; ex: number; pri: number; alpha: number; ax: number }[] = []
     for (const l of LABELS) {
       const st = (lstate[l.id] ??= { shown: false, okFrames: 0, cand: -1, w: 0, h: 0, measuredAt: 0 })
       const focus = !!l.organ && s.selected === l.organ
+      const ai = pickAt[l.id] ?? 0
+      const AT = anchorsOf(l)[ai] ?? l.at
       let ok: boolean
       if (l.organ) {
         ok = (opOf[l.organ] ?? 0) > 0.4 && pickOf[l.organ] !== false
@@ -125,25 +174,27 @@ export function LabelTracker() {
         if (sys && l.sys !== s.system && !(l.id === 'x-adrenal' && s.system === 'kemih')) ok = false
       }
       if (occluded[l.id]) ok = false
+      const fn = facing[l.id]?.[ai]
+      if (fn && fn.dot(camPos.current.clone().sub(new THREE.Vector3(...AT)).normalize()) < -0.12) ok = false
       // sisi tubuh yang membelakangi kamera: labelnya tidak ditampilkan
-      v.current.set(...l.at)
+      v.current.set(...AT)
       const dist = v.current.distanceTo(camPos.current)
       v.current.project(camera)
       if (v.current.z > 1 || v.current.z < -1) ok = false
       const x = (v.current.x * 0.5 + 0.5) * size.width + ox
       const y = (-v.current.y * 0.5 + 0.5) * size.height + oy
-      v.current.set(0, l.at[1], 0).project(camera)
+      v.current.set(0, AT[1], 0).project(camera)
       const bx = (v.current.x * 0.5 + 0.5) * size.width + ox
       // tepi tubuh di layar pada ketinggian titik ini, supaya label bisa diletakkan di luar tubuh
       const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0)
-      v.current.set(right.x * halfW(l.at[1]), l.at[1], right.z * halfW(l.at[1])).project(camera)
+      v.current.set(right.x * halfW(AT[1]), AT[1], right.z * halfW(AT[1])).project(camera)
       const ex = Math.abs((v.current.x * 0.5 + 0.5) * size.width + ox - bx)
       const fade = THREE.MathUtils.clamp(1 - (dist - near * 0.9) / (near * 0.9), 0.45, 1)
-      if (focus) ok = (opOf[l.organ!] ?? 0) > 0.05 && Math.abs(v.current.z) <= 1 && !occluded[l.id]
+      if (focus) ok = (opOf[l.organ!] ?? 0) > 0.05 && Math.abs(v.current.z) <= 1 && !occluded[l.id] && !(fn && fn.dot(camPos.current.clone().sub(new THREE.Vector3(...AT)).normalize()) < -0.12)
       if (!ok) { st.okFrames = 0; continue }
       const child = !!l.organ && !!ORGAN_MAP[l.organ]?.induk
       const pri = (focus ? 1000 : 0) + (l.organ && s.hovered === l.organ ? 500 : 0) + (prio && l.organ && prio.organ.includes(l.organ) ? 200 : 0) + (l.wajib ? 20 : 0) + (l.organ ? 0 : -5) + (child && !(s.selected && partOf(l.organ, s.selected)) ? -60 : 0) - dist * 10
-      cands.push({ l, x, y, bx, ex, pri, alpha: focus ? 1 : fade })
+      cands.push({ l, x, y, bx, ex, pri, alpha: focus ? 1 : fade, ax: AT[0] })
     }
     cands.sort((a, b) => b.pri - a.pri)
     // jumlah label dibatasi supaya model tidak tertutup tulisan
@@ -168,7 +219,7 @@ export function LabelTracker() {
       if (finals.some((f) => c.x > f.box.x0 - 4 && c.x < f.box.x1 + 4 && c.y > f.box.y0 - 4 && c.y < f.box.y1 + 4)) { st.okFrames = 0; continue }
       if (!st.w || now - st.measuredAt > 1000) { st.w = el.offsetWidth || 90; st.h = el.offsetHeight || 28; st.measuredAt = now }
       const w = st.w, h = st.h
-      const side = Math.abs(c.x - c.bx) < 6 ? (c.l.at[0] >= 0 ? 1 : -1) * (camPos.current.z >= 0 ? -1 : 1) : Math.sign(c.x - c.bx)
+      const side = Math.abs(c.x - c.bx) < 6 ? (c.ax >= 0 ? 1 : -1) * (camPos.current.z >= 0 ? -1 : 1) : Math.sign(c.x - c.bx)
       // calon posisi: ke samping luar tubuh dulu, makin jauh, lalu ke atas dan ke bawah
       const opts: [number, number][] = []
       const out = Math.max(16, c.ex - Math.abs(c.x - c.bx) + 14)

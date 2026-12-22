@@ -3,13 +3,15 @@ import { ORGANS } from '../data/organs.ts'
 import type { LayerId, SystemId } from '../data/types.ts'
 import { useStore } from '../state/store.ts'
 import { openSystem } from '../state/actions.ts'
-import { LABEL_AT, EXTRA_AT, DEEP } from '../three/labelAnchors.ts'
+import { LABEL_AT, LABEL_ALT, EXTRA_AT, DEEP } from '../three/labelAnchors.ts'
 type V3 = [number, number, number]
 
 export type LabelDef = {
   id: string
   nama: string
   at: V3
+  /** Titik cadangan di sisi lain organ, dipakai bila titik utama membelakangi kamera atau terhalang. */
+  alts?: V3[]
   layer: LayerId
   /** Organ yang dipilih saat label diklik. */
   organ?: string
@@ -35,7 +37,7 @@ const CENTER = new Set(['otak', 'tulang-belakang', 'tengkorak', ...DEEP])
 export const LABELS: LabelDef[] = [
   ...ORGANS.map((o) => {
     const at = LABEL_AT[o.id] ?? o.pusat
-    return { id: o.id, nama: o.nama, at, layer: o.layer, organ: o.id, normal: normalOf(at, CENTER.has(o.id)), wajib: o.wajib }
+    return { id: o.id, nama: o.nama, at, alts: LABEL_ALT[o.id], layer: o.layer, organ: o.id, normal: normalOf(at, CENTER.has(o.id)), wajib: o.wajib }
   }),
   { id: 'x-vena', nama: 'Vena', at: EXTRA_AT['x-vena'], layer: 'pembuluh' as LayerId, keys: ['vena'], sys: 'peredaran' as SystemId, normal: normalOf(EXTRA_AT['x-vena'], false), wajib: false },
 ]
