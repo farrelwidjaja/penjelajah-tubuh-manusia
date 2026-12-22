@@ -263,7 +263,7 @@ export const BAGIAN_JANTUNG_OTAK: Organ[] = [
       'Serambi kiri berkontraksi dan mendorong darah melewati katup mitral.',
       'Darah tiba di bilik kiri untuk dipompa ke seluruh tubuh.',
     ],
-    bagian: ['Muara empat vena pulmonalis', 'Aurikel, kantong kecil di sisi serambi', 'Katup mitral menuju bilik kiri'],
+    bagian: ['Aurikel, kantong kecil yang menyembul di tepi kiri atas jantung', 'Muara empat vena pulmonalis di dinding belakang', 'Katup mitral menuju bilik kiri'],
     angka: [
       { label: 'Vena yang masuk', nilai: '4 vena pulmonalis' },
       { label: 'Letak', nilai: 'paling belakang di antara ruang jantung' },
@@ -272,7 +272,7 @@ export const BAGIAN_JANTUNG_OTAK: Organ[] = [
     masalah: 'Irama jantung yang tidak teratur sering berasal dari serambi kiri dan meningkatkan risiko bekuan darah. Debar tidak beraturan perlu diperiksakan.',
     jaga: 'Kendalikan tekanan darah dan berat badan, dan batasi alkohol.',
     unik: 'Serambi kiri berada tepat di depan kerongkongan, karena itu dokter bisa memotret jantung dari dalam kerongkongan dengan alat USG khusus.',
-    pusat: [0.03, 1.33, 0.02], arah: [0.4, 0.3, -1], ukuran: 0.05,
+    pusat: [0.04, 1.334, 0.04], arah: [0.45, 0.2, 1], ukuran: 0.055,
   }),
   B('bilik-kanan', 'Bilik kanan', {
     induk: 'jantung', layer: 'organ', systems: ['peredaran', 'pernapasan'], alias: ['ventrikel kanan', 'bilik kanan'],

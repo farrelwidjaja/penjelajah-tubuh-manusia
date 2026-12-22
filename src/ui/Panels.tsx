@@ -62,7 +62,7 @@ export function OrganPanel() {
         <h3>Angka nyata</h3>
         <dl className="facts">
           {o.angka.map((a) => (
-            <div key={a.label} className="fact"><dt>{a.label}<span className="sr-only">: </span></dt><dd><Teks s={a.nilai} /></dd></div>
+            <div key={a.label} className="fact"><dt>{a.label}</dt><dd><Teks s={a.nilai} /></dd></div>
           ))}
         </dl>
       </section>
@@ -152,7 +152,7 @@ function BloodControls() {
         ))}
       </div>
       <p className="readout nw" aria-live="polite"><strong>{bpm}</strong>{' '}<span>detak per menit</span></p>
-      <p className="small">Target sekitar <span className="nw">{`${BPM[pace]} detak`}</span> per menit. Saat bergerak, otot butuh lebih banyak oksigen, jadi jantung berdetak lebih cepat.</p>
+      <p className="small">{`Target sekitar ${BPM[pace]}\u00a0detak per menit. Saat bergerak, otot butuh lebih banyak oksigen, jadi jantung berdetak lebih cepat.`}</p>
       <ul className="legend">
         <li><span className="sw red" />Merah: darah kaya oksigen keluar dari jantung lewat arteri.</li>
         <li><span className="sw blue" />Biru: darah miskin oksigen kembali ke jantung lewat vena.</li>
@@ -179,7 +179,7 @@ function BreathControls() {
       <p className="readout" aria-live="polite">
         {breath === 'tahan' ? <><strong>{hold}</strong>{' '}<span>detik lagi menahan napas</span></> : breath === 'dalam' ? <><strong>6</strong>{' '}<span>napas dalam per menit, berulang sampai Biasa dipilih</span><span className="breath-step" aria-hidden="true">{['Tarik napas', 'Tahan sebentar', 'Buang napas pelan'][step]}</span></> : <><strong>{rate}</strong>{' '}<span>napas per menit</span></>}
       </p>
-      <p className="small">Saat menarik napas, diafragma turun dan mendatar sehingga paru-paru mengembang. Saat membuang napas, diafragma naik kembali. Napas biasa saat istirahat sekitar <span className="nw">12 sampai 20 kali</span> per menit.</p>
+      <p className="small">Saat menarik napas, diafragma turun dan mendatar sehingga paru-paru mengembang. Saat membuang napas, diafragma naik kembali. Napas biasa saat istirahat sekitar 12 sampai 20 kali per menit.</p>
     </section>
   )
 }
@@ -208,7 +208,7 @@ function DigestControls() {
           </li>
         ))}
       </ol>
-      <p className="small">Animasi dipercepat. Seluruh perjalanan biasanya memakan sekitar <span className="nw">24 sampai 72 jam</span>.</p>
+      <p className="small">Animasi dipercepat. Seluruh perjalanan biasanya memakan sekitar 24 sampai 72 jam.</p>
     </section>
   )
 }

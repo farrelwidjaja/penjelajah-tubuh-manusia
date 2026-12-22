@@ -25,7 +25,7 @@ export const handPoint = (p: V3): V3 => {
 const toWorld = (g: THREE.BufferGeometry) => { g.applyMatrix4(handBasis()); return g }
 
 /** Jari: x pangkal, y pangkal, panjang. Urutan telunjuk, tengah, manis, kelingking. */
-export const FINGERS: [number, number, number][] = [[0.0245, -0.092, 0.048], [0.0083, -0.096, 0.053], [-0.0083, -0.094, 0.05], [-0.0235, -0.088, 0.04]]
+export const FINGERS: [number, number, number][] = [[0.0245, -0.092, 0.054], [0.0083, -0.096, 0.06], [-0.0083, -0.094, 0.056], [-0.0235, -0.088, 0.045]]
 const fingerPts = (f: [number, number, number]): V3[] => {
   const [x, yb, len] = f
   // jari sedikit merenggang ke ujung (seperti kipas) dan menekuk alami ke arah telapak, sehingga tiap jari terpisah
@@ -93,7 +93,8 @@ export function handBone(which: 'tangan' | 'ibu-jari' = 'tangan'): THREE.BufferG
 
 // ---------- kaki ----------
 /** Jari kaki: x pangkal, z pangkal, panjang, jari-jari. Ibu jari di sisi dalam. */
-export const TOES: [number, number, number, number][] = [[0.089, 0.128, 0.044, 0.0112], [0.102, 0.122, 0.031, 0.0084], [0.112, 0.116, 0.027, 0.0079], [0.12, 0.108, 0.024, 0.0073], [0.127, 0.098, 0.021, 0.0068]]
+// jari kaki jauh lebih pendek daripada jari tangan: ibu jari kaki sekitar 3,5 cm, jari lain 2 sampai 2,5 cm
+export const TOES: [number, number, number, number][] = [[0.089, 0.128, 0.035, 0.0112], [0.102, 0.122, 0.024, 0.0084], [0.112, 0.116, 0.021, 0.0079], [0.12, 0.108, 0.019, 0.0073], [0.127, 0.098, 0.016, 0.0068]]
 
 export function footFlesh(k: number): THREE.BufferGeometry[] {
   const g: THREE.BufferGeometry[] = []
@@ -148,7 +149,7 @@ export const FEMUR_HEAD: V3 = [0.082, 0.905, 0.004]
 /** fem: panggul perempuan lebih lebar dan lebih landai, rongganya lebih bulat, dan lengkung kemaluannya lebih lebar. */
 export function pelvis(fem = false): THREE.BufferGeometry[] {
   const g: THREE.BufferGeometry[] = []
-  const w = fem ? 1.03 : 0.95
+  const w = fem ? 1.14 : 1.05
   // sayap dibuat sedikit lebih sempit dan rendah, dengan tepi depan lebih melengkung ke belakang, supaya dari sudut miring kedua sisi tampak seimbang
   const crest = along(([[0.042, 1.0, -0.074], [0.084, 1.022, -0.06], [0.12, 1.012, -0.024], [0.126, 0.985, 0.012], [0.112, 0.958, 0.036]] as V3[]).map(([x, y, z]) => [0.042 + (x - 0.042) * w, fem ? y - 0.01 : y, z] as V3))
   const base = along([[0.04, 0.952, -0.064], [0.056, 0.93, -0.046], [0.068, 0.922, -0.02], [0.074, 0.922, 0.008], [0.098, 0.94, 0.036]])

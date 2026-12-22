@@ -44,6 +44,8 @@ const preferAt: Record<string, { ai: number; at: number }> = {}
 const visAt: Record<string, number[]> = {}
 const anchorsOf = (l: LabelDef) => (l.alts ? [l.at, ...l.alts] : [l.at])
 let facingReady = false
+/** Jumlah mesh tubuh saat arah hadap terakhir dihitung. Bila tubuh bertambah (tahap pemuatan terakhir) atau model berganti, arah hadap dihitung ulang. */
+let facingSig = -1
 function buildFacing(scene: THREE.Object3D) {
   const body = scene.getObjectByName('tubuh')
   if (!body) return false
@@ -94,7 +96,19 @@ function buildFacing(scene: THREE.Object3D) {
   return true
 }
 
-const hideEl = (el: HTMLDivElement | null | undefined) => { if (el) { el.style.opacity = '0'; el.style.pointerEvents = 'none'; el.dataset.shown = '0' } }
+/** Arah hadap cadangan untuk label otot yang belum punya arah hadap dari permukaannya: arah mendatar dari sumbu tubuh ke titik. */
+const faceOf = (l: LabelDef, ai: number): THREE.Vector3 | null => {
+  const f = facing[l.id]?.[ai]
+  if (f) return f
+  if (l.layer !== 'otot') return null
+  const a = anchorsOf(l)[ai] ?? l.at
+  const len = Math.hypot(a[0], a[2])
+  return len > 0.035 ? new THREE.Vector3(a[0] / len, 0, a[2] / len) : null
+}
+
+// label disembunyikan seketika, tanpa memudar: label yang memudar tidak lagi digeser mengikuti kamera, sehingga selama
+// kamera bergerak (zoom keluar, ganti sistem) garisnya sempat menunjuk tempat lama, misalnya Hidung ke leher
+const hideEl = (el: HTMLDivElement | null | undefined) => { if (el && el.dataset.shown !== '0') { el.style.transition = 'none'; el.style.opacity = '0'; el.style.pointerEvents = 'none'; el.dataset.shown = '0' } }
 
 export function LabelTracker() {
   const camera = useThree((s) => s.camera)
@@ -150,8 +164,12 @@ export function LabelTracker() {
     // organ dalam tidak menembus tengkorak, rusuk, atau paru-paru. Dicek beberapa kali per detik.
     if (now - occAt > 200) {
       occAt = now
-      if (!facingReady && s.ready) facingReady = buildFacing(scene)
       const body = scene.getObjectByName('tubuh')
+      // arah hadap dihitung ulang setiap kali susunan mesh tubuh berubah. Dulu hanya sekali; bila saat itu tahap terakhir
+      // (misalnya otot) belum terpasang, label otot depan kehilangan arah hadap dan tampil dari punggung.
+      let sig = 0
+      body?.traverse((o) => { if ((o as THREE.Mesh).isMesh) sig++ })
+      if (s.ready && (!facingReady || sig !== facingSig)) { facingReady = buildFacing(scene); if (facingReady) facingSig = sig }
       const meshes: THREE.Object3D[] = []
       body?.traverse((o) => {
         const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
@@ -168,7 +186,7 @@ export function LabelTracker() {
         const all = !!preferAt[l.id]
         for (let ai = 0; ai < list.length && (all || vis.length === 0); ai++) {
           const target = new THREE.Vector3(...list[ai])
-          const fn = facing[l.id]?.[ai]
+          const fn = faceOf(l, ai)
           if (fn && fn.dot(camPos.current.clone().sub(target).normalize()) < (FACE_MIN[l.id] ?? -0.12)) continue
           const dir = target.clone().sub(camPos.current)
           const len = dir.length()
@@ -220,7 +238,7 @@ export function LabelTracker() {
       // pemberhentian tur hanya memberi label sistem yang sedang dibahas: organ harus milik sistem itu dan tercantum di daftarnya
       // (atau sistem utamanya), supaya misalnya Bilik kanan tidak ikut muncul di pemberhentian Pernapasan
       if (tourSys && (l.organ ? s.selected !== l.organ && !inTourSys(l.organ, tourSys) : l.sys !== tourSys)) ok = false
-      const fn = facing[l.id]?.[ai]
+      const fn = faceOf(l, ai)
       if (fn && fn.dot(camPos.current.clone().sub(new THREE.Vector3(...AT)).normalize()) < (FACE_MIN[l.id] ?? -0.12)) ok = false
       // sisi tubuh yang membelakangi kamera: labelnya tidak ditampilkan
       v.current.set(...AT)
@@ -319,6 +337,8 @@ export function LabelTracker() {
         const b = { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 }
         if (b.x0 < 4 || b.y0 < 4 || b.x1 > W - 4 || b.y1 > H - 4) continue
         if (placed.some((p) => hit(p, b, 4))) continue
+        // kotak tidak boleh menempel atau menutupi titiknya sendiri, supaya garis dan titik selalu terlihat
+        if (c.x > b.x0 - 10 && c.x < b.x1 + 10 && c.y > b.y0 - 10 && c.y < b.y1 + 10) continue
         if (blockers.boxes.some((p) => hit(p, b))) continue
         // label tidak boleh menutupi titik label lain
         if (dots.some((d) => !(d.x === c.x && d.y === c.y) && d.x > b.x0 - 4 && d.x < b.x1 + 4 && d.y > b.y0 - 4 && d.y < b.y1 + 4)) continue
@@ -374,6 +394,8 @@ export function LabelTracker() {
         const na: Box = sa > 0 ? { x0: B.box.x0, x1: B.box.x0 + A.w, y0: B.box.y0 + (B.h - A.h) / 2, y1: B.box.y0 + (B.h + A.h) / 2 } : { x1: B.box.x1, x0: B.box.x1 - A.w, y0: B.box.y0 + (B.h - A.h) / 2, y1: B.box.y0 + (B.h + A.h) / 2 }
         const nb: Box = sb > 0 ? { x0: A.box.x0, x1: A.box.x0 + B.w, y0: A.box.y0 + (A.h - B.h) / 2, y1: A.box.y0 + (A.h + B.h) / 2 } : { x1: A.box.x1, x0: A.box.x1 - B.w, y0: A.box.y0 + (A.h - B.h) / 2, y1: A.box.y0 + (A.h + B.h) / 2 }
         const others = finals.filter((f) => f !== A && f !== B).map((f) => f.box)
+        const nearOwn = (b: Box, c: { x: number; y: number }) => c.x > b.x0 - 10 && c.x < b.x1 + 10 && c.y > b.y0 - 10 && c.y < b.y1 + 10
+        if (nearOwn(na, A.c) || nearOwn(nb, B.c)) continue
         if (others.some((o) => hit(o, na, 2) || hit(o, nb, 2)) || hit(na, nb, 2) || na.x0 < 4 || nb.x0 < 4 || na.x1 > W - 4 || nb.x1 > W - 4) continue
         A.box = na; B.box = nb
       }
@@ -382,6 +404,7 @@ export function LabelTracker() {
       el.style.transform = `translate(${Math.round(box.x0)}px, ${Math.round(box.y0)}px)`
       el.style.opacity = String(c.alpha)
       el.style.pointerEvents = 'auto'
+      if (el.dataset.shown !== '1') el.style.transition = ''
       el.dataset.shown = '1'
       const dot = el.children[1] as HTMLElement
       const line = el.children[0] as HTMLElement

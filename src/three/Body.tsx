@@ -13,6 +13,10 @@ import { LABELS } from '../ui/LabelLayer.tsx'
 const XRAY: Record<LayerId, number> = { kulit: 0.13, otot: 0.2, tulang: 0.38, organ: 1, pembuluh: 1, saraf: 1 }
 const ACCENT = new THREE.Color('#ff9f43')
 const GHOST_SPINE = new Set(['ruas-leher', 'ruas-dada', 'ruas-pinggang', 'panggul', 'panggul-p'])
+/** Tengkorak sebagai bayangan acuan saat indra kepala atau kelenjar di dasar otak dibuka, supaya mata, hidung, lidah, telinga,
+ *  dan hipofisis terbaca menempel di kepala, bukan melayang. */
+const HEAD_GHOST = new Set(['tengkorak', 'tengkorak-rongga', 'gigi', 'sela-tursika'])
+const HEAD_FOCUS = new Set(['mata', 'telinga', 'hidung', 'lidah', 'tonsil', 'saraf-optik', 'hipofisis', 'hipotalamus', 'pineal'])
 const LOCAL = new Set(['jantung', 'diafragma', 'paru-kiri', 'paru-kanan'])
 
 /** Organ yang menghalangi organ yang sedang difokus dari arah kamera; dibuat samar supaya organ itu terlihat. */
@@ -126,6 +130,9 @@ export function Body() {
       if (target === 0 && d.layer === 'kulit' && !(d.sex && d.sex !== s.sex) && (s.system || s.tour.active || s.layers.organ || s.layers.tulang || s.layers.saraf || s.layers.pembuluh)) { target = 0.07; dimmed = true }
       // sistem saraf: tulang belakang dan panggul tampil samar supaya sumsum tulang belakang terbaca berada di dalam salurannya
       if (target === 0 && s.system === 'saraf' && GHOST_SPINE.has(d.key) && !(d.sex && d.sex !== s.sex)) { target = 0.3; dimmed = true }
+      const headCtx = s.system === 'indra' || s.system === 'endokrin' || (!!s.selected && HEAD_FOCUS.has(s.selected))
+      if (headCtx && HEAD_GHOST.has(d.key) && target < 0.3 && !(d.sex && d.sex !== s.sex)) { target = 0.3; dimmed = true }
+      if (headCtx && d.layer === 'kulit' && target < 0.13 && !(d.sex && d.sex !== s.sex) && !s.tour.active) { target = 0.13; dimmed = true }
       // sumsum tulang belakang dipilih: ruas tulang belakang dan panggul tampil tembus pandang di sekelilingnya
       // cukup pekat (0,5) supaya dari depan sumsum terbaca di belakang badan ruas, di dalam salurannya, bukan di depannya
       if (target > 0.5 && s.selected === 'sumsum-tulang-belakang' && GHOST_SPINE.has(d.key)) { target = d.key === 'panggul' || d.key === 'panggul-p' ? 0.3 : 0.5; dimmed = true }
