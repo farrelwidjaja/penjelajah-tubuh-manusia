@@ -215,7 +215,7 @@ export function LabelTracker() {
     const focusDef = s.selected ? LABELS.find((x) => x.organ === s.selected) : undefined
     const focusAt = focusDef ? (anchorsOf(focusDef)[pickAt[focusDef.id] ?? 0] ?? focusDef.at) : null
     const focusSys = s.selected ? ORGAN_MAP[s.selected]?.systems ?? null : null
-    const cands: { l: LabelDef; x: number; y: number; bx: number; ex: number; pri: number; alpha: number; ax: number }[] = []
+    const cands: { l: LabelDef; x: number; y: number; bx: number; ex: number; pri: number; alpha: number; ax: number; wy: number }[] = []
     for (const l of LABELS) {
       const st = (lstate[l.id] ??= { shown: false, okFrames: 0, cand: -1, w: 0, h: 0, measuredAt: 0 })
       const focus = !!l.organ && s.selected === l.organ
@@ -270,7 +270,7 @@ export function LabelTracker() {
       const near3 = focusAt ? Math.hypot(AT[0] - focusAt[0], AT[1] - focusAt[1], AT[2] - focusAt[2]) : 0
       const kin = !!focusSys && !!l.organ && !!ORGAN_MAP[l.organ]?.systems.some((x) => focusSys.includes(x))
       const pri = (kin ? 150 : 0) - near3 * 150 + (focus ? 1000 : 0) + (l.organ && s.hovered === l.organ ? 500 : 0) + (prio && l.organ && prio.organ.includes(l.organ) ? 200 : 0) + (l.wajib ? 20 : 0) + (l.organ ? 0 : -5) + (child && !(s.selected && partOf(l.organ, s.selected)) ? -60 : 0) - dist * 10
-      cands.push({ l, x, y, bx, ex, pri, alpha: focus ? 1 : fade, ax: AT[0] })
+      cands.push({ l, x, y, bx, ex, pri, alpha: focus ? 1 : fade, ax: AT[0], wy: AT[1] })
     }
     cands.sort((a, b) => b.pri - a.pri)
     // jumlah label dibatasi supaya model tidak tertutup tulisan
@@ -355,6 +355,9 @@ export function LabelTracker() {
           if (handPts.some((p) => segNear(c.x, c.y, qx, qy, p) < 14 || (p.x > b.x0 - 6 && p.x < b.x1 + 6 && p.y > b.y0 - 6 && p.y < b.y1 + 6))) continue
         }
         if (strict) {
+          // di kepala, label tidak diletakkan di seberang wajah pada putaran pertama, supaya garisnya tidak melintasi mata,
+          // hidung, atau telinga yang lain
+          if (c.wy > 1.55 && i >= 20 && i < 26) continue
           const qx = Math.min(Math.max(c.x, b.x0), b.x1), qy = Math.min(Math.max(c.y, b.y0), b.y1)
           const mine = [c.x, c.y, qx, qy] as const
           if (finals.some((f) => cross(mine, seg(f)))) continue
