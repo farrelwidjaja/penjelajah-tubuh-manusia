@@ -39,6 +39,11 @@ const ray = new THREE.Raycaster()
 const facing: Record<string, (THREE.Vector3 | null)[]> = {}
 /** Titik label yang dipakai saat ini (sebagian label punya titik cadangan di sisi lain organ). */
 const pickAt: Record<string, number> = {}
+/** Titik label pilihan bila lebih dari satu titik terlihat (dipakai untuk label tangan kiri/kanan yang terdesak ke seberang). */
+const preferAt: Record<string, { ai: number; at: number }> = {}
+const visAt: Record<string, number[]> = {}
+/** Label yang titik cadangannya adalah kembaran di sisi tubuh seberang. */
+const MIRROR = new Set(['tulang-tangan'])
 const anchorsOf = (l: LabelDef) => (l.alts ? [l.at, ...l.alts] : [l.at])
 let facingReady = false
 function buildFacing(scene: THREE.Object3D) {
@@ -160,8 +165,10 @@ export function LabelTracker() {
       for (const l of LABELS) {
         if (l.organ ? (opOf[l.organ] ?? 0) < 0.05 : false) { occluded[l.id] = true; continue }
         const list = anchorsOf(l)
-        let chosen = -1
-        for (let ai = 0; ai < list.length && chosen < 0; ai++) {
+        const vis: number[] = []
+        // label dengan titik pilihan memeriksa semua titiknya; label lain berhenti di titik pertama yang terlihat
+        const all = !!preferAt[l.id]
+        for (let ai = 0; ai < list.length && (all || vis.length === 0); ai++) {
           const target = new THREE.Vector3(...list[ai])
           const fn = facing[l.id]?.[ai]
           if (fn && fn.dot(camPos.current.clone().sub(target).normalize()) < (FACE_MIN[l.id] ?? -0.12)) continue
@@ -170,11 +177,14 @@ export function LabelTracker() {
           ray.set(camPos.current, dir.normalize())
           ray.far = len + 0.03
           const hit = ray.intersectObjects(meshes, false)[0]
-          if (!hit) { chosen = ai; break }
+          if (!hit) { vis.push(ai); continue }
           const d = md((hit.object as THREE.Mesh).material as THREE.Material)
           const own = l.organ ? partOf(d.organ, l.organ) || partOf(l.organ, d.organ) || (l.organ === 'tulang-belakang' && !!d.organ?.startsWith('ruas')) : !!l.keys?.includes(d.key)
-          if (hit.distance > len - 0.004 || (own && hit.distance > len - 0.02)) chosen = ai
+          if (hit.distance > len - 0.004 || (own && hit.distance > len - 0.02)) vis.push(ai)
         }
+        const pref = preferAt[l.id]?.ai
+        const chosen = pref !== undefined && vis.includes(pref) ? pref : (vis[0] ?? -1)
+        visAt[l.id] = vis
         occluded[l.id] = chosen < 0
         if (chosen >= 0) pickAt[l.id] = chosen
       }
@@ -335,6 +345,12 @@ export function LabelTracker() {
         }
         chosen = i; box = b; break
       }
+      }
+      // label yang terdesak ke seberang tubuh (garisnya melintang badan) pindah ke titik kembarannya di sisi lain bila terlihat
+      const ai0 = pickAt[c.l.id] ?? 0
+      if ((chosen < 0 || (chosen >= 20 && chosen < 26)) && MIRROR.has(c.l.id) && c.x > W / 2 && now - (preferAt[c.l.id]?.at ?? -1e9) > 3000) {
+        const other = anchorsOf(c.l).map((_, i) => i).find((i) => i !== ai0)
+        if (other !== undefined) { preferAt[c.l.id] = { ai: other, at: now }; occAt = 0 }
       }
       if (chosen < 0 || !box) { st.okFrames = 0; continue }
       st.okFrames++

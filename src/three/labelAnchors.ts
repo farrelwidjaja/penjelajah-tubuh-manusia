@@ -116,6 +116,8 @@ export const LABEL_ALT: Record<string, V3[]> = {
   hati: [[-0.0904, 1.14, -0.0347]],
   'vena-kava': [[-0.021, 1.2, -0.0247]],
   lambung: [[0.0698, 1.13, 0.0086]],
+  // tangan kanan, dipakai bila label tangan kiri terdesak ke seberang tubuh
+  'tulang-tangan': [[-0.3343, 0.84, 0.0342]],
 }
 
 export const EXTRA_AT: Record<string, V3> = {
