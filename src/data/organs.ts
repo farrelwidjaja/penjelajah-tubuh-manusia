@@ -271,8 +271,8 @@ const raw: Organ[] = [
     masalah: 'Benturan keras di perut kiri atas bisa melukai limpa. Nyeri hebat setelah benturan perlu segera mendapat pertolongan medis.',
     unik: 'Manusia bisa hidup tanpa limpa, karena hati dan sumsum tulang ikut mengambil alih sebagian tugasnya.',
     pusat: [0.112, 1.155, -0.04],
-    arah: [0.9, 0.15, 0.3],
-    ukuran: 0.05,
+    arah: [0.75, 0.15, -0.6],
+    ukuran: 0.07,
     wajib: false,
   },
   {

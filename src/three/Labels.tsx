@@ -11,6 +11,7 @@ import { REGISTRY, md } from './materials.ts'
 
 export { LABEL_AT } from './labelAnchors.ts'
 import { LABELS, labelEls, type LabelDef } from '../ui/LabelLayer.tsx'
+import { FACE_MIN } from './labelAnchors.ts'
 
 type Box = { x0: number; y0: number; x1: number; y1: number }
 const hit = (a: Box, b: Box, pad = 0) => a.x0 - pad < b.x1 && a.x1 + pad > b.x0 && a.y0 - pad < b.y1 && a.y1 + pad > b.y0
@@ -150,7 +151,7 @@ export function LabelTracker() {
         for (let ai = 0; ai < list.length && chosen < 0; ai++) {
           const target = new THREE.Vector3(...list[ai])
           const fn = facing[l.id]?.[ai]
-          if (fn && fn.dot(camPos.current.clone().sub(target).normalize()) < -0.12) continue
+          if (fn && fn.dot(camPos.current.clone().sub(target).normalize()) < (FACE_MIN[l.id] ?? -0.12)) continue
           const dir = target.clone().sub(camPos.current)
           const len = dir.length()
           ray.set(camPos.current, dir.normalize())
@@ -190,7 +191,7 @@ export function LabelTracker() {
       }
       if (occluded[l.id]) ok = false
       const fn = facing[l.id]?.[ai]
-      if (fn && fn.dot(camPos.current.clone().sub(new THREE.Vector3(...AT)).normalize()) < -0.12) ok = false
+      if (fn && fn.dot(camPos.current.clone().sub(new THREE.Vector3(...AT)).normalize()) < (FACE_MIN[l.id] ?? -0.12)) ok = false
       // sisi tubuh yang membelakangi kamera: labelnya tidak ditampilkan
       v.current.set(...AT)
       const dist = v.current.distanceTo(camPos.current)
@@ -198,6 +199,9 @@ export function LabelTracker() {
       if (v.current.z > 1 || v.current.z < -1) ok = false
       const x = (v.current.x * 0.5 + 0.5) * size.width + ox
       const y = (-v.current.y * 0.5 + 0.5) * size.height + oy
+      // titik di luar bingkai (misalnya organ di bawah tepi layar saat kepala diperbesar) tidak diberi label terpotong
+      const inFrame = x >= ox + 10 && x <= ox + size.width - 10 && y >= oy + 10 && y <= oy + size.height - 10 && !blockers.boxes.some((p) => x > p.x0 && x < p.x1 && y > p.y0 && y < p.y1)
+      if (!inFrame) ok = false
       v.current.set(0, AT[1], 0).project(camera)
       const bx = (v.current.x * 0.5 + 0.5) * size.width + ox
       // tepi tubuh di layar pada ketinggian titik ini, supaya label bisa diletakkan di luar tubuh
@@ -205,7 +209,7 @@ export function LabelTracker() {
       v.current.set(right.x * halfW(AT[1]), AT[1], right.z * halfW(AT[1])).project(camera)
       const ex = Math.abs((v.current.x * 0.5 + 0.5) * size.width + ox - bx)
       const fade = THREE.MathUtils.clamp(1 - (dist - near * 0.9) / (near * 0.9), 0.45, 1)
-      if (focus) ok = (opOf[l.organ!] ?? 0) > 0.05 && Math.abs(v.current.z) <= 1 && !occluded[l.id] && !(fn && fn.dot(camPos.current.clone().sub(new THREE.Vector3(...AT)).normalize()) < -0.12)
+      if (focus) ok = inFrame && (opOf[l.organ!] ?? 0) > 0.05 && Math.abs(v.current.z) <= 1 && !occluded[l.id] && !(fn && fn.dot(camPos.current.clone().sub(new THREE.Vector3(...AT)).normalize()) < (FACE_MIN[l.id] ?? -0.12))
       if (!ok) { st.okFrames = 0; continue }
       const child = !!l.organ && !!ORGAN_MAP[l.organ]?.induk
       const pri = (focus ? 1000 : 0) + (l.organ && s.hovered === l.organ ? 500 : 0) + (prio && l.organ && prio.organ.includes(l.organ) ? 200 : 0) + (l.wajib ? 20 : 0) + (l.organ ? 0 : -5) + (child && !(s.selected && partOf(l.organ, s.selected)) ? -60 : 0) - dist * 10

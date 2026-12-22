@@ -174,9 +174,10 @@ export function armNerve(s: 1 | -1): V3[] {
 }
 
 export function nervePaths(): { id: string; pts: V3[]; r: number; taper?: number }[] {
-  const out: { id: string; pts: V3[]; r: number; taper?: number }[] = [{ id: 'sumsum', pts: SPINAL_CORD, r: 0.0072, taper: 0.55 }]
+  const out: { id: string; pts: V3[]; r: number; taper?: number }[] = [{ id: 'sumsum', pts: SPINAL_CORD, r: 0.0055, taper: 0.78 }]
   // cauda equina: berkas akar saraf yang turun di dalam saluran tulang pinggang
-  for (const dx of [-0.006, -0.003, 0, 0.003, 0.006]) out.push({ id: `cauda-${dx}`, r: 0.0013, pts: [[dx * 0.2, 1.08, -0.082], [dx * 0.6, 1.04, -0.078], [dx, 0.99, -0.08], [dx * 1.6, 0.96, -0.077]] })
+  // sumsum berakhir runcing (konus) setinggi ruas pinggang 1 sampai 2; di bawahnya akar-akar saraf turun terurai seperti ekor kuda
+  for (const dx of [-0.0065, -0.0048, -0.0032, -0.0016, 0, 0.0016, 0.0032, 0.0048, 0.0065]) out.push({ id: `cauda-${dx}`, r: 0.00085, pts: [[dx * 0.15, 1.082, -0.0815], [dx * 0.55, 1.05, -0.0795], [dx * 0.9, 1.0, -0.08], [dx * 1.1, 0.96, -0.078], [dx * 1.5, 0.925, -0.072]] })
   out.push({ id: 'filum', r: 0.0006, pts: [[0, 1.072, -0.081], [0, 1.0, -0.08], [0, 0.93, -0.072]] }) // filum terminale
   for (const s of [1, -1] as const) {
     const sn = s === 1 ? 'kiri' : 'kanan'

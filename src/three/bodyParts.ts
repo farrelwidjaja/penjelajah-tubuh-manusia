@@ -158,11 +158,38 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   const musc = (id: string, color: string) => mat(id, color, 'otot', { organ: id, map: tx.otot, roughness: 0.5 })
   const belly = (pts: V3[], r: number) => taperTube(pts, (t) => 0.006 + r * Math.sin(Math.PI * Math.min(1, t * 1.02)) ** 0.8, 24, 14)
   add('deltoid', sides((s) => [moved(blob([0.058, 0.055, 0.054], (n) => (n.y < -0.3 ? -0.02 * (-n.y - 0.3) : 0)), L([0.168, 1.415, -0.008], s))]), musc('deltoid', '#c84e42'), { order: 5 })
-  add('pektoralis', sides((s) => [moved(blob([0.07, 0.052, 0.014], (n) => (n.x * s < -0.6 ? -0.004 : 0)), L([0.07, 1.36, 0.068], s), [0.15, 0, s * -0.2])]), musc('pektoralis', '#cf5246'), { order: 5 })
-  add('otot-perut', merge(([0, 1, 2, 3] as const).flatMap((i) => ([1, -1] as const).map((s) => moved(blob([0.026, i === 3 ? 0.03 : 0.024, 0.008]), [s * 0.029, 1.2 - i * 0.052 - (i === 3 ? 0.012 : 0), 0.068 - i * 0.002])))), musc('otot-perut', '#c9483e'), { order: 5 })
+  // permukaan lapisan otot dasar di badan (lathe berpenampang elips): otot dada, perut, dan punggung diletakkan menempel di atasnya,
+  // supaya otot depan benar-benar tampak dari depan dan otot punggung tidak mencuat ke samping
+  const SHELL: [number, number][] = [[0.0, 0.84], [0.1, 0.845], [0.148, 0.88], [0.156, 0.93], [0.144, 1.0], [0.132, 1.06], [0.132, 1.12], [0.143, 1.2], [0.156, 1.28], [0.165, 1.35], [0.16, 1.41], [0.12, 1.455], [0.055, 1.475], [0.0, 1.48]]
+  const shellR = (y: number) => {
+    for (let i = 0; i < SHELL.length - 1; i++) { const [r0, y0] = SHELL[i], [r1, y1] = SHELL[i + 1]; if (y >= y0 && y <= y1) return r0 + (r1 - r0) * (y - y0) / (y1 - y0) }
+    return 0.1
+  }
+  /** Titik di permukaan badan pada sudut phi (0 = depan, pi = belakang, positif ke kiri tubuh) dan tinggi y, digeser keluar sejauh off. */
+  const onShell = (phi: number, y: number, off: number) => {
+    const r = shellR(y)
+    const n = new THREE.Vector3(Math.sin(phi), 0, Math.cos(phi) / 0.6).normalize()
+    return new THREE.Vector3(r * Math.sin(phi), y, 0.6 * r * Math.cos(phi)).addScaledVector(n, off)
+  }
+  const bump = (u: number, w: number) => Math.sin(Math.PI * u) ** 0.6 * Math.sin(Math.PI * w) ** 0.6
+  // otot dada: kipas dari tulang dada ke arah ketiak, menyempit di sisi luar
+  add('pektoralis', sides((s) => [slab((u, w) => {
+    const yc = 1.352 + 0.02 * u, hh = 0.068 * (1 - 0.62 * u)
+    return onShell(s * (0.06 + 1.0 * u), yc - hh + 2 * hh * w, 0.0012)
+  }, (u, w) => 0.0016 + 0.0095 * bump(u, w), 18, 12)]), musc('pektoralis', '#cf5246'), { order: 5 })
+  // otot perut: dua jalur di kiri dan kanan garis tengah, dibagi tiga sekat melintang menjadi kotak-kotak
+  add('otot-perut', sides((s) => [slab((u, w) => {
+    const y = 0.95 + 0.29 * w
+    const x = s * (0.006 + (0.03 + 0.014 * w) * u)
+    return onShell(Math.asin(x / shellR(y)), y, 0.0012)
+  }, (u, w) => 0.0014 + 0.0075 * Math.sin(Math.PI * u) ** 0.5 * Math.sin(Math.PI * w) ** 0.3 * (1 - 0.7 * [0.36, 0.58, 0.8].reduce((m, k) => Math.max(m, Math.exp(-(((w - k) / 0.028) ** 2))), 0)), 12, 28)]), musc('otot-perut', '#c9483e'), { order: 5 })
   add('trisep', sides((s) => [belly([L([0.188, 1.39, -0.04], s), L([0.208, 1.32, -0.056], s), L([0.232, 1.24, -0.058], s), L([0.256, 1.17, -0.046], s)], 0.026)]), musc('trisep', '#c54a3f'), { order: 5 })
-  add('latisimus', sides((s) => [moved(blob([0.072, 0.12, 0.016], (n) => (n.y > 0.5 ? -0.02 * (n.y - 0.5) : 0)), L([0.09, 1.24, -0.072], s), [0.05, s * 0.55, s * 0.18])]), musc('latisimus', '#b9443b'), { order: 5 })
-  add('gluteus', sides((s) => [moved(blob([0.07, 0.074, 0.032], (n) => (n.y > 0.5 ? -0.008 * (n.y - 0.5) : 0)), L([0.075, 0.928, -0.058], s))]), musc('gluteus', '#c24a40'), { order: 5 })
+  // otot latisimus: lembar lebar di punggung bawah, dari tulang belakang naik ke ketiak
+  add('latisimus', sides((s) => [slab((u, w) => {
+    const y0 = 1.06 + 0.14 * u, y1 = 1.24 + 0.08 * u
+    return onShell(s * (Math.PI - 0.12 - 1.18 * u), y0 + (y1 - y0) * w, 0.0012)
+  }, (u, w) => 0.0016 + 0.008 * bump(u, w), 18, 12)]), musc('latisimus', '#b9443b'), { order: 5 })
+  add('gluteus', sides((s) => [moved(blob([0.06, 0.07, 0.03], (n) => (n.y > 0.5 ? -0.008 * (n.y - 0.5) : 0)), L([0.072, 0.926, -0.056], s))]), musc('gluteus', '#c24a40'), { order: 5 })
   add('kuadrisep', sides((s) => [belly([L([0.09, 0.9, 0.03], s), L([0.096, 0.78, 0.048], s), L([0.1, 0.64, 0.045], s), L([0.099, 0.53, 0.032], s)], 0.04)]), musc('kuadrisep', '#cc5044'), { order: 5 })
   add('hamstring', sides((s) => [belly([L([0.086, 0.88, -0.035], s), L([0.094, 0.76, -0.05], s), L([0.098, 0.64, -0.046], s), L([0.098, 0.54, -0.032], s)], 0.036)]), musc('hamstring', '#b8463c'), { order: 5 })
   add('betis', sides((s) => [belly([L([0.1, 0.48, -0.03], s), L([0.1, 0.4, -0.048], s), L([0.1, 0.3, -0.04], s), L([0.101, 0.19, -0.022], s)], 0.03)]), musc('betis', '#c34b40'), { order: 5 })
@@ -664,7 +691,7 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   // ================= SARAF =================
   const mSaraf = mat('saraf', C.saraf, 'saraf', { part: 'saraf', roughness: 0.4, emissive: '#5a4200' })
   const nv: THREE.BufferGeometry[] = []
-  const NERVES: [string, RegExp][] = [['sumsum-tulang-belakang', /^(sumsum|cauda-)/], ['saraf-optik', /^optik-/], ['saraf-vagus', /^vagus-/], ['pleksus-brakialis', /^pleksus-/], ['saraf-skiatik', /^kaki-/]]
+  const NERVES: [string, RegExp][] = [['sumsum-tulang-belakang', /^sumsum/], ['cauda-equina', /^cauda-/], ['saraf-optik', /^optik-/], ['saraf-vagus', /^vagus-/], ['pleksus-brakialis', /^pleksus-/], ['saraf-skiatik', /^kaki-/]]
   const nNamed: Record<string, THREE.BufferGeometry[]> = {}
   for (const p of nervePaths()) {
     const g = taperTube(p.pts, (t) => p.r * (1 - (p.taper ?? 0) * Math.max(0, (t - 0.75) / 0.25)), Math.max(10, p.pts.length * 8), 6)
@@ -673,7 +700,8 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
     else nv.push(g)
   }
   add('saraf', merge(nv), mSaraf, { order: 1 })
-  for (const [id] of NERVES) add(id, merge(nNamed[id]), mat(id, '#f5cf55', 'saraf', { organ: id, roughness: 0.4, emissive: '#5a4200' }), { order: 1 })
+  // cauda equina bagian dari sumsum tulang belakang, tetapi berwarna lebih pucat supaya peralihannya terbaca
+  for (const [id] of NERVES) add(id, merge(nNamed[id]), id === 'cauda-equina' ? mat(id, '#f3e6bd', 'saraf', { organ: 'sumsum-tulang-belakang', roughness: 0.45, emissive: '#3a3010' }) : mat(id, '#f5cf55', 'saraf', { organ: id, roughness: 0.4, emissive: '#5a4200' }), { order: 1 })
 
   _parts = parts
   return parts
