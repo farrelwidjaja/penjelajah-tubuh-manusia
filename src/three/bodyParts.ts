@@ -92,7 +92,7 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
     if (n.z > 0.3) {
       // hidung: batang dari pangkal di antara mata sampai ujung, dengan cuping di kiri dan kanan
       const prof = sm(0.06, -0.12, n.y) * (1 - sm(-0.3, -0.36, n.y))
-      d += 0.02 * prof * Math.max(0, 1 - (n.x / (0.07 + 0.09 * sm(-0.05, -0.3, n.y))) ** 2) ** 2
+      d += 0.027 * prof * Math.max(0, 1 - (n.x / (0.085 + 0.1 * sm(-0.05, -0.3, n.y))) ** 2) ** 2
       // bibir atas dan bawah dengan garis mulut di antaranya
       const lip = Math.max(0, 1 - (n.x / 0.24) ** 2)
       d += 0.0045 * lip * (Math.exp(-(((n.y + 0.445) / 0.035) ** 2)) + Math.exp(-(((n.y + 0.53) / 0.04) ** 2)))
@@ -103,7 +103,7 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
       // tulang pipi
       d += 0.004 * Math.exp(-(((n.y + 0.15) / 0.12) ** 2)) * Math.exp(-(((ax - 0.5) / 0.15) ** 2))
     }
-    for (const e of eyeDirs) { const dx = (n.x - e.x) / 0.17, dy = (n.y - e.y) / 0.1, r2 = dx * dx + dy * dy; if (r2 < 1 && n.z > 0) d -= 0.017 * (1 - r2) ** 1.5 } // rongga mata, tempat bola mata tampak
+    for (const e of eyeDirs) { const dx = (n.x - e.x) / 0.21, dy = (n.y - e.y) / 0.12, r2 = dx * dx + dy * dy; if (r2 < 1 && n.z > 0) d -= 0.019 * (1 - r2) ** 1.3 } // rongga mata, tempat bola mata tampak
     if (n.y > 0.2 && n.z < 0) d += 0.006 // belakang kepala
     return d
   }, 64, 48), J.head))
@@ -214,6 +214,12 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
     const half: V3[] = [[0.0555, 1.633, -0.007], [0.0545, 1.602, -0.006], [0.0515, 1.572, 0.0], [0.044, 1.563, 0.036], [0.028, 1.5595, 0.065], [0, 1.5575, 0.079]]
     const jaw: V3[] = [...half, ...half.slice(0, -1).reverse().map(([x, y, z]) => [-x, y, z] as V3)]
     skull.push(taperTube(jaw, (t) => 0.0065 + 0.0035 * Math.sin(Math.PI * t), 40, 10))
+    // badan rahang bawah setinggi kira-kira 2,5 cm: tepi bawah rahang disatukan dengan tepi atasnya sehingga rahang tampak
+    // sebagai lempeng tulang yang memeluk gigi, bukan batang bulat
+    for (const f of [0.34, 0.67, 1]) {
+      const low: V3[] = half.slice(2).map(([x, y, z]) => [x * (1 - 0.03 * f), y - 0.013 * f, z - 0.002 * f] as V3)
+      skull.push(taperTube([...low, ...low.slice(0, -1).reverse().map(([x, y, z]) => [-x, y, z] as V3)], (t) => 0.006 + 0.002 * Math.sin(Math.PI * t), 32, 10))
+    }
     for (const sx of [1, -1]) skull.push(moved(blob([0.0055, 0.0045, 0.0065]), [sx * 0.0555, 1.634, -0.007]))
   }
   for (const s of [1, -1] as const) skull.push(moved(blob([0.01, 0.007, 0.024]), [s * 0.062, 1.622, 0.022], [0, s * 0.25, 0]))
@@ -487,7 +493,7 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   {
     const nose = warp(new THREE.SphereGeometry(1, 22, 18), (x, y, z) => {
       const t = (1 - y) / 2 // 0 di pangkal, 1 di dasar
-      const w = 1.18 * (0.0045 + 0.0085 * Math.pow(t, 1.6) + (t > 0.72 ? 0.004 * Math.sin((t - 0.72) / 0.28 * Math.PI / 2) * (Math.abs(x) > 0.5 ? 1 : 0.4) : 0))
+      const w = 1.18 * (0.0066 + 0.0068 * Math.pow(t, 1.6) + (t > 0.72 ? 0.004 * Math.sin((t - 0.72) / 0.28 * Math.PI / 2) * (Math.abs(x) > 0.5 ? 1 : 0.4) : 0))
       const zf = 0.098 + 0.021 * Math.pow(t, 1.3) - (t > 0.9 ? 0.014 * (t - 0.9) / 0.1 : 0)
       const zb = 0.083 + 0.004 * t
       return [x * w, 1.651 - 0.043 * t + (t > 0.85 ? 0.002 : 0), zb + (zf - zb) * (z + 1) / 2]
@@ -501,9 +507,9 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
     add('hidung-lubang', merge(nostril), mat('hidung-lubang', '#5a2a26', 'organ', { organ: 'hidung', roughness: 0.8 }))
   }
   // lidah: badan lidah di dasar mulut, ujung di belakang gigi depan, pangkal melengkung turun ke tenggorokan
-  add('lidah', warp(blob([0.0205, 0.0085, 0.03], (n) => (n.y > 0.3 ? 0.0009 * Math.sin(n.x * 40) * Math.sin(n.z * 40) : 0) - (n.y > 0.6 && Math.abs(n.x) < 0.12 ? 0.0015 : 0), 32, 20), (x, y, z) => {
+  add('lidah', warp(blob([0.0205, 0.0105, 0.03], (n) => (n.y > 0.3 ? 0.0009 * Math.sin(n.x * 40) * Math.sin(n.z * 40) : 0) - (n.y > 0.6 && Math.abs(n.x) < 0.12 ? 0.0015 : 0), 32, 20), (x, y, z) => {
     const back = Math.max(0, (-z - 0.008) / 0.022) // 0 di depan, 1 di pangkal
-    return [x * (1 - 0.25 * Math.max(0, z / 0.03)), 1.5905 + y * (1 + 0.6 * back) - 0.016 * back * back, 0.05 + z - 0.004 * back]
+    return [x * (1 - 0.25 * Math.max(0, z / 0.03)) * (1 - 0.12 * back), 1.5905 + y * (1 + 0.8 * back) - 0.024 * back * back, 0.05 + z - 0.006 * back]
   }), mat('lidah', '#d8726c', 'organ', { organ: 'lidah', roughness: 0.6 }))
   // limfatik: kelenjar getah bening berkelompok di leher, ketiak, dada, perut, dan lipat paha
   add('kelenjar-getah-bening', merge(LYMPH_NODES.map(([x, y, z, r]) => moved(blob([r, r * 0.8, r * 0.9]), [x, y, z]))), mat('kelenjar-getah-bening', '#86c98a', 'organ', { organ: 'kelenjar-getah-bening', roughness: 0.5 }))
