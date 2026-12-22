@@ -12,6 +12,7 @@ import { LABELS } from '../ui/LabelLayer.tsx'
 
 const XRAY: Record<LayerId, number> = { kulit: 0.13, otot: 0.2, tulang: 0.38, organ: 1, pembuluh: 1, saraf: 1 }
 const ACCENT = new THREE.Color('#ff9f43')
+const GHOST_SPINE = new Set(['ruas-leher', 'ruas-dada', 'ruas-pinggang', 'panggul', 'panggul-p'])
 const LOCAL = new Set(['jantung', 'diafragma', 'paru-kiri', 'paru-kanan'])
 
 /** Organ yang menghalangi organ yang sedang difokus dari arah kamera; dibuat samar supaya organ itu terlihat. */
@@ -114,9 +115,13 @@ export function Body() {
       if (s.system && target > 0) {
         if (!inSystem(m, s.system)) {
           dimmed = true
-          target = d.layer === 'kulit' ? Math.min(target, 0.08) : Math.min(target, 0.14)
+          target = d.layer === 'kulit' ? Math.min(target, 0.08) : d.organ === 'kelenjar-getah-bening' || d.part === 'limfa' ? Math.min(target, 0.035) : Math.min(target, 0.14)
         } else if (d.layer !== 'kulit' && (d.layer !== 'tulang' || s.system === 'rangka')) target = 1 // anggota sistem tampil utuh walau mode tembus pandang menyala
       }
+      // bayangan tubuh: saat kulit dimatikan, siluet kulit tetap samar sebagai acuan letak
+      if (target === 0 && d.layer === 'kulit' && !(d.sex && d.sex !== s.sex) && (s.system || s.tour.active || s.layers.organ || s.layers.tulang || s.layers.saraf || s.layers.pembuluh)) { target = 0.055; dimmed = true }
+      // sistem saraf: tulang belakang dan panggul tampil samar supaya sumsum tulang belakang terbaca berada di dalam salurannya
+      if (target === 0 && s.system === 'saraf' && GHOST_SPINE.has(d.key) && !(d.sex && d.sex !== s.sex)) { target = 0.3; dimmed = true }
       if (focusOcc.has(m) && target > 0) { target = Math.min(target, 0.16); dimmed = true }
       // kelenjar susu terletak di depan dada; saat organ lain atau sistem lain dibuka, ia disamarkan supaya paru-paru dan jantung terlihat
       if (d.organ === 'kelenjar-susu' && target > 0 && ((s.selected && s.selected !== 'kelenjar-susu') || (s.system && s.system !== 'reproduksi'))) { target = Math.min(target, 0.18); dimmed = true }

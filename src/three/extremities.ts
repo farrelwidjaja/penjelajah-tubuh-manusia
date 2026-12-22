@@ -6,7 +6,7 @@ const both = (list: THREE.BufferGeometry[]) => [...list, ...list.map(mirrorGeo)]
 
 // ---------- tangan ----------
 // Posisi anatomis: telapak menghadap ke depan, sedikit berputar ke dalam; ibu jari di sisi luar.
-const HAND_TURN = 0.5
+const HAND_TURN = 0.28
 const WRIST: V3 = [0.318, 0.9, 0.02]
 const ELBOW: V3 = [0.262, 1.15, -0.02]
 const handBasis = () => {
@@ -25,7 +25,7 @@ export const handPoint = (p: V3): V3 => {
 const toWorld = (g: THREE.BufferGeometry) => { g.applyMatrix4(handBasis()); return g }
 
 /** Jari: x pangkal, y pangkal, panjang. Urutan telunjuk, tengah, manis, kelingking. */
-export const FINGERS: [number, number, number][] = [[0.0245, -0.092, 0.06], [0.0083, -0.096, 0.067], [-0.0083, -0.094, 0.063], [-0.0235, -0.088, 0.05]]
+export const FINGERS: [number, number, number][] = [[0.0245, -0.092, 0.054], [0.0083, -0.096, 0.06], [-0.0083, -0.094, 0.056], [-0.0235, -0.088, 0.045]]
 const fingerPts = (f: [number, number, number]): V3[] => {
   const [x, yb, len] = f
   // jari rapat berdampingan dan sedikit menekuk alami ke arah telapak
@@ -159,8 +159,12 @@ export function pelvis(fem = false): THREE.BufferGeometry[] {
   g.push(taperTube([0, 0.2, 0.4, 0.6, 0.8, 1].map((t) => { const p = crest(t); return [p.x, p.y, p.z] as V3 }), (t) => 0.0055 + 0.0015 * Math.sin(Math.PI * t), 36, 8)) // tepi atas (krista iliaka)
   // badan tulang di sekitar mangkuk sendi, menyatu dengan dasar sayap, cincin obturator, dan tulang duduk
   const dir = new THREE.Vector3(-1, 0.55, -0.25).normalize()
-  const cup = new THREE.Vector3(...FEMUR_HEAD).addScaledVector(dir, 0.015)
-  g.push(moved(blob([0.024, 0.026, 0.025]), [cup.x, cup.y, cup.z]))
+  const cup = new THREE.Vector3(...FEMUR_HEAD).addScaledVector(dir, 0.027)
+  g.push(moved(blob([0.015, 0.019, 0.016]), [cup.x, cup.y, cup.z]))
+  // mangkuk sendi (asetabulum): cekungan setengah bola yang memeluk kepala tulang paha
+  const shell = new THREE.SphereGeometry(0.0238, 28, 16, 0, Math.PI * 2, 0, 1.75)
+  shell.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir))
+  g.push(moved(shell, FEMUR_HEAD))
   // bibir mangkuk sendi: busur terbuka di bagian bawah (takik asetabulum)
   const lip = new THREE.TorusGeometry(0.0205, 0.0032, 6, 30, Math.PI * 1.55)
   lip.rotateZ(-Math.PI * 0.27)
@@ -174,17 +178,22 @@ export function pelvis(fem = false): THREE.BufferGeometry[] {
     [ix - 0.008, 0.846, 0.01], [ix, 0.848, -0.01], // cabang tulang duduk dan benjolan tulang duduk
     [ix + 0.004, 0.866, -0.014], [0.068, 0.882, -0.006], // badan tulang duduk naik ke mangkuk sendi
   ]
-  g.push(taperTube(ring, (t) => 0.0062 + 0.0035 * Math.exp(-(((t - 0.67) / 0.08) ** 2)) + 0.002 * Math.exp(-(((t - 0.28) / 0.08) ** 2)), 72, 10, true))
+  g.push(taperTube(ring, (t) => 0.0084 + 0.0032 * Math.exp(-(((t - 0.67) / 0.08) ** 2)) + 0.002 * Math.exp(-(((t - 0.28) / 0.08) ** 2)), 72, 10, true))
   g.push(moved(blob([0.012, 0.015, 0.013]), [ix + 0.002, 0.851, -0.012])) // benjolan tulang duduk (tempat duduk)
   g.push(moved(blob([0.008, 0.012, 0.008]), [0.019, 0.877, 0.045])) // badan tulang kemaluan
   const out = both(g)
   out.push(moved(blob([0.009, fem ? 0.014 : 0.017, 0.009]), [0, 0.877, 0.046])) // sambungan kemaluan (simfisis)
   // tulang kelangkang (sakrum): lempeng segitiga melengkung ke belakang, di antara kedua sayap, menyambung ke ruas pinggang terbawah
   out.push(slab((u, v) => {
-    const half = (0.044 * w) * (1 - v) ** 0.85 + 0.007
+    const half = (0.042 * w) * (1 - v) ** 1.1 + 0.006
     const x = (u * 2 - 1) * half
-    return new THREE.Vector3(x, 0.993 - 0.118 * v, -0.066 - 0.016 * Math.sin(Math.PI * v * 0.9) + 0.006 * v - 0.004 * (u * 2 - 1) ** 2)
-  }, (u, v) => (0.02 * (1 - v) + 0.006) * (1 - 0.35 * (u * 2 - 1) ** 2) + 0.0012 * Math.cos(v * 26), 16, 18))
+    return new THREE.Vector3(x, 0.99 - 0.108 * v, -0.07 - 0.026 * Math.sin(Math.PI * v * 0.85) + 0.012 * v + 0.007 * (u * 2 - 1) ** 2)
+  }, (u, v) => (0.013 * (1 - v) + 0.005) * (1 - 0.3 * (u * 2 - 1) ** 2) + 0.0012 * Math.cos(v * 26), 16, 18))
+  // empat pasang lubang saraf di permukaan depan tulang kelangkang
+  for (let i = 0; i < 4; i++) for (const sx of [1, -1]) {
+    const v = 0.14 + i * 0.19, half = (0.042 * w) * (1 - v) ** 1.1 + 0.006
+    out.push(moved(new THREE.SphereGeometry(0.0032 - 0.0004 * i, 8, 6), [sx * half * 0.45, 0.99 - 0.108 * v, -0.07 - 0.026 * Math.sin(Math.PI * v * 0.85) + 0.012 * v + 0.007 * 0.2 + 0.0065 * (1 - v) + 0.002], [0, 0, 0], [1, 1, 0.4]))
+  }
   out.push(taperTube([[0, 0.878, -0.06], [0, 0.866, -0.056], [0, 0.857, -0.049]], (t) => 0.0055 - 0.003 * t, 10, 8)) // tulang ekor
   return out
 }

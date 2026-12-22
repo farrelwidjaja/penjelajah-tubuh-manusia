@@ -44,6 +44,7 @@ function buildFacing(scene: THREE.Object3D) {
       const at = new THREE.Vector3(...a)
       let best = Infinity
       let bestN: THREE.Vector3 | null = null
+      let bestM: THREE.Mesh | null = null
       for (const m of meshes) {
         const d = md(m.material as THREE.Material)
         const own = l.organ ? partOf(d.organ, l.organ) || (l.organ === 'tulang-belakang' && !!d.organ?.startsWith('ruas')) : !!l.keys?.includes(d.key)
@@ -53,8 +54,22 @@ function buildFacing(scene: THREE.Object3D) {
         for (let i = 0; i < pos.count; i++) {
           p.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld)
           const dd = p.distanceToSquared(at)
-          if (dd < best) { best = dd; bestN = n.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize().clone() }
+          if (dd < best) { best = dd; bestM = m; bestN = n.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize().clone() }
         }
+      }
+      // rata-rata normal titik-titik yang hampir sama dekat, supaya sudut kotak (tonjolan ruas tulang) tidak memberi arah samping
+      if (bestN && bestM) {
+        const lim = (Math.sqrt(best) + 0.002) ** 2, sum = new THREE.Vector3()
+        const pos = bestM.geometry.attributes.position, nor = bestM.geometry.attributes.normal
+        nm.getNormalMatrix(bestM.matrixWorld)
+        for (let i = 0; i < pos.count; i++) if (p.fromBufferAttribute(pos, i).applyMatrix4(bestM.matrixWorld).distanceToSquared(at) <= lim) sum.add(n.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize())
+        if (sum.lengthSq() > 1e-6) bestN = sum.normalize()
+      }
+      // lembaran dua sisi (diafragma): normal diarahkan keluar, menjauhi pusat organnya
+      if (bestN && bestM && (bestM.material as THREE.Material).side === THREE.DoubleSide) {
+        bestM.geometry.computeBoundingBox()
+        const c = bestM.geometry.boundingBox!.getCenter(new THREE.Vector3()).applyMatrix4(bestM.matrixWorld)
+        if (bestN.dot(at.clone().sub(c)) < 0) bestN.negate()
       }
       // titik yang jauh dari permukaan organnya tidak diberi arah hadap
       return bestN && best < 0.012 * 0.012 ? bestN : null

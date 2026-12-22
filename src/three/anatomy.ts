@@ -15,9 +15,9 @@ export const J = {
 }
 export const L = (p: V3, side: 1 | -1): V3 => [p[0] * side, p[1], p[2]]
 /** Pusat bola mata; s = 1 mata kiri. */
-export const EYE = (s: 1 | -1): V3 => [s * 0.0295, 1.638, 0.071]
+export const EYE = (s: 1 | -1): V3 => [s * 0.0295, 1.638, 0.079]
 /** Tinggi pusat ginjal; ginjal kanan sedikit lebih rendah karena ada hati di atasnya. */
-export const KIDNEY_Y = (s: 1 | -1) => (s === 1 ? 1.085 : 1.068)
+export const KIDNEY_Y = (s: 1 | -1) => (s === 1 ? 1.108 : 1.094)
 
 export const SPINE: V3[] = [
   [0, 1.575, -0.022], [0, 1.5, -0.03], [0, 1.43, -0.055], [0, 1.33, -0.078], [0, 1.22, -0.08],
@@ -95,8 +95,8 @@ export function bloodPaths(): FlowPath[] {
   out.push({ id: 'vena-cava', pts: VENA_CAVA, kind: 'vena', r: 0.0095 })
   for (const s of [1, -1] as const) {
     const sn = s === 1 ? 'kiri' : 'kanan'
-    out.push({ id: `karotis-${sn}`, kind: 'arteri', r: 0.0042, pts: [[s * 0.012, 1.395, 0.015], [s * 0.02, 1.47, 0.022], [s * 0.026, 1.55, 0.015], [s * 0.032, 1.62, 0.0], [s * 0.025, 1.69, -0.02]] })
-    out.push({ id: `jugularis-${sn}`, kind: 'vena', r: 0.0048, pts: [[s * 0.03, 1.66, -0.03], [s * 0.038, 1.58, 0.0], [s * 0.034, 1.48, 0.018], [s * 0.022, 1.41, 0.012], [-0.015, 1.4, 0.005]] })
+    out.push({ id: `karotis-${sn}`, kind: 'arteri', r: 0.0032, pts: [[s * 0.012, 1.395, 0.015], [s * 0.02, 1.47, 0.022], [s * 0.026, 1.55, 0.015], [s * 0.032, 1.62, 0.0], [s * 0.025, 1.69, -0.02]] })
+    out.push({ id: `jugularis-${sn}`, kind: 'vena', r: 0.0037, pts: [[s * 0.03, 1.66, -0.03], [s * 0.038, 1.58, 0.0], [s * 0.034, 1.48, 0.018], [s * 0.022, 1.41, 0.012], [-0.015, 1.4, 0.005]] })
     // lengan: arteri brakialis bercabang di siku menjadi arteri radialis dan ulnaris, lalu masuk ke lengkung telapak
     const armA = armPath(s, 0.012, 0.012)
     const wristA = handPoint([0, -0.008, 0.004]); const wA: V3 = [wristA[0] * s, wristA[1], wristA[2]]
@@ -118,12 +118,16 @@ export function bloodPaths(): FlowPath[] {
     // tungkai: arteri femoralis turun ke lutut lalu bercabang ke depan dan belakang tungkai bawah, sampai ke punggung kaki
     const legA = legPath(s, 0.012, 0.014)
     out.push({ id: `kaki-a-${sn}`, kind: 'arteri', r: 0.0052, pts: legA.slice(0, 5) })
+    // arteri paha dalam (profunda femoris) dan cabang melingkar ke otot paha depan
+    out.push({ id: `profunda-${sn}`, kind: 'arteri', r: 0.0034, pts: [legA[2], [s * 0.096, 0.84, -0.006], [s * 0.112, 0.74, -0.02], [s * 0.108, 0.62, -0.026]] })
+    out.push({ id: `sirkumfleksa-${sn}`, kind: 'arteri', r: 0.0022, pts: [legA[2], [s * 0.112, 0.86, 0.022], [s * 0.134, 0.8, 0.026], [s * 0.138, 0.7, 0.022]] })
     out.push({ id: `tibialis-dpn-${sn}`, kind: 'arteri', r: 0.0032, pts: [legA[4], [s * 0.094, 0.4, 0.012], [s * 0.096, 0.2, 0.012], [s * 0.1, 0.09, 0.02], [s * 0.1, 0.06, 0.06], [s * 0.1, 0.054, 0.072]] })
     out.push({ id: `tibialis-blk-${sn}`, kind: 'arteri', r: 0.003, pts: [legA[4], [s * 0.092, 0.4, -0.03], [s * 0.088, 0.2, -0.03], [s * 0.084, 0.085, -0.02], [s * 0.086, 0.04, 0.01], [s * 0.096, 0.03, 0.06]] })
     out.push(...footBranches(s, 'arteri', `telapak-a-${sn}`, 0.004))
     const legV = legPath(s, -0.006, -0.012).map((p) => [p[0] === 0 ? -0.02 : p[0], p[1], p[2]] as V3)
     out.push(...footBranches(s, 'vena', `telapak-v-${sn}`, 0.008))
     out.push({ id: `safena-${sn}`, kind: 'vena', r: 0.0032, pts: [[s * 0.086, 0.054, 0.075], [s * 0.074, 0.085, 0.0], [s * 0.078, 0.3, -0.012], [s * 0.082, 0.5, -0.02], legV[4]] })
+    out.push({ id: `profunda-v-${sn}`, kind: 'vena', r: 0.0036, pts: [[s * 0.102, 0.62, -0.032], [s * 0.106, 0.74, -0.026], [s * 0.09, 0.84, -0.012], legV[2]] })
     out.push({ id: `kaki-v-${sn}`, kind: 'vena', r: 0.0055, pts: legV.slice(0, 5).reverse() })
     // sirkulasi paru: arteri pulmonalis membawa darah miskin oksigen (biru), vena pulmonalis membawa yang kaya oksigen (merah)
     out.push({ id: `pulmo-a-${sn}`, kind: 'vena', r: 0.0055, pts: [[0.008, 1.32, 0.05], [s * 0.03, 1.35, 0.03], [s * 0.07, 1.33, 0.01]] })
@@ -161,7 +165,7 @@ export const LYMPH_PATHS: { id: string; pts: V3[]; r: number }[] = [
 
 // ---------- saraf ----------
 /** Sumsum tulang belakang di dalam saluran tulang belakang, berakhir meruncing di ruas pinggang 1 sampai 2. */
-export const SPINAL_CORD: V3[] = [[0, 1.6, -0.032], [0, 1.575, -0.039], [0, 1.5, -0.048], [0, 1.43, -0.073], [0, 1.33, -0.097], [0, 1.22, -0.099], [0, 1.15, -0.09], [0, 1.1, -0.083]]
+export const SPINAL_CORD: V3[] = [[0, 1.6, -0.032], [0, 1.575, -0.039], [0, 1.5, -0.048], [0, 1.43, -0.073], [0, 1.33, -0.097], [0, 1.22, -0.099], [0, 1.15, -0.09], [0, 1.1, -0.083], [0, 1.072, -0.081]]
 /** Saraf utama lengan (saraf medianus) dari pleksus brakialis sampai telapak. */
 export function armNerve(s: 1 | -1): V3[] {
   const p = armPath(s, 0.004, -0.004)
@@ -172,7 +176,8 @@ export function armNerve(s: 1 | -1): V3[] {
 export function nervePaths(): { id: string; pts: V3[]; r: number; taper?: number }[] {
   const out: { id: string; pts: V3[]; r: number; taper?: number }[] = [{ id: 'sumsum', pts: SPINAL_CORD, r: 0.0072, taper: 0.55 }]
   // cauda equina: berkas akar saraf yang turun di dalam saluran tulang pinggang
-  for (const dx of [-0.006, -0.003, 0, 0.003, 0.006]) out.push({ id: `cauda-${dx}`, r: 0.0014, pts: [[dx * 0.3, 1.1, -0.083], [dx * 0.6, 1.05, -0.078], [dx, 0.99, -0.082], [dx * 1.6, 0.96, -0.078]] })
+  for (const dx of [-0.006, -0.003, 0, 0.003, 0.006]) out.push({ id: `cauda-${dx}`, r: 0.0013, pts: [[dx * 0.2, 1.08, -0.082], [dx * 0.6, 1.04, -0.078], [dx, 0.99, -0.08], [dx * 1.6, 0.96, -0.077]] })
+  out.push({ id: 'filum', r: 0.0006, pts: [[0, 1.072, -0.081], [0, 1.0, -0.08], [0, 0.93, -0.072]] }) // filum terminale
   for (const s of [1, -1] as const) {
     const sn = s === 1 ? 'kiri' : 'kanan'
     // pleksus brakialis: akar dari ruas leher bawah bergabung lalu bercabang tiga di lengan
@@ -237,7 +242,7 @@ export const REFLEX_BACK: V3[] = armNerve(-1).slice(0, 6)
 // ---------- saluran cerna ----------
 export const ESOPHAGUS: V3[] = [[0, 1.585, 0.06], [0, 1.565, 0.015], [0, 1.52, -0.012], [0, 1.42, -0.03], [0.005, 1.3, -0.035], [0.02, 1.21, -0.02], [0.04, 1.178, -0.004], [0.052, 1.168, 0.006]]
 /** Lambung bentuk J: fundus, badan, antrum, pilorus. */
-export const STOMACH: V3[] = [[0.068, 1.17, 0.002], [0.08, 1.146, 0.02], [0.074, 1.114, 0.034], [0.054, 1.09, 0.043], [0.028, 1.079, 0.047], [0.006, 1.085, 0.042], [-0.014, 1.098, 0.032]]
+export const STOMACH: V3[] = [[0.07, 1.17, 0.002], [0.088, 1.148, 0.02], [0.086, 1.118, 0.034], [0.066, 1.094, 0.043], [0.036, 1.081, 0.047], [0.008, 1.085, 0.042], [-0.014, 1.098, 0.032]]
 /** Duodenum melengkung seperti huruf C mengelilingi kepala pankreas. */
 export const DUODENUM: V3[] = [[-0.014, 1.098, 0.032], [-0.034, 1.092, 0.022], [-0.048, 1.072, 0.012], [-0.046, 1.045, 0.01], [-0.026, 1.034, 0.012], [0.0, 1.036, 0.012], [0.02, 1.046, 0.014]]
 
@@ -262,7 +267,7 @@ export function smallIntestine(): V3[] {
 export const LARGE_INTESTINE: V3[] = [
   [-0.08, 0.95, 0.03], [-0.09, 0.99, 0.032], [-0.092, 1.035, 0.03], [-0.084, 1.058, 0.045], [-0.05, 1.044, 0.072],
   [0.0, 1.036, 0.078], [0.05, 1.046, 0.072], [0.088, 1.08, 0.035], [0.1, 1.04, 0.018], [0.097, 0.99, 0.018],
-  [0.085, 0.93, 0.03], [0.045, 0.915, 0.045], [0.01, 0.925, 0.02], [0.0, 0.9, -0.03], [0.0, 0.855, -0.035],
+  [0.085, 0.93, 0.022], [0.052, 0.918, 0.014], [0.022, 0.926, -0.006], [0.003, 0.903, -0.032], [0.0, 0.855, -0.035],
 ]
 
 export { DIGEST_STAGES } from '../data/digest.ts'
