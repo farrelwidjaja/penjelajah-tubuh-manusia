@@ -186,6 +186,27 @@ export const RANGKA: Organ[] = [
     unik: 'Bagian runcing siku yang kita tumpukan di meja adalah ujung atas tulang ulna.',
     pusat: [0.29, 1.02, -0.003], arah: [0.6, 0.05, -1], ukuran: 0.12,
   }),
+  T('tulang-tangan', 'Tulang tangan', {
+    alias: ['tangan', 'ibu jari', 'jempol', 'jari tangan', 'jari', 'telapak tangan', 'pergelangan tangan', 'karpal', 'metakarpal', 'falang', 'ruas jari'],
+    fungsi: 'Kerangka tangan yang terdiri dari tulang pergelangan, tulang telapak, dan ruas-ruas jari, sehingga tangan bisa menggenggam dan melakukan gerak halus.',
+    analogi: 'Seperti rangkaian engsel kecil yang tersusun rapat, sehingga jari bisa menekuk satu per satu.',
+    cara: [
+      'Delapan tulang pergelangan (karpal) tersusun dalam dua baris dan menyambung ke radius.',
+      'Lima tulang telapak (metakarpal) menjadi kerangka telapak tangan.',
+      'Setiap jari punya tiga ruas, kecuali ibu jari yang punya dua ruas.',
+      'Ibu jari berada di sisi radius dan bisa menyentuh ujung jari lain, sehingga kita bisa memegang benda kecil.',
+    ],
+    bagian: ['Tulang pergelangan (karpal)', 'Tulang telapak (metakarpal)', 'Ruas jari (falang), termasuk ibu jari'],
+    angka: [
+      { label: 'Jumlah tulang', nilai: '27 tulang di tiap tangan' },
+      { label: 'Ruas jari', nilai: '14 ruas: 3 di tiap jari, 2 di ibu jari' },
+      { label: 'Letak ibu jari', nilai: 'di sisi luar, searah radius, saat telapak menghadap depan' },
+    ],
+    masalah: 'Jari yang bengkak, bengkok, atau tidak bisa digerakkan setelah terbentur bisa menandakan patah atau sendi bergeser, dan perlu diperiksakan.',
+    jaga: 'Lindungi jari saat olahraga bola dan istirahatkan tangan bila banyak mengetik atau menggenggam.',
+    unik: 'Kedua tangan bersama-sama berisi 54 tulang, lebih dari seperempat seluruh tulang tubuh.',
+    pusat: [0.33, 0.85, 0.02], arah: [0.6, 0.05, 1], ukuran: 0.07,
+  }),
   T('panggul', 'Tulang panggul', {
     alias: ['pelvis', 'panggul', 'pinggul', 'tulang pinggul', 'ilium'],
     fungsi: 'Cincin tulang yang menghubungkan tulang belakang dengan tungkai, menopang organ perut bawah, dan menjadi sendi pinggul.',

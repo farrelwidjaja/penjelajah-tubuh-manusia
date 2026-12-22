@@ -18,6 +18,7 @@ const LOCAL = new Set(['jantung', 'diafragma', 'paru-kiri', 'paru-kanan'])
 /** Organ yang menghalangi organ yang sedang difokus dari arah kamera; dibuat samar supaya organ itu terlihat. */
 const focusOcc = new Set<THREE.Material>()
 const occRay = new THREE.Raycaster()
+const BACK_NERVE = new Set(['sumsum-tulang-belakang', 'cauda-equina', 'saraf-skiatik'])
 const THIN_OCC = new Set(['rusuk', 'skrotum', 'adrenal', 'hipofisis'])
 let occCheckAt = 0
 
@@ -104,6 +105,9 @@ export function Body() {
     let skinCur = 0, muscleCur = 0
     for (const m of REGISTRY) { const d = md(m); if (d.sex && d.sex !== s.sex) continue; if (d.organ === 'kulit') skinCur = Math.max(skinCur, d.cur); if (d.part === 'otot') muscleCur = Math.max(muscleCur, d.cur) }
     const coveredBy = !s.xray && skinCur > 0.985 ? 2 : !s.xray && muscleCur > 0.985 ? 1 : 0
+    // arah kamera terhadap tubuh: saraf yang berada di sisi punggung digambar samar bila tubuh dilihat dari depan,
+    // supaya sumsum dan saraf skiatik tidak tampak seolah menembus perut dan paha depan
+    const camZ = state.camera.position.clone().sub(new THREE.Vector3(0, 0.9, 0)).normalize().z
     for (const m of REGISTRY) {
       const d = md(m)
       let target = s.layers[d.layer] ? (s.xray ? XRAY[d.layer] : 1) : 0
@@ -125,6 +129,7 @@ export function Body() {
       // sumsum tulang belakang dipilih: ruas tulang belakang dan panggul tampil tembus pandang di sekelilingnya
       if (target > 0.3 && s.selected === 'sumsum-tulang-belakang' && GHOST_SPINE.has(d.key)) { target = 0.3; dimmed = true }
       if (target > 0.12 && s.selected === 'sumsum-tulang-belakang' && d.layer === 'tulang' && !GHOST_SPINE.has(d.key)) { target = 0.12; dimmed = true }
+      if (target > 0.3 && camZ > 0.3 && BACK_NERVE.has(d.key) && !(focus && (d.organ === focus || partOf(d.organ, focus)))) { target = 0.3 }
       if (focusOcc.has(m) && target > 0) { target = Math.min(target, 0.16); dimmed = true }
       // kelenjar susu terletak di depan dada; saat organ lain atau sistem lain dibuka, ia disamarkan supaya paru-paru dan jantung terlihat
       if (d.organ === 'kelenjar-susu' && target > 0 && ((s.selected && s.selected !== 'kelenjar-susu') || (s.system && s.system !== 'reproduksi'))) { target = Math.min(target, 0.18); dimmed = true }

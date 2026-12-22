@@ -28,8 +28,8 @@ const toWorld = (g: THREE.BufferGeometry) => { g.applyMatrix4(handBasis()); retu
 export const FINGERS: [number, number, number][] = [[0.0245, -0.092, 0.054], [0.0083, -0.096, 0.06], [-0.0083, -0.094, 0.056], [-0.0235, -0.088, 0.045]]
 const fingerPts = (f: [number, number, number]): V3[] => {
   const [x, yb, len] = f
-  // jari rapat berdampingan dan sedikit menekuk alami ke arah telapak
-  return [[x, yb, 0.002], [x * 0.99, yb - len * 0.42, 0.0045], [x * 0.97, yb - len * 0.76, 0.008], [x * 0.95, yb - len, 0.0115]]
+  // jari sedikit merenggang ke ujung (seperti kipas) dan menekuk alami ke arah telapak, sehingga tiap jari terpisah
+  return [[x, yb, 0.002], [x * 1.1, yb - len * 0.42, 0.0045], [x * 1.2, yb - len * 0.76, 0.008], [x * 1.27, yb - len, 0.0115]]
 }
 export const THUMB: V3[] = [[0.03, -0.03, 0.008], [0.042, -0.05, 0.016], [0.047, -0.07, 0.021], [0.046, -0.087, 0.023]]
 
@@ -162,7 +162,7 @@ export function pelvis(fem = false): THREE.BufferGeometry[] {
   const cup = new THREE.Vector3(...FEMUR_HEAD).addScaledVector(dir, 0.027)
   g.push(moved(blob([0.015, 0.019, 0.016]), [cup.x, cup.y, cup.z]))
   // mangkuk sendi (asetabulum): cekungan setengah bola yang memeluk kepala tulang paha
-  const shell = new THREE.SphereGeometry(0.0238, 28, 16, 0, Math.PI * 2, 0, 1.75)
+  const shell = new THREE.SphereGeometry(0.0234, 28, 16, 0, Math.PI * 2, 0, 1.95)
   shell.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir))
   g.push(moved(shell, FEMUR_HEAD))
   // bibir mangkuk sendi: busur terbuka di bagian bawah (takik asetabulum)

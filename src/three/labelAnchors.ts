@@ -12,7 +12,7 @@ export const LABEL_AT: Record<string, V3> = {
   kulit: [-0.09, 1.2, 0.077],
   bisep: [0.226, 1.29, 0.066],
   femur: [0.108, 0.72, 0.024],
-  ginjal: [0.0943, 1.108, -0.0691],
+  ginjal: [0.0942, 1.096, -0.0693],
   paru: [-0.085, 1.34, 0.06],
   mata: [0.0327, 1.638, 0.0898],
   'tulang-belakang': [0, 1.0603, -0.0369],
@@ -23,7 +23,7 @@ export const LABEL_AT: Record<string, V3> = {
   otak: [0.01, 1.7168, 0.0074],
   diafragma: [0.0159, 1.2034, 0.0523],
   hati: [-0.0824, 1.14, 0.0722],
-  lambung: [0.0847, 1.115, 0.0636],
+  lambung: [0.079, 1.12, 0.0601],
   jantung: [0.03, 1.29, 0.075],
   pankreas: [-0.0268, 1.0737, 0.0181],
   limpa: [0.1339, 1.15, -0.0384],
@@ -48,8 +48,9 @@ export const LABEL_AT: Record<string, V3> = {
   'skapula': [0.11, 1.36, -0.0823],
   'humerus': [0.261, 1.181, -0.022],
   'radius': [0.3142, 1.02, 0.0113],
+  'tulang-tangan': [0.3343, 0.84, 0.0342],
   'ulna': [-0.2807, 1.02, -0.0135],
-  'panggul': [0.107, 0.942, 0.034],
+  'panggul': [0.0976, 0.9892, -0.0082],
   'patela': [0.113, 0.51, 0.03],
   'tibia': [-0.099, 0.35, 0.006],
   'fibula': [0.124, 0.33, -0.0105],
@@ -87,7 +88,7 @@ export const LABEL_AT: Record<string, V3> = {
   'katup-jantung': [0.017, 1.332, 0.054],
   'vena-kava': [-0.021, 1.256, 0.016],
   'paratiroid': [0.0201, 1.486, 0.0259],
-  'adrenal': [0.0577, 1.1647, -0.0658],
+  'adrenal': [0.0582, 1.1527, -0.0655],
   'kelenjar-getah-bening': [0.145, 1.355, 0.006],
   'timus': [0.0085, 1.395, 0.0761],
   'tonsil': [0.0143, 1.572, 0.0345],
@@ -99,7 +100,7 @@ export const LABEL_AT: Record<string, V3> = {
 
 /** Titik cadangan di sisi belakang atau samping, untuk label yang juga perlu terlihat dari arah lain. */
 export const LABEL_ALT: Record<string, V3[]> = {
-  ginjal: [[0.0773, 1.12, -0.0865]],
+  ginjal: [[0.075, 1.105, -0.087]],
   diafragma: [[0.0967, 1.192, 0.002]],
   serviks: [[0.0086, 0.912, -0.0224]],
   'kelenjar-bulbouretral': [[0.012, 0.8534, 0.0027]],
@@ -110,7 +111,7 @@ export const LABEL_ALT: Record<string, V3[]> = {
   limpa: [[0.1242, 1.15, -0.0755]],
   hati: [[-0.0904, 1.14, -0.0347]],
   'vena-kava': [[-0.021, 1.2, -0.0247]],
-  lambung: [[0.0844, 1.13, -0.0022]],
+  lambung: [[0.0698, 1.13, 0.0086]],
 }
 
 export const EXTRA_AT: Record<string, V3> = {

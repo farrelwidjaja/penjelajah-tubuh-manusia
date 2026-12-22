@@ -118,7 +118,7 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
     skin.push(moved(new THREE.SphereGeometry(0.054, 16, 12), L(J.kneeL, s)))
     skin.push(limb(L(J.kneeL, s), L(J.ankleL, s), 0.052, 0.033, 0.012))
   }
-  skin.push(...handFlesh(1, 0.0098), ...footFlesh(1))
+  skin.push(...handFlesh(1, 0.0084), ...footFlesh(1))
   // bibir dan alis, bagian dari kulit wajah
   const mBibir = mat('kulit-bibir', '#b9665c', 'kulit', { organ: 'kulit', roughness: 0.55 })
   const mAlis = mat('kulit-alis', '#4a3226', 'kulit', { organ: 'kulit', roughness: 0.9 })
@@ -150,7 +150,7 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
     muscles.push(limb(L([0.088, 0.93, 0.0], s), L(J.kneeL, s), 0.08, 0.048, 0.012))
     muscles.push(limb(L(J.kneeL, s), L(J.ankleL, s), 0.046, 0.026, 0.016))
   }
-  muscles.push(...handFlesh(0.9, 0.0089), ...footFlesh(0.9))
+  muscles.push(...handFlesh(0.9, 0.0076), ...footFlesh(0.9))
   add('otot', merge([...muscles, lathe([[0.0, 0.84], [0.1, 0.845], [0.148, 0.88], [0.156, 0.93], [0.144, 1.0], [0.132, 1.06], [0.132, 1.12], [0.143, 1.2], [0.156, 1.28], [0.165, 1.35], [0.16, 1.41], [0.12, 1.455], [0.055, 1.475], [0.0, 1.48]], 0.6, 40)]), mOtot, { order: 5 })
   add('otot-p', merge([...muscles, lathe([[0.0, 0.84], [0.106, 0.845], [0.158, 0.88], [0.166, 0.93], [0.154, 1.0], [0.129, 1.06], [0.124, 1.12], [0.136, 1.2], [0.148, 1.28], [0.155, 1.35], [0.152, 1.41], [0.115, 1.455], [0.052, 1.475], [0.0, 1.48]], 0.6, 40)]), mat('otot-p', C.otot, 'otot', { part: 'otot', map: tx.otot, roughness: 0.55, sex: 'p' }), { order: 5 })
 
@@ -175,7 +175,7 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   // otot dada: kipas dari tulang dada ke arah ketiak, menyempit di sisi luar
   add('pektoralis', sides((s) => [slab((u, w) => {
     const yc = 1.352 + 0.02 * u, hh = 0.068 * (1 - 0.62 * u)
-    return onShell(s * (0.06 + 1.0 * u), yc - hh + 2 * hh * w, 0.0012)
+    return onShell(s * (0.1 + 0.96 * u), yc - hh + 2 * hh * w, 0.0012)
   }, (u, w) => 0.0016 + 0.0095 * bump(u, w), 18, 12)]), musc('pektoralis', '#cf5246'), { order: 5 })
   // otot perut: dua jalur di kiri dan kanan garis tengah, dibagi tiga sekat melintang menjadi kotak-kotak
   add('otot-perut', sides((s) => [slab((u, w) => {
@@ -260,6 +260,8 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
     const y = 1.425 - i * 0.022
     const w = widths[i]
     for (const s of [1, -1] as const) {
+      // rusuk melayang (11 dan 12) pendek: berakhir runcing di sisi pinggang, tidak sampai ke depan
+      if (i >= 10) { ribs.push(taperTube([[s * 0.02, y, -0.078], [s * w * 0.72, y - 0.008, -0.088], [s * w * 0.97, y - 0.03, -0.045], [s * w * 0.93, y - 0.046, -0.008]], (t) => 0.0052 - 0.003 * t, 30, 7)); continue }
       const pts: V3[] = [[s * 0.02, y, -0.078], [s * w * 0.72, y - 0.006, -0.09], [s * w, y - 0.03, -0.025], [s * w * 0.9, y - 0.058, 0.045]]
       if (i < 7) pts.push([s * w * 0.55, y - 0.075 - i * 0.004, 0.085], [s * 0.022, y - 0.075 - i * 0.012, 0.098])
       else if (i < 10) pts.push([s * w * 0.6, y - 0.08, 0.08], [s * (0.05 + (i - 7) * 0.01), 1.2 - (i - 7) * 0.006, 0.09])
@@ -268,22 +270,14 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
     }
   }
   // tulang dada: pegangan lebar di atas, badan meramping, ujung pedang di bawah
+  // tulang dada: pegangan (manubrium) lebar bertakik di atas, badan agak melebar di tengah, taju pedang kecil dan tumpul di bawah
   const st = new THREE.Shape()
-  st.moveTo(0, 0.083)
-  st.bezierCurveTo(0.008, 0.083, 0.012, 0.09, 0.024, 0.087)
-  st.lineTo(0.026, 0.068)
-  st.bezierCurveTo(0.02, 0.058, 0.014, 0.05, 0.014, 0.044)
-  st.lineTo(0.017, 0.0)
-  st.lineTo(0.015, -0.06)
-  st.bezierCurveTo(0.012, -0.072, 0.008, -0.076, 0.006, -0.078)
-  st.lineTo(0.0, -0.1)
-  st.lineTo(-0.006, -0.078)
-  st.bezierCurveTo(-0.008, -0.076, -0.012, -0.072, -0.015, -0.06)
-  st.lineTo(-0.017, 0.0)
-  st.lineTo(-0.014, 0.044)
-  st.bezierCurveTo(-0.014, 0.05, -0.02, 0.058, -0.026, 0.068)
-  st.lineTo(-0.024, 0.087)
-  st.bezierCurveTo(-0.012, 0.09, -0.008, 0.083, 0, 0.083)
+  const half: [number, number][] = [[0, 0.077], [0.012, 0.085], [0.025, 0.083], [0.027, 0.066], [0.017, 0.05], [0.017, 0.042], [0.02, 0.0], [0.021, -0.035], [0.014, -0.064], [0.007, -0.07], [0.005, -0.086]]
+  st.moveTo(...half[0])
+  for (const p of half.slice(1)) st.lineTo(p[0], p[1])
+  st.lineTo(-0.005, -0.086)
+  for (const p of half.slice(1, -1).reverse()) st.lineTo(-p[0], p[1])
+  st.lineTo(0, 0.077)
   const sternum = new THREE.ExtrudeGeometry(st, { depth: 0.005, bevelEnabled: true, bevelThickness: 0.0018, bevelSize: 0.0018, bevelSegments: 2, curveSegments: 6 })
   add('rusuk', merge(ribs), mRusuk, { order: 4, anim: 'rusuk', pivot: [0, 1.3, 0] })
   add('sternum', moved(sternum, [0, 1.335, 0.094], [-0.2, 0, 0]), mat('sternum', '#efe3cb', 'tulang', { organ: 'sternum', map: tx.tulang, roughness: 0.45 }), { order: 4, anim: 'rusuk', pivot: [0, 1.3, 0] })
@@ -327,7 +321,9 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   add('tibia', sides((s) => [taperTube([L([0.096, 0.49, 0.004], s), L([0.1, 0.3, -0.005], s), L([0.101, 0.095, -0.012], s)], (t) => 0.012 - 0.003 * t, 16, 10)]), bone('tibia', '#ebdec4'), { order: 4 })
   add('fibula', sides((s) => [taperTube([L([0.122, 0.48, -0.01], s), L([0.123, 0.3, -0.015], s), L([0.122, 0.09, -0.02], s)], () => 0.005, 14, 6)]), bone('fibula', '#e4d7bb'), { order: 4 })
   // tulang kelangkang dan tulang ekor kini menjadi bagian panggul supaya panggul tampil menyatu
-  other.push(...handBone(), ...footBone())
+  other.push(...footBone())
+  // tulang tangan: pergelangan, telapak, dan ruas jari, termasuk ibu jari, bisa dicari dan diklik
+  add('tulang-tangan', merge(handBone()), bone('tulang-tangan', '#ece0c6'), { order: 4 })
   add('tulang-lain', merge(other), mTulang, { order: 4 })
   add('panggul', merge(pelvis(false)), mat('panggul', '#ece0c6', 'tulang', { organ: 'panggul', map: tx.tulang, roughness: 0.5, sex: 'l' }), { order: 4 })
   add('panggul-p', merge(pelvis(true)), mat('panggul-p', '#ece0c6', 'tulang', { organ: 'panggul', map: tx.tulang, roughness: 0.5, sex: 'p' }), { order: 4 })
@@ -562,8 +558,8 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   const mLambung = mat('lambung', C.lambung, 'organ', { organ: 'lambung', roughness: 0.5, map: tO })
   // lambung berbentuk huruf J: kubah (fundus) di kiri atas di bawah diafragma, badan turun, lalu bagian ujung (antrum) naik ke kanan menuju pilorus
   add('lambung', merge([
-    warp(taperTube(STOMACH, (t) => (t < 0.1 ? 0.03 + 0.06 * t : t < 0.42 ? 0.036 : t < 0.8 ? 0.036 - 0.042 * (t - 0.42) : 0.02 - 0.045 * (t - 0.8)), 72, 20), (x, y, z) => [x, y, 0.03 + (z - 0.03) * 0.78]),
-    moved(blob([0.031, 0.032, 0.026]), [STOMACH[0][0], STOMACH[0][1] + 0.004, STOMACH[0][2]]), // kubah lambung (fundus) di bawah kubah kiri diafragma
+    warp(taperTube(STOMACH, (t) => (t < 0.1 ? 0.026 + 0.05 * t : t < 0.42 ? 0.031 : t < 0.8 ? 0.031 - 0.036 * (t - 0.42) : 0.0173 - 0.04 * (t - 0.8)), 72, 20), (x, y, z) => [x, y, 0.03 + (z - 0.03) * 0.78]),
+    moved(blob([0.028, 0.029, 0.024]), [STOMACH[0][0], STOMACH[0][1] + 0.003, STOMACH[0][2]]), // kubah lambung (fundus) di bawah kubah kiri diafragma
   ]), mLambung)
 
   // pankreas: kepala dalam lengkung duodenum, badan dan ekor melintang di belakang lambung menuju limpa
@@ -679,7 +675,11 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   const NAMED: [string, RegExp, 'arteri' | 'vena'][] = [['aorta', /^aorta$/, 'arteri'], ['vena-kava', /^vena-cava$/, 'vena'], ['arteri-karotis', /^karotis-/, 'arteri'], ['arteri-pulmonalis', /^pulmo-a-/, 'vena'], ['vena-porta', /^porta/, 'vena'], ['arteri-femoralis', /^kaki-a-/, 'arteri']]
   const named: Record<string, THREE.BufferGeometry[]> = {}
   for (const p of bloodPaths()) {
-    const g = taperTube(p.pts, () => p.r, Math.max(12, p.pts.length * 8), 8)
+    // pembuluh tungkai dan lengan dibuat lebih ramping dan mengecil ke ujung, supaya tidak tampak seperti tali tebal
+    const big = /^(aorta|vena-cava|pulmo|porta|karotis|jugularis|renalis)/.test(p.id)
+    const limb = /^(lengan|kaki|tibialis|radialis|ulnaris|peroneus|safena|basilika|sefalika|tungkai|jari|profunda|sirkumfleksa)/.test(p.id)
+    const k = big ? 1 : 0.7
+    const g = taperTube(p.pts, (t) => p.r * k * (limb ? 1 - 0.35 * t : 1), Math.max(12, p.pts.length * 8), 8)
     const hit = NAMED.find(([, re]) => re.test(p.id))
     if (hit) (named[hit[0]] ??= []).push(g)
     else (p.kind === 'arteri' ? art : ven).push(g)

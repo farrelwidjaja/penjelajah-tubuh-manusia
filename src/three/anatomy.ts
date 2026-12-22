@@ -17,7 +17,7 @@ export const L = (p: V3, side: 1 | -1): V3 => [p[0] * side, p[1], p[2]]
 /** Pusat bola mata; s = 1 mata kiri. */
 export const EYE = (s: 1 | -1): V3 => [s * 0.0295, 1.638, 0.079]
 /** Tinggi pusat ginjal; ginjal kanan sedikit lebih rendah karena ada hati di atasnya. */
-export const KIDNEY_Y = (s: 1 | -1) => (s === 1 ? 1.108 : 1.094)
+export const KIDNEY_Y = (s: 1 | -1) => (s === 1 ? 1.096 : 1.082)
 
 export const SPINE: V3[] = [
   [0, 1.575, -0.022], [0, 1.5, -0.03], [0, 1.43, -0.055], [0, 1.33, -0.078], [0, 1.22, -0.08],
@@ -243,7 +243,7 @@ export const REFLEX_BACK: V3[] = armNerve(-1).slice(0, 6)
 // ---------- saluran cerna ----------
 export const ESOPHAGUS: V3[] = [[0, 1.585, 0.06], [0, 1.565, 0.015], [0, 1.52, -0.012], [0, 1.42, -0.03], [0.005, 1.3, -0.035], [0.02, 1.21, -0.02], [0.04, 1.178, -0.004], [0.052, 1.168, 0.006]]
 /** Lambung bentuk J: fundus, badan, antrum, pilorus. */
-export const STOMACH: V3[] = [[0.07, 1.17, 0.002], [0.088, 1.148, 0.02], [0.086, 1.118, 0.034], [0.066, 1.094, 0.043], [0.036, 1.081, 0.047], [0.008, 1.085, 0.042], [-0.014, 1.098, 0.032]]
+export const STOMACH: V3[] = [[0.068, 1.172, 0.004], [0.084, 1.152, 0.021], [0.082, 1.126, 0.034], [0.064, 1.104, 0.042], [0.037, 1.092, 0.046], [0.011, 1.095, 0.041], [-0.012, 1.106, 0.031]]
 /** Duodenum melengkung seperti huruf C mengelilingi kepala pankreas. */
 export const DUODENUM: V3[] = [[-0.014, 1.098, 0.032], [-0.034, 1.092, 0.022], [-0.048, 1.072, 0.012], [-0.046, 1.045, 0.01], [-0.026, 1.034, 0.012], [0.0, 1.036, 0.012], [0.02, 1.046, 0.014]]
 

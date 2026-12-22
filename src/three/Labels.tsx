@@ -92,7 +92,8 @@ export function LabelTracker() {
   useFrame(() => {
     const s = useStore.getState()
     const now = performance.now()
-    if (!s.labels) { for (const l of LABELS) hideEl(labelEls[l.id]); return }
+    // label baru boleh tampil setelah model selesai dimuat
+    if (!s.labels || !s.ready) { for (const l of LABELS) hideEl(labelEls[l.id]); return }
     if (now - blockers.at > 300) {
       blockers.at = now
       blockers.boxes = Array.from(document.querySelectorAll<HTMLElement>('[data-block]')).filter((el) => el.offsetParent !== null).map((el) => {

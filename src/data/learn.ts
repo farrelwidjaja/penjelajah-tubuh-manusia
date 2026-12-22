@@ -18,7 +18,7 @@ export const SYSTEMS: SystemInfo[] = [
   {
     id: 'rangka', nama: 'Rangka',
     ringkas: 'Kerangka tubuh dari 206 tulang pada orang dewasa. Menopang tubuh, melindungi organ, menjadi tempat menempel otot, dan sumsumnya membuat sel darah.',
-    organ: ['tengkorak', 'tulang-belakang', 'ruas-leher', 'ruas-dada', 'ruas-pinggang', 'rusuk', 'sternum', 'klavikula', 'skapula', 'humerus', 'radius', 'ulna', 'panggul', 'femur', 'patela', 'tibia', 'fibula'], lapisan: ['tulang'], bagian: ['tulang'],
+    organ: ['tengkorak', 'tulang-belakang', 'ruas-leher', 'ruas-dada', 'ruas-pinggang', 'rusuk', 'sternum', 'klavikula', 'skapula', 'humerus', 'radius', 'ulna', 'tulang-tangan', 'panggul', 'femur', 'patela', 'tibia', 'fibula'], lapisan: ['tulang'], bagian: ['tulang'],
   },
   {
     id: 'otot', nama: 'Otot',
