@@ -140,7 +140,7 @@ export function LayerControls() {
         <span className="track" aria-hidden="true" />
         <span><IXray size={18} /> Mode tembus pandang (X-ray)</span>
       </label>
-      {system && <p className="small layer-note">Sistem {SYSTEM_MAP[system].nama.toLowerCase()} disorot, bagian lain diredupkan.</p>}
+      {system && <p className="small layer-note">{`Sistem ${SYSTEM_MAP[system].nama.toLowerCase()} disorot, bagian lain diredupkan.`}</p>}
     </div>
   )
 }

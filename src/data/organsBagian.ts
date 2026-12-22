@@ -84,7 +84,7 @@ export const PEMBULUH: Organ[] = [
     masalah: 'Sesak napas yang datang tiba-tiba disertai nyeri dada, apalagi setelah lama berbaring atau perjalanan jauh, bisa menandakan sumbatan di arteri paru dan perlu segera ditangani.',
     jaga: 'Bergerak secara teratur, minum cukup, dan gerakkan kaki saat perjalanan jauh.',
     unik: 'Nama arteri dan vena ditentukan oleh arah aliran, bukan isi oksigennya. Arteri pulmonalis tetap disebut arteri karena alirannya menjauhi jantung.',
-    pusat: [0.03, 1.34, 0.03], arah: [0.4, 0.15, 1], ukuran: 0.07,
+    pusat: [0.02, 1.35, 0.04], arah: [0.25, 0.1, 1], ukuran: 0.08,
   }),
   B('vena-porta', 'Vena porta', {
     layer: 'pembuluh', systems: ['peredaran', 'pencernaan'], alias: ['vena portal', 'vena hati', 'porta hepatika'],
@@ -104,7 +104,7 @@ export const PEMBULUH: Organ[] = [
     masalah: 'Pada penyakit hati berat, tekanan di vena porta bisa naik. Perut yang membesar berisi cairan atau muntah darah perlu segera ditangani.',
     jaga: 'Batasi alkohol, lakukan vaksin hepatitis B, dan jaga berat badan supaya hati tetap sehat.',
     unik: 'Karena lewat hati dulu, sebagian obat yang diminum sudah diolah hati sebelum sempat beredar ke seluruh tubuh.',
-    pusat: [-0.01, 1.07, 0.02], arah: [0.3, 0.1, 1], ukuran: 0.06,
+    pusat: [-0.018, 1.1, 0.01], arah: [0.3, 0.1, 1], ukuran: 0.06,
   }),
   B('arteri-femoralis', 'Arteri femoralis', {
     layer: 'pembuluh', systems: ['peredaran'], alias: ['arteri paha', 'femoral'],
@@ -494,6 +494,26 @@ export const BAGIAN_JANTUNG_OTAK: Organ[] = [
     unik: 'Benda yang tidak sengaja terhirup lebih sering masuk ke bronkus kanan karena posisinya lebih tegak.',
     pusat: [0.0, 1.35, 0.01], arah: [0.3, 0.1, 1], ukuran: 0.08,
   }),
+  B('kolon-sigmoid', 'Kolon sigmoid', {
+    induk: 'usus-besar', layer: 'organ', systems: ['pencernaan'], alias: ['sigmoid', 'kolon sigmoid', 'usus sigmoid', 'sigmoid colon'],
+    fungsi: 'Bagian akhir usus besar yang berkelok seperti huruf S di panggul kiri bawah. Di sini tinja disimpan sebentar sebelum turun ke rektum.',
+    analogi: 'Seperti ruang tunggu terakhir sebelum pintu keluar.',
+    cara: [
+      'Sisa makanan yang sudah dikeringkan sampai dari kolon turun di sisi kiri perut.',
+      'Dinding ototnya meremas dan menahan tinja sampai cukup banyak.',
+      'Saat siap, tinja didorong ke rektum dan muncul rasa ingin buang air besar.',
+    ],
+    bagian: ['Sambungan dengan kolon turun', 'Lengkung berbentuk S', 'Sambungan dengan rektum'],
+    angka: [
+      { label: 'Panjang', nilai: 'sekitar 35 sampai 40 cm' },
+      { label: 'Letak', nilai: 'panggul kiri bawah' },
+      { label: 'Bentuk', nilai: 'berkelok seperti huruf S' },
+    ],
+    masalah: 'Darah dalam tinja, perubahan kebiasaan buang air besar yang menetap, atau nyeri perut kiri bawah dengan demam perlu diperiksakan.',
+    jaga: 'Makan cukup serat, minum air, dan jangan menahan buang air besar terlalu lama.',
+    unik: 'Bentuk S-nya membuat dokter perlu memutar alat teropong usus dengan hati-hati saat pemeriksaan.',
+    pusat: [0.055, 0.925, 0.03], arah: [0.35, 0.1, 1], ukuran: 0.06,
+  }),
 ]
 
 export const KELENJAR_INDRA: Organ[] = [
@@ -655,7 +675,7 @@ export const KELENJAR_INDRA: Organ[] = [
     masalah: 'Sakit menelan yang berat sampai sulit membuka mulut, suara seperti menahan sesuatu, atau air liur menetes perlu segera diperiksakan.',
     jaga: 'Cuci tangan dan jaga kebersihan mulut. Radang tenggorokan akibat bakteri perlu diobati sampai tuntas.',
     unik: 'Tonsil bisa diangkat bila sering meradang, dan tubuh tetap punya banyak pertahanan lain.',
-    pusat: [0, 1.572, 0.03], arah: [0.5, 0.1, 1], ukuran: 0.03,
+    pusat: [0.012, 1.587, 0.028], arah: [0.5, 0.1, 1], ukuran: 0.035,
   }),
   B('telinga', 'Telinga', {
     layer: 'organ', systems: ['indra'], alias: ['telinga dalam', 'koklea', 'rumah siput', 'pendengaran', 'keseimbangan'],

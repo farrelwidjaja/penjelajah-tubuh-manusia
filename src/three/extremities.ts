@@ -25,7 +25,7 @@ export const handPoint = (p: V3): V3 => {
 const toWorld = (g: THREE.BufferGeometry) => { g.applyMatrix4(handBasis()); return g }
 
 /** Jari: x pangkal, y pangkal, panjang. Urutan telunjuk, tengah, manis, kelingking. */
-export const FINGERS: [number, number, number][] = [[0.0245, -0.092, 0.054], [0.0083, -0.096, 0.06], [-0.0083, -0.094, 0.056], [-0.0235, -0.088, 0.045]]
+export const FINGERS: [number, number, number][] = [[0.0245, -0.092, 0.048], [0.0083, -0.096, 0.053], [-0.0083, -0.094, 0.05], [-0.0235, -0.088, 0.04]]
 const fingerPts = (f: [number, number, number]): V3[] => {
   const [x, yb, len] = f
   // jari sedikit merenggang ke ujung (seperti kipas) dan menekuk alami ke arah telapak, sehingga tiap jari terpisah
@@ -57,8 +57,9 @@ export function handFlesh(k: number, r: number): THREE.BufferGeometry[] {
 }
 
 /** Tulang tangan: pergelangan, lima tulang telapak, dan ruas-ruas jari. */
-export function handBone(): THREE.BufferGeometry[] {
+export function handBone(which: 'tangan' | 'ibu-jari' = 'tangan'): THREE.BufferGeometry[] {
   const g: THREE.BufferGeometry[] = []
+  const t: THREE.BufferGeometry[] = []
   // delapan tulang pergelangan (karpal) dalam dua baris
   for (const [x, y, rx, ry] of [[0.017, -0.008, 0.0062, 0.0055], [0.006, -0.007, 0.0055, 0.005], [-0.005, -0.007, 0.005, 0.0048], [-0.0145, -0.009, 0.004, 0.004], [0.02, -0.021, 0.006, 0.0055], [0.009, -0.022, 0.005, 0.0055], [-0.002, -0.022, 0.0058, 0.0065], [-0.014, -0.021, 0.0058, 0.006]] as const) {
     g.push(moved(blob([rx, ry, 0.0048]), [x, y, 0]))
@@ -68,31 +69,31 @@ export function handBone(): THREE.BufferGeometry[] {
   FINGERS.forEach((f, i) => {
     const [x, yb] = f
     const [mx, my] = MC[i]
-    g.push(taperTube([[mx, my, 0], [(mx + x) / 2, (my + yb) / 2, 0.0005], [x, yb + 0.004, 0.0015]], (t) => 0.0034 - 0.0008 * Math.sin(Math.PI * t), 12, 8))
+    g.push(taperTube([[mx, my, 0], [(mx + x) / 2, (my + yb) / 2, 0.0005], [x, yb + 0.004, 0.0015]], (t) => 0.0041 - 0.0009 * Math.sin(Math.PI * t), 12, 8))
     g.push(moved(new THREE.SphereGeometry(0.0046, 10, 8), [x, yb + 0.002, 0.002]))
   })
   for (const f of FINGERS) {
     const curve = along(fingerPts(f))
     for (const [a, b] of [[0.05, 0.4], [0.45, 0.72], [0.77, 1]]) {
       const pa = curve(a), pb = curve(b)
-      g.push(taperTube([[pa.x, pa.y, pa.z], [pb.x, pb.y, pb.z]], () => 0.0029 - 0.0006 * a, 6, 8))
-      g.push(moved(new THREE.SphereGeometry(0.0035 - 0.0007 * a, 8, 6), [pb.x, pb.y, pb.z]))
+      g.push(taperTube([[pa.x, pa.y, pa.z], [pb.x, pb.y, pb.z]], () => 0.0034 - 0.0007 * a, 6, 8))
+      g.push(moved(new THREE.SphereGeometry(0.004 - 0.0008 * a, 8, 6), [pb.x, pb.y, pb.z]))
     }
   }
   const tc = along(THUMB)
-  g.push(taperTube([[0.019, -0.027, 0.002], [THUMB[0][0], THUMB[0][1], THUMB[0][2]], [tc(0.3).x, tc(0.3).y, tc(0.3).z]], (t) => 0.0038 - 0.0006 * Math.sin(Math.PI * t), 10, 8)) // metakarpal ibu jari
-  g.push(moved(new THREE.SphereGeometry(0.0043, 10, 8), [tc(0.3).x, tc(0.3).y, tc(0.3).z]))
+  t.push(taperTube([[0.019, -0.027, 0.002], [THUMB[0][0], THUMB[0][1], THUMB[0][2]], [tc(0.3).x, tc(0.3).y, tc(0.3).z]], (t) => 0.0038 - 0.0006 * Math.sin(Math.PI * t), 10, 8)) // metakarpal ibu jari
+  t.push(moved(new THREE.SphereGeometry(0.0043, 10, 8), [tc(0.3).x, tc(0.3).y, tc(0.3).z]))
   for (const [a, b] of [[0.35, 0.66], [0.7, 1]]) {
     const pa = tc(a), pb = tc(b)
-    g.push(taperTube([[pa.x, pa.y, pa.z], [pb.x, pb.y, pb.z]], () => 0.0033, 6, 8))
-    g.push(moved(new THREE.SphereGeometry(0.0038, 8, 6), [pb.x, pb.y, pb.z]))
+    t.push(taperTube([[pa.x, pa.y, pa.z], [pb.x, pb.y, pb.z]], () => 0.0033, 6, 8))
+    t.push(moved(new THREE.SphereGeometry(0.0038, 8, 6), [pb.x, pb.y, pb.z]))
   }
-  return both(g.map(toWorld))
+  return both((which === 'ibu-jari' ? t : g).map(toWorld))
 }
 
 // ---------- kaki ----------
 /** Jari kaki: x pangkal, z pangkal, panjang, jari-jari. Ibu jari di sisi dalam. */
-export const TOES: [number, number, number, number][] = [[0.088, 0.128, 0.05, 0.0112], [0.102, 0.122, 0.038, 0.0084], [0.113, 0.116, 0.034, 0.0079], [0.122, 0.108, 0.03, 0.0073], [0.13, 0.098, 0.026, 0.0068]]
+export const TOES: [number, number, number, number][] = [[0.089, 0.128, 0.044, 0.0112], [0.102, 0.122, 0.031, 0.0084], [0.112, 0.116, 0.027, 0.0079], [0.12, 0.108, 0.024, 0.0073], [0.127, 0.098, 0.021, 0.0068]]
 
 export function footFlesh(k: number): THREE.BufferGeometry[] {
   const g: THREE.BufferGeometry[] = []
@@ -123,7 +124,7 @@ export function footBone(): THREE.BufferGeometry[] {
   g.push(moved(blob([0.021, 0.014, 0.026]), [0.102, 0.076, -0.008])) // talus, menyambung ke tulang kering
   g.push(moved(new THREE.SphereGeometry(0.0085, 10, 8), [0.087, 0.088, -0.01])) // mata kaki dalam
   g.push(moved(new THREE.SphereGeometry(0.0075, 10, 8), [0.123, 0.082, -0.02])) // mata kaki luar
-  g.push(moved(blob([0.016, 0.02, 0.03]), [0.105, 0.046, -0.03], [0.35, 0, 0])) // tulang tumit
+  g.push(moved(blob([0.018, 0.023, 0.031]), [0.105, 0.036, -0.03], [0.3, 0, 0])) // tulang tumit, menapak tanah
   g.push(moved(blob([0.03, 0.013, 0.026]), [0.105, 0.054, 0.03])) // tulang pangkal kaki
   for (let i = 0; i < 5; i++) {
     const [x, z, len, r] = TOES[i]
@@ -147,14 +148,15 @@ export const FEMUR_HEAD: V3 = [0.082, 0.905, 0.004]
 /** fem: panggul perempuan lebih lebar dan lebih landai, rongganya lebih bulat, dan lengkung kemaluannya lebih lebar. */
 export function pelvis(fem = false): THREE.BufferGeometry[] {
   const g: THREE.BufferGeometry[] = []
-  const w = fem ? 1.09 : 1
-  const crest = along(([[0.042, 1.002, -0.074], [0.085, 1.03, -0.058], [0.122, 1.02, -0.02], [0.128, 0.99, 0.018], [0.118, 0.962, 0.042]] as V3[]).map(([x, y, z]) => [x * w, fem ? y - 0.01 : y, z] as V3))
+  const w = fem ? 1.03 : 0.95
+  // sayap dibuat sedikit lebih sempit dan rendah, dengan tepi depan lebih melengkung ke belakang, supaya dari sudut miring kedua sisi tampak seimbang
+  const crest = along(([[0.042, 1.0, -0.074], [0.084, 1.022, -0.06], [0.12, 1.012, -0.024], [0.126, 0.985, 0.012], [0.112, 0.958, 0.036]] as V3[]).map(([x, y, z]) => [0.042 + (x - 0.042) * w, fem ? y - 0.01 : y, z] as V3))
   const base = along([[0.04, 0.952, -0.064], [0.056, 0.93, -0.046], [0.068, 0.922, -0.02], [0.074, 0.922, 0.008], [0.098, 0.94, 0.036]])
   const inward = new THREE.Vector3(-1, 0, 0.3).normalize()
   // sayap tulang usus: cekung ke dalam (fossa iliaka), menebal di tepi dan di dekat mangkuk sendi
   g.push(slab((u, v) => {
     const p = base(u).lerp(crest(u), v)
-    return p.addScaledVector(inward, 0.014 * Math.sin(Math.PI * Math.min(1, v * 1.1)) * Math.sin(Math.PI * u))
+    return p.addScaledVector(inward, 0.019 * Math.sin(Math.PI * Math.min(1, v * 1.1)) * Math.sin(Math.PI * u))
   }, (u, v) => 0.006 + 0.007 * Math.max(0, 1 - v * 2.5) + 0.004 * v ** 6 + 0.003 * (1 - u) ** 2, 28, 14))
   g.push(taperTube([0, 0.2, 0.4, 0.6, 0.8, 1].map((t) => { const p = crest(t); return [p.x, p.y, p.z] as V3 }), (t) => 0.0055 + 0.0015 * Math.sin(Math.PI * t), 36, 8)) // tepi atas (krista iliaka)
   // badan tulang di sekitar mangkuk sendi, menyatu dengan dasar sayap, cincin obturator, dan tulang duduk

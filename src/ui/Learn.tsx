@@ -207,7 +207,7 @@ export function SettingsSheet() {
         <label className="switch">
           <input type="checkbox" checked={s.sound} onChange={(e) => { s.setSettings({ sound: e.target.checked }); setSound(e.target.checked) }} />
           <span className="track" aria-hidden="true" />
-          <span>Dengung lembut dan detak jantung {s.sound ? '(menyala)' : '(mati)'}</span>
+          <span>{`Dengung lembut dan detak jantung ${s.sound ? '(menyala)' : '(mati)'}`}</span>
         </label>
       </section>
       <section>

@@ -127,7 +127,8 @@ export function Body() {
       // sistem saraf: tulang belakang dan panggul tampil samar supaya sumsum tulang belakang terbaca berada di dalam salurannya
       if (target === 0 && s.system === 'saraf' && GHOST_SPINE.has(d.key) && !(d.sex && d.sex !== s.sex)) { target = 0.3; dimmed = true }
       // sumsum tulang belakang dipilih: ruas tulang belakang dan panggul tampil tembus pandang di sekelilingnya
-      if (target > 0.3 && s.selected === 'sumsum-tulang-belakang' && GHOST_SPINE.has(d.key)) { target = 0.3; dimmed = true }
+      // cukup pekat (0,5) supaya dari depan sumsum terbaca di belakang badan ruas, di dalam salurannya, bukan di depannya
+      if (target > 0.5 && s.selected === 'sumsum-tulang-belakang' && GHOST_SPINE.has(d.key)) { target = d.key === 'panggul' || d.key === 'panggul-p' ? 0.3 : 0.5; dimmed = true }
       if (target > 0.12 && s.selected === 'sumsum-tulang-belakang' && d.layer === 'tulang' && !GHOST_SPINE.has(d.key)) { target = 0.12; dimmed = true }
       if (target > 0.3 && camZ > 0.3 && BACK_NERVE.has(d.key) && !(focus && (d.organ === focus || partOf(d.organ, focus)))) { target = 0.3 }
       if (focusOcc.has(m) && target > 0) { target = Math.min(target, 0.16); dimmed = true }

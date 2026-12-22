@@ -357,7 +357,7 @@ const raw: Organ[] = [
   {
     id: 'usus-besar',
     nama: 'Usus besar',
-    alias: ['kolon', 'colon', 'large intestine', 'usus buntu', 'sigmoid', 'kolon sigmoid', 'rektum', 'sekum', 'kolon transversum'],
+    alias: ['kolon', 'colon', 'large intestine', 'usus buntu', 'rektum', 'sekum', 'kolon transversum'],
     layer: 'organ',
     systems: ['pencernaan'],
     fungsi: 'Menyerap air dan garam dari sisa makanan, lalu membentuk dan menyimpan tinja.',

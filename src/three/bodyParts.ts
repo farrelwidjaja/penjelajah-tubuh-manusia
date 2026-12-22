@@ -1,7 +1,7 @@
 // Seluruh bagian model tubuh dibuat di sini sebagai daftar mesh.
 import * as THREE from 'three'
 import { taperTube, blob, limb, lathe, merge, moved, splitBy, warp, slab, type V3, rng } from './geo.ts'
-import { J, L, SPINE, EYE, KIDNEY_Y, LYMPH_PATHS, LYMPH_NODES, bloodPaths, nervePaths, ESOPHAGUS, STOMACH, DUODENUM, smallIntestine, LARGE_INTESTINE } from './anatomy.ts'
+import { J, L, SPINE, EYE, KIDNEY_Y, LYMPH_PATHS, LYMPH_NODES, bloodPaths, nervePaths, ESOPHAGUS, STOMACH, DUODENUM, smallIntestine, COLON, SIGMOID, RECTUM, SPINAL_CORD } from './anatomy.ts'
 import { mat, textures } from './materials.ts'
 import { handFlesh, handBone, footFlesh, footBone, pelvis, FEMUR_HEAD } from './extremities.ts'
 
@@ -209,7 +209,13 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   const skull: THREE.BufferGeometry[] = []
   skull.push(moved(blob([0.072, 0.078, 0.09], (n) => (n.y < -0.3 && n.z < 0.3 ? -0.015 : 0)), [0, 1.668, -0.002]))
   skull.push(moved(blob([0.056, 0.048, 0.042], (n) => (n.y < -0.2 ? -0.01 * Math.abs(n.x) : 0)), [0, 1.61, 0.045]))
-  skull.push(taperTube([[0.052, 1.6, -0.005], [0.05, 1.57, 0.03], [0.03, 1.555, 0.07], [0, 1.552, 0.082], [-0.03, 1.555, 0.07], [-0.05, 1.57, 0.03], [-0.052, 1.6, -0.005]], (t) => 0.01 + 0.004 * Math.sin(Math.PI * t), 30, 10))
+  // rahang bawah: cabang tegak naik sampai sendi rahang di depan liang telinga, sudut rahang, lalu badan rahang ke dagu yang memeluk gigi bawah
+  {
+    const half: V3[] = [[0.0555, 1.633, -0.007], [0.0545, 1.602, -0.006], [0.0515, 1.572, 0.0], [0.044, 1.563, 0.036], [0.028, 1.5595, 0.065], [0, 1.5575, 0.079]]
+    const jaw: V3[] = [...half, ...half.slice(0, -1).reverse().map(([x, y, z]) => [-x, y, z] as V3)]
+    skull.push(taperTube(jaw, (t) => 0.0065 + 0.0035 * Math.sin(Math.PI * t), 40, 10))
+    for (const sx of [1, -1]) skull.push(moved(blob([0.0055, 0.0045, 0.0065]), [sx * 0.0555, 1.634, -0.007]))
+  }
   for (const s of [1, -1] as const) skull.push(moved(blob([0.01, 0.007, 0.024]), [s * 0.062, 1.622, 0.022], [0, s * 0.25, 0]))
   // pelana tulang (sella turcica) di dasar tengkorak, tempat kelenjar hipofisis duduk
   skull.push(moved(blob([0.0125, 0.0055, 0.0115], (n) => (n.y > 0.1 && Math.abs(n.x) < 0.75 && Math.abs(n.z) < 0.75 ? -0.0042 * (1 - Math.max(Math.abs(n.x), Math.abs(n.z)) / 0.75) : 0), 24, 16), [0, 1.6255, 0.011]))
@@ -220,6 +226,7 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   add('tengkorak-rongga', merge(holes), mRongga, { order: 4 })
   const teeth: THREE.BufferGeometry[] = []
   for (let i = 0; i < 10; i++) { const a = -0.9 + (i / 9) * 1.8; teeth.push(moved(new THREE.BoxGeometry(0.007, 0.01, 0.006), [Math.sin(a) * 0.038, 1.582, 0.04 + Math.cos(a) * 0.04], [0, a, 0])) }
+  for (let i = 0; i < 10; i++) { const a = -0.88 + (i / 9) * 1.76; teeth.push(moved(new THREE.BoxGeometry(0.0065, 0.009, 0.0055), [Math.sin(a) * 0.036, 1.5715, 0.039 + Math.cos(a) * 0.038], [0, a, 0])) }
   add('gigi', merge(teeth), mTengkorak)
 
   // tulang belakang
@@ -238,13 +245,34 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
     body.applyQuaternion(q); body.translate(p.x, p.y, p.z)
     const grp = vertGroups[i < 7 ? 0 : i < 19 ? 1 : 2]
     grp.push(body)
+    // bantalan (diskus) di bawah tiap badan ruas, supaya dari depan tidak ada celah tempat sumsum terlihat
+    if (i < N - 1) {
+      const pd = spineCurve.getPointAt(((i + 1) / N) * 0.985)
+      const disc = new THREE.CylinderGeometry(r * 0.94, r * 0.94, 0.42 * (0.58 / N), 14)
+      disc.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), spineCurve.getTangentAt(((i + 1) / N) * 0.985))); disc.translate(pd.x, pd.y, pd.z)
+      grp.push(disc)
+    }
+    // lengkung ruas (pedikel dan lamina) yang melingkari saluran sumsum di belakang badan ruas
+    const cr = i < 7 ? 0.0085 : i < 19 ? 0.0078 : 0.0092
+    let cz = p.z - r - cr - 0.0006
+    for (let k = 0; k < SPINAL_CORD.length - 1; k++) {
+      const a = SPINAL_CORD[k], b = SPINAL_CORD[k + 1]
+      if (p.y <= a[1] && p.y >= b[1]) { cz = a[2] + ((p.y - a[1]) / (b[1] - a[1])) * (b[2] - a[2]); break }
+    }
+    const ring = new THREE.TorusGeometry(cr + 0.0016, 0.0022, 6, 18)
+    ring.rotateX(Math.PI / 2); ring.applyQuaternion(q); ring.translate(p.x, p.y, cz)
+    grp.push(ring)
     const spin = new THREE.BoxGeometry(0.008, 0.008, 0.026)
     spin.rotateX(i < 7 ? 0.1 : i < 19 ? 0.6 : 0.2)
-    spin.translate(p.x, p.y - 0.004, p.z - r - 0.012)
+    spin.translate(p.x, p.y - 0.004, cz - cr - 0.011)
     grp.push(spin)
-    const trans = new THREE.BoxGeometry(0.05 * (i < 19 ? 0.8 : 1), 0.006, 0.008)
-    trans.translate(p.x, p.y, p.z - r - 0.004)
-    grp.push(trans)
+    // taju melintang kiri dan kanan keluar dari sisi lengkung, tidak melintang di depan saluran
+    const tl = 0.025 * (i < 19 ? 0.8 : 1) - cr * 0.5
+    for (const sx of [1, -1]) {
+      const trans = new THREE.BoxGeometry(tl, 0.006, 0.008)
+      trans.translate(p.x + sx * (cr + 0.0016 + tl / 2), p.y, cz)
+      grp.push(trans)
+    }
   }
   void vert; void mSpine
   // tiga kelompok ruas: leher (7), dada (12), pinggang (5)
@@ -263,7 +291,7 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
       // rusuk melayang (11 dan 12) pendek: berakhir runcing di sisi pinggang, tidak sampai ke depan
       if (i >= 10) { ribs.push(taperTube([[s * 0.02, y, -0.078], [s * w * 0.72, y - 0.008, -0.088], [s * w * 0.97, y - 0.03, -0.045], [s * w * 0.93, y - 0.046, -0.008]], (t) => 0.0052 - 0.003 * t, 30, 7)); continue }
       const pts: V3[] = [[s * 0.02, y, -0.078], [s * w * 0.72, y - 0.006, -0.09], [s * w, y - 0.03, -0.025], [s * w * 0.9, y - 0.058, 0.045]]
-      if (i < 7) pts.push([s * w * 0.55, y - 0.075 - i * 0.004, 0.085], [s * 0.022, y - 0.075 - i * 0.012, 0.098])
+      if (i < 7) pts.push([s * w * 0.55, y - 0.075 - i * 0.004, 0.085], [s * 0.0155, y - 0.075 - i * 0.012, 0.098])
       else if (i < 10) pts.push([s * w * 0.6, y - 0.08, 0.08], [s * (0.05 + (i - 7) * 0.01), 1.2 - (i - 7) * 0.006, 0.09])
       else pts.push([s * w * 0.8, y - 0.07, 0.07])
       ribs.push(taperTube(pts, (t) => 0.0055 - 0.0015 * t, 36, 7))
@@ -272,13 +300,13 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   // tulang dada: pegangan lebar di atas, badan meramping, ujung pedang di bawah
   // tulang dada: pegangan (manubrium) lebar bertakik di atas, badan agak melebar di tengah, taju pedang kecil dan tumpul di bawah
   const st = new THREE.Shape()
-  const half: [number, number][] = [[0, 0.077], [0.012, 0.085], [0.025, 0.083], [0.027, 0.066], [0.017, 0.05], [0.017, 0.042], [0.02, 0.0], [0.021, -0.035], [0.014, -0.064], [0.007, -0.07], [0.005, -0.086]]
+  const half: [number, number][] = ([[0, 0.077], [0.012, 0.085], [0.025, 0.083], [0.027, 0.066], [0.017, 0.05], [0.017, 0.042], [0.02, 0.0], [0.021, -0.035], [0.014, -0.064], [0.007, -0.07], [0.005, -0.086]] as [number, number][]).map(([x, y]) => [x * 0.7, y * 0.92])
   st.moveTo(...half[0])
   for (const p of half.slice(1)) st.lineTo(p[0], p[1])
-  st.lineTo(-0.005, -0.086)
+  st.lineTo(-0.0035, -0.086 * 0.92)
   for (const p of half.slice(1, -1).reverse()) st.lineTo(-p[0], p[1])
-  st.lineTo(0, 0.077)
-  const sternum = new THREE.ExtrudeGeometry(st, { depth: 0.005, bevelEnabled: true, bevelThickness: 0.0018, bevelSize: 0.0018, bevelSegments: 2, curveSegments: 6 })
+  st.lineTo(0, 0.077 * 0.92)
+  const sternum = new THREE.ExtrudeGeometry(st, { depth: 0.0065, bevelEnabled: true, bevelThickness: 0.0018, bevelSize: 0.0018, bevelSegments: 2, curveSegments: 6 })
   add('rusuk', merge(ribs), mRusuk, { order: 4, anim: 'rusuk', pivot: [0, 1.3, 0] })
   add('sternum', moved(sternum, [0, 1.335, 0.094], [-0.2, 0, 0]), mat('sternum', '#efe3cb', 'tulang', { organ: 'sternum', map: tx.tulang, roughness: 0.45 }), { order: 4, anim: 'rusuk', pivot: [0, 1.3, 0] })
 
@@ -324,6 +352,7 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   other.push(...footBone())
   // tulang tangan: pergelangan, telapak, dan ruas jari, termasuk ibu jari, bisa dicari dan diklik
   add('tulang-tangan', merge(handBone()), bone('tulang-tangan', '#ece0c6'), { order: 4 })
+  add('ibu-jari', merge(handBone('ibu-jari')), bone('ibu-jari', '#ece0c6'), { order: 4 })
   add('tulang-lain', merge(other), mTulang, { order: 4 })
   add('panggul', merge(pelvis(false)), mat('panggul', '#ece0c6', 'tulang', { organ: 'panggul', map: tx.tulang, roughness: 0.5, sex: 'l' }), { order: 4 })
   add('panggul-p', merge(pelvis(true)), mat('panggul-p', '#ece0c6', 'tulang', { organ: 'panggul', map: tx.tulang, roughness: 0.5, sex: 'p' }), { order: 4 })
@@ -391,6 +420,14 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   add('otak-saraf', brain(0.0012, 32, 24) as THREE.BufferGeometry, mat('otak-saraf', '#f2c94c', 'saraf', { organ: 'otak', roughness: 0.5, emissive: '#3a2a00', alphaMul: 0.92 }), { order: 1 })
   // kelenjar hipofisis duduk tepat di bawah hipotalamus dengan tangkai pendek
   add('hipofisis', merge([moved(blob([0.0062, 0.0052, 0.0058]), [0, 1.6335, 0.012]), taperTube([[0, 1.645, 0.009], [0, 1.6405, 0.0105], [0, 1.637, 0.0115]], () => 0.0017, 6, 8)]), mat('hipofisis', '#d98c5f', 'organ', { organ: 'hipofisis', roughness: 0.5 }))
+  // sela tursika: lekuk berbentuk pelana di tulang baji tempat hipofisis duduk, dengan dinding belakang (dorsum sela) yang lebih tinggi
+  {
+    const cup = moved(new THREE.SphereGeometry(0.0084, 20, 10, 0, Math.PI * 2, Math.PI / 2 + 0.35, Math.PI / 2 - 0.35), [0, 1.6345, 0.012])
+    const floor = moved(blob([0.0125, 0.0048, 0.0105], (n) => (n.y > 0.5 ? -0.002 : 0)), [0, 1.6248, 0.012])
+    const dorsum = moved(blob([0.0065, 0.0058, 0.0018]), [0, 1.6352, 0.0042], [-0.15, 0, 0])
+    const tuber = moved(blob([0.006, 0.0022, 0.0016]), [0, 1.6315, 0.0205])
+    add('sela-tursika', merge([cup, floor, dorsum, tuber]), mat('sela-tursika', '#e6d9bd', 'organ', { organ: 'hipofisis', roughness: 0.6, side: THREE.DoubleSide }))
+  }
   // hipotalamus di dasar otak, di atas hipofisis; kelenjar pineal kecil di tengah otak bagian belakang
   add('hipotalamus', moved(blob([0.0085, 0.0055, 0.0075]), [0, 1.6475, 0.006]), mat('hipotalamus', '#d4878a', 'organ', { organ: 'hipotalamus', roughness: 0.5 }))
   add('pineal', moved(blob([0.0036, 0.0032, 0.0048], (n) => 0.0004 * Math.sin(n.z * 18)), [0, 1.674, -0.03], [-0.4, 0, 0]), mat('pineal', '#c9875e', 'organ', { organ: 'pineal', roughness: 0.5 }))
@@ -399,14 +436,19 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   const mMata = mat('mata', C.mataPutih, 'organ', { organ: 'mata', roughness: 0.25 })
   const mIris = mat('mata-iris', C.iris, 'organ', { organ: 'mata', roughness: 0.3 })
   const mPupil = mat('mata-pupil', C.pupil, 'organ', { organ: 'mata', roughness: 0.2 })
-  const eyes: THREE.BufferGeometry[] = [], iris: THREE.BufferGeometry[] = [], pupil: THREE.BufferGeometry[] = []
+  const eyes: THREE.BufferGeometry[] = [], iris: THREE.BufferGeometry[] = [], pupil: THREE.BufferGeometry[] = [], cone: THREE.BufferGeometry[] = []
   for (const s of [1, -1] as const) {
-    eyes.push(moved(new THREE.SphereGeometry(0.0105, 20, 14), EYE(s)))
+    eyes.push(moved(new THREE.SphereGeometry(0.0116, 20, 14), EYE(s)))
     const look: V3 = [Math.PI / 2, 0, 0]
-    iris.push(moved(new THREE.SphereGeometry(0.01065, 20, 6, 0, Math.PI * 2, 0, 0.5), EYE(s), look))
-    pupil.push(moved(new THREE.SphereGeometry(0.0108, 16, 4, 0, Math.PI * 2, 0, 0.22), EYE(s), look))
+    iris.push(moved(new THREE.SphereGeometry(0.01175, 20, 6, 0, Math.PI * 2, 0, 0.5), EYE(s), look))
+    pupil.push(moved(new THREE.SphereGeometry(0.0119, 16, 4, 0, Math.PI * 2, 0, 0.22), EYE(s), look))
+    // isi rongga mata: otot penggerak bola mata dan lemak berbentuk kerucut di belakang bola mata, sehingga bola mata
+    // tampak duduk di rongganya dan saraf optik tidak tampak seperti tangkai
+    const e = EYE(s)
+    cone.push(taperTube([[e[0], e[1], e[2] - 0.003], [e[0] * 0.9, e[1] + 0.0008, e[2] - 0.016], [e[0] * 0.78, e[1] + 0.0015, e[2] - 0.028], [s * 0.021, 1.6395, 0.047]], (t) => 0.0112 * (1 - 0.78 * t), 16, 16))
   }
   add('mata', merge(eyes), mMata); add('mata-iris', merge(iris), mIris); add('mata-pupil', merge(pupil), mPupil)
+  add('mata-rongga', merge(cone), mat('mata-rongga', '#c27f6c', 'organ', { organ: 'mata', roughness: 0.6 }))
 
   // tiroid
   const mTiroid = mat('tiroid', C.tiroid, 'organ', { organ: 'tiroid', roughness: 0.5 })
@@ -417,11 +459,11 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   // timus di belakang tulang dada, di atas jantung
   add('timus', merge(([1, -1] as const).map((s) => moved(blob([0.011, 0.021, 0.006], (n) => 0.0008 * Math.sin(n.y * 25)), [s * 0.0085, 1.395, 0.07], [0, 0, s * 0.12]))), mat('timus', '#e6a99c', 'organ', { organ: 'timus', roughness: 0.6 }))
   // tonsil di kiri dan kanan pangkal tenggorokan
-  add('tonsil', merge(([1, -1] as const).map((s) => moved(blob([0.005, 0.008, 0.004]), [s * 0.013, 1.572, 0.03]))), mat('tonsil', '#e08a86', 'organ', { organ: 'tonsil', roughness: 0.5 }))
+  add('tonsil', merge(([1, -1] as const).map((s) => moved(blob([0.0045, 0.0075, 0.004]), [s * 0.0195, 1.5875, 0.026]))), mat('tonsil', '#e08a86', 'organ', { organ: 'tonsil', roughness: 0.5 }))
   // indra: daun telinga, liang telinga, gendang telinga, dan telinga dalam (rumah siput serta saluran setengah lingkaran) yang tersambung
   add('telinga', merge(([1, -1] as const).flatMap((s) => {
     const g: THREE.BufferGeometry[] = []
-    g.push(...earPinna(s, 1))
+    g.push(...earPinna(s, 1.12))
     g.push(taperTube([[s * 0.083, 1.6395, -0.003], [s * 0.076, 1.6395, -0.005], [s * 0.068, 1.639, -0.007], [s * 0.061, 1.638, -0.008]], (t) => 0.0034 - 0.0012 * t, 12, 10)) // liang telinga
     g.push(moved(new THREE.CylinderGeometry(0.0042, 0.0042, 0.0006, 16), [s * 0.0605, 1.638, -0.008], [0, 0, Math.PI / 2])) // gendang telinga
     g.push(taperTube([[s * 0.06, 1.638, -0.008], [s * 0.0565, 1.6385, -0.007], [s * 0.0535, 1.637, -0.006]], () => 0.0011, 6, 6)) // tulang pendengaran
@@ -432,19 +474,24 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
     for (const [rx, ry] of [[0, 0], [Math.PI / 2, 0], [0, Math.PI / 2]]) g.push(moved(new THREE.TorusGeometry(0.004, 0.0008, 6, 18), [s * 0.0535, 1.6445, -0.0135], [rx, ry, 0]))
     return g
   })), mat('telinga', '#e7c2a0', 'organ', { organ: 'telinga', roughness: 0.45 }))
+  // tulang pelipis bagian batu yang membungkus liang telinga, telinga tengah, dan telinga dalam: dibuat tembus pandang supaya
+  // rumah siput tetap terlihat, sekaligus menunjukkan bahwa telinga tertanam di sisi kepala, bukan menggantung di tangkai
+  add('telinga-tulang', merge(([1, -1] as const).map((s) => moved(blob([0.016, 0.011, 0.015], (n) => (n.x * s < -0.5 ? -0.004 : 0)), [s * 0.064, 1.6385, -0.008], [0, 0, s * 0.12]))), mat('telinga-tulang', '#e9dcc0', 'organ', { organ: 'telinga', roughness: 0.6, alphaMul: 0.35 }), { order: 5 })
   // hidung: hidung luar (pangkal, batang, ujung, cuping) dan rongga hidung di belakangnya yang turun ke tenggorokan
   {
     const nose = warp(new THREE.SphereGeometry(1, 22, 18), (x, y, z) => {
       const t = (1 - y) / 2 // 0 di pangkal, 1 di dasar
-      const w = 0.0045 + 0.0085 * Math.pow(t, 1.6) + (t > 0.72 ? 0.004 * Math.sin((t - 0.72) / 0.28 * Math.PI / 2) * (Math.abs(x) > 0.5 ? 1 : 0.4) : 0)
-      const zf = 0.097 + 0.017 * Math.pow(t, 1.3) - (t > 0.9 ? 0.012 * (t - 0.9) / 0.1 : 0)
+      const w = 1.18 * (0.0045 + 0.0085 * Math.pow(t, 1.6) + (t > 0.72 ? 0.004 * Math.sin((t - 0.72) / 0.28 * Math.PI / 2) * (Math.abs(x) > 0.5 ? 1 : 0.4) : 0))
+      const zf = 0.098 + 0.021 * Math.pow(t, 1.3) - (t > 0.9 ? 0.014 * (t - 0.9) / 0.1 : 0)
       const zb = 0.083 + 0.004 * t
       return [x * w, 1.651 - 0.043 * t + (t > 0.85 ? 0.002 : 0), zb + (zf - zb) * (z + 1) / 2]
     })
-    const nostril: THREE.BufferGeometry[] = ([1, -1] as const).map((s) => moved(blob([0.0032, 0.0012, 0.0055]), [s * 0.0055, 1.6075, 0.1]))
+    const nostril: THREE.BufferGeometry[] = ([1, -1] as const).map((s) => moved(blob([0.0036, 0.0012, 0.006]), [s * 0.0064, 1.6075, 0.103]))
     const cavity = moved(blob([0.0105, 0.017, 0.024], (n) => (Math.abs(n.x) < 0.15 ? -0.003 : 0) + 0.0007 * Math.sin(n.y * 30)), [0, 1.626, 0.061])
     const naso = taperTube([[0, 1.62, 0.042], [0, 1.613, 0.03], [0, 1.6, 0.024], [0, 1.585, 0.021]], (t) => 0.0075 - 0.002 * t, 12, 10) // rongga hidung belakang ke tenggorokan
-    add('hidung', merge([nose, cavity, naso]), mat('hidung', '#e5a597', 'organ', { organ: 'hidung', roughness: 0.5, alphaMul: 0.9 }))
+    // langit-langit keras: lantai rongga hidung sekaligus atap mulut, menyambungkan hidung dengan rongga mulut dan lidah
+    const palate = moved(blob([0.019, 0.0024, 0.028], (n) => (n.z > 0.6 ? -0.004 * (n.z - 0.6) : 0)), [0, 1.6045, 0.06])
+    add('hidung', merge([nose, cavity, naso, palate]), mat('hidung', '#e5a597', 'organ', { organ: 'hidung', roughness: 0.5, alphaMul: 0.9 }))
     add('hidung-lubang', merge(nostril), mat('hidung-lubang', '#5a2a26', 'organ', { organ: 'hidung', roughness: 0.8 }))
   }
   // lidah: badan lidah di dasar mulut, ujung di belakang gigi depan, pangkal melengkung turun ke tenggorokan
@@ -528,7 +575,7 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
     g.computeVertexNormals()
     return g
   }
-  const prof: [number, number][] = [[0.0, 0.07], [0.03, 0.067], [0.06, 0.058], [0.084, 0.042], [0.101, 0.02], [0.112, -0.006], [0.118, -0.032], [0.12, -0.052]]
+  const prof: [number, number][] = [[0.0, 0.07], [0.03, 0.067], [0.06, 0.058], [0.084, 0.046], [0.101, 0.032], [0.112, 0.016], [0.118, 0.0], [0.12, -0.012]]
   const dense = prof.flatMap(([r, y], i) => (i === 0 ? [[r, y]] : [1, 2, 3, 4].map((k) => [prof[i - 1][0] + (r - prof[i - 1][0]) * k / 4, prof[i - 1][1] + (y - prof[i - 1][1]) * k / 4])))
   const dome = shapeDome(new THREE.LatheGeometry(dense.map(([r, y]) => new THREE.Vector2(r, y)), 64))
   add('diafragma', dome, mDia, { anim: 'diafragma', pivot: [0, 1.155, -0.005] })
@@ -607,7 +654,12 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
 
   // usus besar
   const mUB = mat('usus-besar', C.ususBesar, 'organ', { organ: 'usus-besar', roughness: 0.55, map: tO })
-  add('usus-besar', taperTube(LARGE_INTESTINE, (t) => (t > 0.9 ? 0.0145 : t > 0.7 ? 0.02 - 0.03 * Math.min(1, (t - 0.7) / 0.1) * 0.2 - 0.0005 : 0.02) * (1 + (t < 0.72 ? 0.14 : 0.05) * Math.abs(Math.sin(t * 90))), 260, 14), mUB)
+  add('usus-besar', merge([
+    taperTube(COLON, (t) => 0.02 * (1 + 0.14 * Math.abs(Math.sin(t * 64))), 190, 14),
+    taperTube(RECTUM, (t) => 0.0145 + 0.002 * t, 16, 12),
+  ]), mUB)
+  // kolon sigmoid: lengkung berbentuk S di panggul kiri bawah, bisa dipilih sendiri
+  add('kolon-sigmoid', taperTube(SIGMOID, (t) => (0.0195 - 0.005 * t) * (1 + 0.06 * Math.abs(Math.sin(t * 28))), 60, 14), mat('kolon-sigmoid', C.ususBesar, 'organ', { organ: 'kolon-sigmoid', roughness: 0.55, map: tO }))
   add('usus-buntu', taperTube([[-0.08, 0.95, 0.03], [-0.07, 0.93, 0.035], [-0.068, 0.915, 0.03]], (t) => 0.005 - 0.002 * t, 10, 8), mUB)
 
   // kandung kemih

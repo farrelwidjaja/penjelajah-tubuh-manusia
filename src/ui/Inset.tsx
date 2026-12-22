@@ -112,7 +112,7 @@ export function Insets({ organ }: { organ: string }) {
     <>
       {ids.map((id) => (
         <section key={id} className="card inset">
-          <h3>Lihat lebih dekat: {INFO[id].judul}</h3>
+          <h3>{`Lihat lebih dekat: ${INFO[id].judul}`}</h3>
           <div className="inset-pic"><Gambar id={id} /></div>
           <ol className="inset-legend">{INFO[id].label.map((l) => <li key={l}>{l}</li>)}</ol>
           <p><Teks s={INFO[id].teks} /></p>

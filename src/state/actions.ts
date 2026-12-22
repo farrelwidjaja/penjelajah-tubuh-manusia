@@ -90,10 +90,13 @@ export function resetView() {
 /** Model yang dipilih pengguna sebelum tur. Tur boleh berganti model untuk pemberhentian tertentu,
  *  tetapi tidak menyimpannya; saat tur selesai model semula dikembalikan. */
 let tourSex: Sex | null = null
+/** Keadaan sebelum tur dimulai: sesudah tur selesai, sistem dan lapisan yang tadi dipilih pengguna dikembalikan. */
+let tourPrev: { system: SystemId | null; layers: Record<string, boolean>; xray: boolean } | null = null
 
 export function startTour() {
   const s = useStore.getState()
   tourSex = s.sex
+  tourPrev = { system: s.system, layers: { ...s.layers }, xray: s.xray }
   if (s.system) closeSystem()
   useStore.setState({ tour: { active: true, step: 0 }, sheet: null, selected: null, welcome: false })
   setWelcomeSeen(true)
@@ -117,8 +120,11 @@ export function endTour(resetView = true) {
   useStore.setState({ tour: { active: false, step: 0 }, selected: null })
   if (tourSex && tourSex !== s.sex) useStore.setState({ sex: tourSex, hovered: null })
   tourSex = null
-  s.setLayers({ kulit: true, otot: true, tulang: true, organ: true, pembuluh: true, saraf: true })
-  s.setXray(false)
+  const prev = tourPrev
+  tourPrev = null
+  if (resetView && prev?.system) { openSystem(prev.system); return }
+  if (resetView && prev) { s.setLayers(prev.layers as never, true); s.setXray(prev.xray) }
+  else { s.setLayers({ kulit: true, otot: true, tulang: true, organ: true, pembuluh: true, saraf: true }); s.setXray(false) }
   if (resetView) s.cam({ kind: 'reset' })
 }
 

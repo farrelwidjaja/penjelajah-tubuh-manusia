@@ -187,7 +187,7 @@ export const RANGKA: Organ[] = [
     pusat: [0.29, 1.02, -0.003], arah: [0.6, 0.05, -1], ukuran: 0.12,
   }),
   T('tulang-tangan', 'Tulang tangan', {
-    alias: ['tangan', 'ibu jari', 'jempol', 'jari tangan', 'jari', 'telapak tangan', 'pergelangan tangan', 'karpal', 'metakarpal', 'falang', 'ruas jari'],
+    alias: ['tangan', 'jari tangan', 'jari', 'telapak tangan', 'pergelangan tangan', 'karpal', 'metakarpal', 'falang', 'ruas jari'],
     fungsi: 'Kerangka tangan yang terdiri dari tulang pergelangan, tulang telapak, dan ruas-ruas jari, sehingga tangan bisa menggenggam dan melakukan gerak halus.',
     analogi: 'Seperti rangkaian engsel kecil yang tersusun rapat, sehingga jari bisa menekuk satu per satu.',
     cara: [
@@ -206,6 +206,26 @@ export const RANGKA: Organ[] = [
     jaga: 'Lindungi jari saat olahraga bola dan istirahatkan tangan bila banyak mengetik atau menggenggam.',
     unik: 'Kedua tangan bersama-sama berisi 54 tulang, lebih dari seperempat seluruh tulang tubuh.',
     pusat: [0.33, 0.85, 0.02], arah: [0.6, 0.05, 1], ukuran: 0.07,
+  }),
+  T('ibu-jari', 'Tulang ibu jari', {
+    induk: 'tulang-tangan', alias: ['ibu jari', 'jempol', 'tulang ibu jari', 'thumb', 'pollex'],
+    fungsi: 'Satu tulang telapak dan dua ruas jari di sisi radius tangan. Ibu jari bisa diputar menyentuh ujung jari lain, sehingga kita bisa menggenggam dan memegang benda kecil.',
+    analogi: 'Seperti penjepit yang bisa berputar ke arah keempat jari lainnya.',
+    cara: [
+      'Metakarpal ibu jari bersendi dengan tulang pergelangan lewat sendi pelana yang bisa bergerak ke banyak arah.',
+      'Dua ruasnya menekuk seperti engsel.',
+      'Gerak menyentuhkan ibu jari ke ujung jari lain disebut oposisi.',
+    ],
+    bagian: ['Metakarpal ibu jari', 'Ruas pangkal', 'Ruas ujung'],
+    angka: [
+      { label: 'Jumlah tulang', nilai: '3: satu metakarpal dan dua ruas jari' },
+      { label: 'Ruas', nilai: '2, jari lain punya 3' },
+      { label: 'Letak', nilai: 'di sisi luar tangan, searah radius, saat telapak menghadap depan' },
+    ],
+    masalah: 'Nyeri dan bengkak di pangkal ibu jari setelah jatuh bertumpu tangan bisa menandakan patah tulang dan perlu diperiksakan.',
+    jaga: 'Istirahatkan ibu jari bila lama menggulir ponsel atau mengetik, dan lindungi saat olahraga bola.',
+    unik: 'Ibu jari menggerakkan sekitar separuh kemampuan tangan, karena hampir semua cara menggenggam membutuhkannya.',
+    pusat: [0.36, 0.85, 0.05], arah: [0.5, 0.05, 1], ukuran: 0.045,
   }),
   T('panggul', 'Tulang panggul', {
     alias: ['pelvis', 'panggul', 'pinggul', 'tulang pinggul', 'ilium'],

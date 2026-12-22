@@ -13,6 +13,15 @@ export { LABEL_AT } from './labelAnchors.ts'
 import { LABELS, labelEls, type LabelDef } from '../ui/LabelLayer.tsx'
 import { FACE_MIN, FACE_DIR } from './labelAnchors.ts'
 
+function inTourSys(id: string, sys: string) {
+  const o = ORGAN_MAP[id]
+  if (!o || !o.systems.includes(sys as never)) return false
+  const list = SYSTEM_MAP[sys as keyof typeof SYSTEM_MAP]?.organ ?? []
+  // bagian kecil (misalnya ibu jari) hanya diberi label di tur bila tercantum sendiri di daftar sistem itu
+  if (o.induk) return list.includes(id)
+  return o.systems[0] === sys || list.includes(id)
+}
+
 type Box = { x0: number; y0: number; x1: number; y1: number }
 const hit = (a: Box, b: Box, pad = 0) => a.x0 - pad < b.x1 && a.x1 + pad > b.x0 && a.y0 - pad < b.y1 && a.y1 + pad > b.y0
 
@@ -198,7 +207,9 @@ export function LabelTracker() {
       }
       if (occluded[l.id]) ok = false
       // pada tur, hanya label dari sistem pemberhentian itu yang ditampilkan, supaya label cocok dengan teksnya
-      if (tourSys && (l.organ ? s.selected !== l.organ && !ORGAN_MAP[l.organ]?.systems.includes(tourSys) : l.sys !== tourSys)) ok = false
+      // pemberhentian tur hanya memberi label sistem yang sedang dibahas: organ harus milik sistem itu dan tercantum di daftarnya
+      // (atau sistem utamanya), supaya misalnya Bilik kanan tidak ikut muncul di pemberhentian Pernapasan
+      if (tourSys && (l.organ ? s.selected !== l.organ && !inTourSys(l.organ, tourSys) : l.sys !== tourSys)) ok = false
       const fn = facing[l.id]?.[ai]
       if (fn && fn.dot(camPos.current.clone().sub(new THREE.Vector3(...AT)).normalize()) < (FACE_MIN[l.id] ?? -0.12)) ok = false
       // sisi tubuh yang membelakangi kamera: labelnya tidak ditampilkan
@@ -236,9 +247,35 @@ export function LabelTracker() {
     const cap = Math.max(4, Math.min(W < 480 ? 5 : W < 760 ? 6 : 10, Math.round(bodyPx / 64)))
     const placed: Box[] = []
     const dots: { x: number; y: number }[] = cands.slice(0, cap + 8).map((c) => ({ x: c.x, y: c.y }))
+    // tangan tergantung setinggi panggul: garis penunjuk organ batang tubuh tidak boleh melintasi tangan,
+    // supaya misalnya garis Kandung kemih tidak tampak menunjuk pergelangan tangan
+    const handPts: { x: number; y: number }[] = []
+    const ch = Math.hypot(camPos.current.x, camPos.current.z - 0.0) || 1
+    // dari samping tangan menutupi tubuh, jadi aturan ini hanya untuk pandangan depan atau belakang
+    if (Math.abs(camPos.current.x) / ch < 0.6) for (const sx of [1, -1]) for (let k = 0; k <= 6; k++) {
+      const t = k / 6
+      v.current.set(sx * (0.29 + 0.06 * t), 0.93 - 0.18 * t, 0.025).project(camera)
+      if (Math.abs(v.current.z) <= 1) handPts.push({ x: (v.current.x * 0.5 + 0.5) * size.width + ox, y: (-v.current.y * 0.5 + 0.5) * size.height + oy })
+    }
+    const segNear = (x1: number, y1: number, x2: number, y2: number, p: { x: number; y: number }) => {
+      const dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy
+      const t = L2 ? Math.max(0, Math.min(1, ((p.x - x1) * dx + (p.y - y1) * dy) / L2)) : 0
+      return Math.hypot(x1 + t * dx - p.x, y1 + t * dy - p.y)
+    }
     const shownNow = new Set<string>()
     type Final = { c: (typeof cands)[number]; el: HTMLDivElement; box: Box; w: number; h: number }
     const finals: Final[] = []
+    // garis penunjuk yang saling bersilangan ditukar posisinya, supaya tiap label jelas menunjuk titiknya
+    const seg = (f: Final) => {
+      const qx = Math.min(Math.max(f.c.x, f.box.x0), f.box.x1), qy = Math.min(Math.max(f.c.y, f.box.y0), f.box.y1)
+      return [f.c.x, f.c.y, qx, qy] as const
+    }
+    const cross = (a: readonly number[], b: readonly number[]) => {
+      const d = (x1: number, y1: number, x2: number, y2: number, x3: number, y3: number) => (x2 - x1) * (y3 - y1) - (y2 - y1) * (x3 - x1)
+      const d1 = d(a[0], a[1], a[2], a[3], b[0], b[1]), d2 = d(a[0], a[1], a[2], a[3], b[2], b[3])
+      const d3 = d(b[0], b[1], b[2], b[3], a[0], a[1]), d4 = d(b[0], b[1], b[2], b[3], a[2], a[3])
+      return d1 * d2 < 0 && d3 * d4 < 0
+    }
     for (const c of cands) {
       if (shownNow.size >= cap) break
       const el = labelEls[c.l.id]
@@ -262,6 +299,10 @@ export function LabelTracker() {
       let chosen = -1
       let box: Box | null = null
       const order = st.cand >= 0 && st.cand < opts.length ? [st.cand, ...opts.map((_, i) => i).filter((i) => i !== st.cand)] : opts.map((_, i) => i)
+      // dua putaran: putaran pertama menolak letak yang garis penunjuknya memotong garis label lain atau melewati titik label lain;
+      // bila tidak ada yang lolos, putaran kedua mengizinkannya (garis yang bersilang masih ditukar di bawah)
+      for (const strict of [true, false]) {
+      if (chosen >= 0) break
       for (const i of order) {
         const [dx, dy] = opts[i]
         const cx = c.x + dx, cy = c.y + dy
@@ -273,7 +314,18 @@ export function LabelTracker() {
         if (dots.some((d) => !(d.x === c.x && d.y === c.y) && d.x > b.x0 - 4 && d.x < b.x1 + 4 && d.y > b.y0 - 4 && d.y < b.y1 + 4)) continue
         // titik penunjuk juga tidak boleh tertutup panel
         if (blockers.boxes.some((p) => c.x > p.x0 && c.x < p.x1 && c.y > p.y0 && c.y < p.y1)) continue
+        if (Math.abs(c.ax) < 0.24 && handPts.length) {
+          const qx = Math.min(Math.max(c.x, b.x0), b.x1), qy = Math.min(Math.max(c.y, b.y0), b.y1)
+          if (handPts.some((p) => segNear(c.x, c.y, qx, qy, p) < 14 || (p.x > b.x0 - 6 && p.x < b.x1 + 6 && p.y > b.y0 - 6 && p.y < b.y1 + 6))) continue
+        }
+        if (strict) {
+          const qx = Math.min(Math.max(c.x, b.x0), b.x1), qy = Math.min(Math.max(c.y, b.y0), b.y1)
+          const mine = [c.x, c.y, qx, qy] as const
+          if (finals.some((f) => cross(mine, seg(f)))) continue
+          if (dots.some((d) => !(d.x === c.x && d.y === c.y) && segNear(c.x, c.y, qx, qy, d) < 7)) continue
+        }
         chosen = i; box = b; break
+      }
       }
       if (chosen < 0 || !box) { st.okFrames = 0; continue }
       st.okFrames++
@@ -285,17 +337,6 @@ export function LabelTracker() {
       placed.push(box)
       shownNow.add(c.l.id)
       finals.push({ c, el, box, w, h })
-    }
-    // garis penunjuk yang saling bersilangan ditukar posisinya, supaya tiap label jelas menunjuk titiknya
-    const seg = (f: Final) => {
-      const qx = Math.min(Math.max(f.c.x, f.box.x0), f.box.x1), qy = Math.min(Math.max(f.c.y, f.box.y0), f.box.y1)
-      return [f.c.x, f.c.y, qx, qy] as const
-    }
-    const cross = (a: readonly number[], b: readonly number[]) => {
-      const d = (x1: number, y1: number, x2: number, y2: number, x3: number, y3: number) => (x2 - x1) * (y3 - y1) - (y2 - y1) * (x3 - x1)
-      const d1 = d(a[0], a[1], a[2], a[3], b[0], b[1]), d2 = d(a[0], a[1], a[2], a[3], b[2], b[3])
-      const d3 = d(b[0], b[1], b[2], b[3], a[0], a[1]), d4 = d(b[0], b[1], b[2], b[3], a[2], a[3])
-      return d1 * d2 < 0 && d3 * d4 < 0
     }
     for (let pass = 0; pass < 2; pass++) {
       for (let a = 0; a < finals.length; a++) for (let b = a + 1; b < finals.length; b++) {

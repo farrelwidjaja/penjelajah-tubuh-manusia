@@ -130,7 +130,10 @@ export function bloodPaths(): FlowPath[] {
     out.push({ id: `profunda-v-${sn}`, kind: 'vena', r: 0.0036, pts: [[s * 0.102, 0.62, -0.032], [s * 0.106, 0.74, -0.026], [s * 0.09, 0.84, -0.012], legV[2]] })
     out.push({ id: `kaki-v-${sn}`, kind: 'vena', r: 0.0055, pts: legV.slice(0, 5).reverse() })
     // sirkulasi paru: arteri pulmonalis membawa darah miskin oksigen (biru), vena pulmonalis membawa yang kaya oksigen (merah)
-    out.push({ id: `pulmo-a-${sn}`, kind: 'vena', r: 0.0055, pts: [[0.008, 1.32, 0.05], [s * 0.03, 1.35, 0.03], [s * 0.07, 1.33, 0.01]] })
+    // batang keluar dari bilik kanan di depan pangkal aorta, naik, lalu bercabang; cabang kanan lewat di belakang aorta naik dan vena kava atas
+    out.push({ id: `pulmo-a-${sn}`, kind: 'vena', r: 0.0058, pts: s > 0
+      ? [[0.02, 1.335, 0.058], [0.026, 1.362, 0.066], [0.028, 1.38, 0.05], [0.04, 1.378, 0.026], [0.07, 1.34, 0.008]]
+      : [[0.02, 1.335, 0.058], [0.026, 1.362, 0.066], [0.028, 1.38, 0.05], [0.006, 1.374, 0.008], [-0.035, 1.358, 0.008], [-0.07, 1.33, 0.008]] })
     out.push({ id: `pulmo-v-${sn}`, kind: 'arteri', r: 0.005, pts: [[s * 0.07, 1.3, -0.005], [s * 0.035, 1.3, 0.0], [0.02, 1.3, 0.015]] })
     // ginjal
     // vena porta: terbentuk di belakang leher pankreas dari vena limpa dan vena usus, naik ke hilum hati, lalu bercabang kanan dan kiri di dalam hati
@@ -265,10 +268,16 @@ export function smallIntestine(): V3[] {
   return pts
 }
 
-export const LARGE_INTESTINE: V3[] = [
+// usus besar: sekum, kolon naik, kolon melintang, kolon turun, lalu kolon sigmoid berbentuk S di panggul kiri bawah dan rektum
+export const COLON: V3[] = [
   [-0.08, 0.95, 0.03], [-0.09, 0.99, 0.032], [-0.092, 1.035, 0.03], [-0.084, 1.058, 0.045], [-0.05, 1.044, 0.072],
   [0.0, 1.036, 0.078], [0.05, 1.046, 0.072], [0.088, 1.08, 0.035], [0.1, 1.04, 0.018], [0.097, 0.99, 0.018],
-  [0.085, 0.93, 0.022], [0.052, 0.918, 0.014], [0.022, 0.926, -0.006], [0.003, 0.903, -0.032], [0.0, 0.855, -0.035],
 ]
+export const SIGMOID: V3[] = [
+  [0.097, 0.99, 0.018], [0.094, 0.95, 0.024], [0.083, 0.918, 0.042], [0.062, 0.904, 0.056], [0.043, 0.911, 0.056],
+  [0.034, 0.928, 0.036], [0.02, 0.925, -0.02], [0.006, 0.9, -0.032],
+]
+export const RECTUM: V3[] = [[0.006, 0.9, -0.032], [0.0, 0.88, -0.036], [0.0, 0.855, -0.035]]
+export const LARGE_INTESTINE: V3[] = [...COLON, ...SIGMOID.slice(1), ...RECTUM.slice(1)]
 
 export { DIGEST_STAGES } from '../data/digest.ts'

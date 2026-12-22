@@ -152,9 +152,10 @@ h3 { font-size: 16px; font-weight: 750; margin-bottom: 8px; color: var(--accent-
 .steps { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
 .steps li::marker { color: var(--accent); font-weight: 700; }
 .facts { margin: 0; display: grid; gap: 8px; }
-.fact { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr); gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); }
-.fact dt { color: var(--muted); font-size: 15px; }
-.fact dd { margin: 0; font-weight: 650; }
+/* label di atas, nilai di bawah selebar kartu: nilai panjang tidak lagi terlipat di kolom sempit */
+.fact { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); }
+.fact dt { color: var(--muted); font-size: 14px; letter-spacing: 0.01em; }
+.fact dd { margin: 0; font-weight: 650; line-height: 1.45; text-wrap: pretty; }
 .note { font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
 .hint, .small { font-size: 15px; color: var(--muted); }
 .row-btns { display: flex; flex-wrap: wrap; gap: 8px; }
