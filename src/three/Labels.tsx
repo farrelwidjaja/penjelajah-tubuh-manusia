@@ -354,10 +354,10 @@ export function LabelTracker() {
           const qx = Math.min(Math.max(c.x, b.x0), b.x1), qy = Math.min(Math.max(c.y, b.y0), b.y1)
           if (handPts.some((p) => segNear(c.x, c.y, qx, qy, p) < 14 || (p.x > b.x0 - 6 && p.x < b.x1 + 6 && p.y > b.y0 - 6 && p.y < b.y1 + 6))) continue
         }
+        // di kepala, label tidak diletakkan di seberang wajah, supaya garisnya tidak melintasi mata, hidung, atau telinga
+        // yang lain; bila tidak ada tempat di sisinya, label itu tidak ditampilkan pada sudut pandang ini
+        if (c.wy > 1.55 && i >= 20 && i < 26 && c.pri < 900) continue
         if (strict) {
-          // di kepala, label tidak diletakkan di seberang wajah pada putaran pertama, supaya garisnya tidak melintasi mata,
-          // hidung, atau telinga yang lain
-          if (c.wy > 1.55 && i >= 20 && i < 26) continue
           const qx = Math.min(Math.max(c.x, b.x0), b.x1), qy = Math.min(Math.max(c.y, b.y0), b.y1)
           const mine = [c.x, c.y, qx, qy] as const
           if (finals.some((f) => cross(mine, seg(f)))) continue
