@@ -141,3 +141,16 @@ export function focusOrgan(id: string) {
   if (!s.system) s.setXray(false)
   useStore.getState().select(id)
 }
+
+/** Ruang bebas di layar berubah (panel atau kartu tur membuka atau menutup): bingkai yang sedang tampil dihitung ulang,
+ *  tanpa mengganti apa yang sedang dilihat. Pemberhentian tur memakai sudut pandang tur itu sendiri. */
+export function recenter() {
+  const s = useStore.getState()
+  if (s.tour.active) {
+    const stop = TOUR[s.tour.step]
+    if (stop.view) s.cam({ kind: 'view', ...stop.view })
+    else s.cam({ kind: 'fly', organ: stop.organ })
+  } else if (s.selected) s.cam({ kind: 'fly', organ: s.selected })
+  else if (s.system && viewOf(s.system, s.sex)) s.cam({ kind: 'view', ...viewOf(s.system, s.sex)! })
+  else if (!s.system) s.cam({ kind: 'reset' })
+}

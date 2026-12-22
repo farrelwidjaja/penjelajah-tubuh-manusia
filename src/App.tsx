@@ -9,7 +9,7 @@ import { TopBar, LayerDock, LayerControls, CamControls, SystemBar, SexSwitch, To
 import { OrganPanel, SystemPanel, SheetHeader } from './ui/Panels.tsx'
 import { OrganList, LearnSheet, QuizSheet, SettingsSheet, MenuSheet } from './ui/Learn.tsx'
 import { setSound } from './lib/sound.ts'
-import { closeSystem, endTour } from './state/actions.ts'
+import { closeSystem, endTour, recenter } from './state/actions.ts'
 
 const TEST = new URLSearchParams(location.search)
 const SOFT = TEST.has('uji3d') || !hasWebGL()
@@ -56,10 +56,8 @@ export function App() {
       const prev = useStore.getState().cover
       if (Math.abs(prev.right - cover.right) > 2 || Math.abs(prev.bottom - cover.bottom) > 2 || Math.abs(prev.left - cover.left) > 2 || Math.abs(prev.top - cover.top) > 2 || Math.abs(prev.bar - cover.bar) > 2) {
         useStore.setState({ cover })
-        const s = useStore.getState()
         const moved = Math.abs(prev.bottom - cover.bottom) + Math.abs(prev.right - cover.right) > 40
-        if (moved && s.selected) s.cam({ kind: 'fly', organ: s.selected })
-        else if (moved && !s.system && !s.tour.active) s.cam({ kind: 'reset' })
+        if (moved) recenter()
       }
     }
     measure()
