@@ -415,7 +415,7 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   // empat kelenjar paratiroid kecil di belakang tiroid
   add('paratiroid', merge(([1, -1] as const).flatMap((s) => [moved(blob([0.0028, 0.0033, 0.0022]), [s * 0.019, 1.486, 0.0285]), moved(blob([0.0028, 0.0033, 0.0022]), [s * 0.019, 1.462, 0.0285])])), mat('paratiroid', '#c97f4a', 'organ', { organ: 'paratiroid', roughness: 0.5 }))
   // timus di belakang tulang dada, di atas jantung
-  add('timus', merge(([1, -1] as const).map((s) => moved(blob([0.0095, 0.019, 0.0055], (n) => 0.0008 * Math.sin(n.y * 25)), [s * 0.0085, 1.395, 0.07], [0, 0, s * 0.12]))), mat('timus', '#d8b39a', 'organ', { organ: 'timus', roughness: 0.6 }))
+  add('timus', merge(([1, -1] as const).map((s) => moved(blob([0.011, 0.021, 0.006], (n) => 0.0008 * Math.sin(n.y * 25)), [s * 0.0085, 1.395, 0.07], [0, 0, s * 0.12]))), mat('timus', '#e6a99c', 'organ', { organ: 'timus', roughness: 0.6 }))
   // tonsil di kiri dan kanan pangkal tenggorokan
   add('tonsil', merge(([1, -1] as const).map((s) => moved(blob([0.005, 0.008, 0.004]), [s * 0.013, 1.572, 0.03]))), mat('tonsil', '#e08a86', 'organ', { organ: 'tonsil', roughness: 0.5 }))
   // indra: daun telinga, liang telinga, gendang telinga, dan telinga dalam (rumah siput serta saluran setengah lingkaran) yang tersambung

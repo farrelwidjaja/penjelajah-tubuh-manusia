@@ -90,7 +90,7 @@ export const LABEL_AT: Record<string, V3> = {
   'paratiroid': [0.0201, 1.486, 0.0259],
   'adrenal': [0.0582, 1.1527, -0.0655],
   'kelenjar-getah-bening': [0.145, 1.355, 0.006],
-  'timus': [0.0085, 1.395, 0.0761],
+  'timus': [0.0085, 1.395, 0.0766],
   'tonsil': [0.0143, 1.572, 0.0345],
   'telinga': [0.0865, 1.645, -0.008],
   'hidung': [0, 1.625, 0.1061],
@@ -101,6 +101,7 @@ export const LABEL_AT: Record<string, V3> = {
 /** Titik cadangan di sisi belakang atau samping, untuk label yang juga perlu terlihat dari arah lain. */
 export const LABEL_ALT: Record<string, V3[]> = {
   ginjal: [[0.075, 1.105, -0.087]],
+  bisep: [[0.2575, 1.27, 0.043]],
   diafragma: [[0.0967, 1.192, 0.002]],
   serviks: [[0.0086, 0.912, -0.0224]],
   'kelenjar-bulbouretral': [[0.012, 0.8534, 0.0027]],

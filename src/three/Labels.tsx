@@ -170,6 +170,9 @@ export function LabelTracker() {
 
     // titik tengah tubuh di layar, untuk menentukan sisi kiri atau kanan label
     const halfW = (y: number) => (y > 1.55 ? 0.1 : y > 0.85 ? 0.19 : 0.15)
+    const focusDef = s.selected ? LABELS.find((x) => x.organ === s.selected) : undefined
+    const focusAt = focusDef ? (anchorsOf(focusDef)[pickAt[focusDef.id] ?? 0] ?? focusDef.at) : null
+    const focusSys = s.selected ? ORGAN_MAP[s.selected]?.systems ?? null : null
     const cands: { l: LabelDef; x: number; y: number; bx: number; ex: number; pri: number; alpha: number; ax: number }[] = []
     for (const l of LABELS) {
       const st = (lstate[l.id] ??= { shown: false, okFrames: 0, cand: -1, w: 0, h: 0, measuredAt: 0 })
@@ -213,7 +216,10 @@ export function LabelTracker() {
       if (focus) ok = inFrame && (opOf[l.organ!] ?? 0) > 0.05 && Math.abs(v.current.z) <= 1 && !occluded[l.id] && !(fn && fn.dot(camPos.current.clone().sub(new THREE.Vector3(...AT)).normalize()) < (FACE_MIN[l.id] ?? -0.12))
       if (!ok) { st.okFrames = 0; continue }
       const child = !!l.organ && !!ORGAN_MAP[l.organ]?.induk
-      const pri = (focus ? 1000 : 0) + (l.organ && s.hovered === l.organ ? 500 : 0) + (prio && l.organ && prio.organ.includes(l.organ) ? 200 : 0) + (l.wajib ? 20 : 0) + (l.organ ? 0 : -5) + (child && !(s.selected && partOf(l.organ, s.selected)) ? -60 : 0) - dist * 10
+      // saat sebuah organ dipilih (pencarian atau tur), label yang sesistem dan dekat dengannya didahulukan, label jauh di kepala atau kaki mengalah
+      const near3 = focusAt ? Math.hypot(AT[0] - focusAt[0], AT[1] - focusAt[1], AT[2] - focusAt[2]) : 0
+      const kin = !!focusSys && !!l.organ && !!ORGAN_MAP[l.organ]?.systems.some((x) => focusSys.includes(x))
+      const pri = (kin ? 150 : 0) - near3 * 150 + (focus ? 1000 : 0) + (l.organ && s.hovered === l.organ ? 500 : 0) + (prio && l.organ && prio.organ.includes(l.organ) ? 200 : 0) + (l.wajib ? 20 : 0) + (l.organ ? 0 : -5) + (child && !(s.selected && partOf(l.organ, s.selected)) ? -60 : 0) - dist * 10
       cands.push({ l, x, y, bx, ex, pri, alpha: focus ? 1 : fade, ax: AT[0] })
     }
     cands.sort((a, b) => b.pri - a.pri)
