@@ -351,7 +351,9 @@ export function LabelTracker() {
       for (let a = 0; a < finals.length; a++) for (let b = a + 1; b < finals.length; b++) {
         const A = finals[a], B = finals[b]
         const sa = Math.sign((A.box.x0 + A.box.x1) / 2 - A.c.x), sb = Math.sign((B.box.x0 + B.box.x1) / 2 - B.c.x)
-        if (sa !== sb || !cross(seg(A), seg(B))) continue
+        // tukar juga bila urutan tegak label terbalik dari urutan titiknya di kolom yang sama, walau garisnya nyaris tidak bersilang
+        const inverted = (A.c.y - B.c.y) * ((A.box.y0 + A.box.y1) - (B.box.y0 + B.box.y1)) < 0 && A.box.x0 < B.box.x1 && B.box.x0 < A.box.x1
+        if (sa !== sb || !(cross(seg(A), seg(B)) || inverted)) continue
         // tukar letak tegak, sisi tetap; tepi dalam label tetap sejajar
         const na: Box = sa > 0 ? { x0: B.box.x0, x1: B.box.x0 + A.w, y0: B.box.y0 + (B.h - A.h) / 2, y1: B.box.y0 + (B.h + A.h) / 2 } : { x1: B.box.x1, x0: B.box.x1 - A.w, y0: B.box.y0 + (B.h - A.h) / 2, y1: B.box.y0 + (B.h + A.h) / 2 }
         const nb: Box = sb > 0 ? { x0: A.box.x0, x1: A.box.x0 + B.w, y0: A.box.y0 + (A.h - B.h) / 2, y1: A.box.y0 + (A.h + B.h) / 2 } : { x1: A.box.x1, x0: A.box.x1 - B.w, y0: A.box.y0 + (A.h - B.h) / 2, y1: A.box.y0 + (A.h + B.h) / 2 }
