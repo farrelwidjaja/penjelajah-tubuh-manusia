@@ -123,6 +123,10 @@ export function LabelTracker() {
     const now = performance.now()
     // label baru boleh tampil setelah model selesai dimuat
     if (!s.labels || !s.ready) { for (const l of LABELS) hideEl(labelEls[l.id]); return }
+    // mode cadangan tanpa WebGL menggambar ulang hanya setelah kamera diam sebentar; selama gambar masih gambar lama,
+    // label disembunyikan supaya garisnya tidak menunjuk organ yang salah (misalnya Hidung ke leher sesudah zoom keluar)
+    const soft = (window as unknown as { __soft?: { isStale: (c: THREE.Camera) => boolean } }).__soft
+    if (s.softMode && soft && soft.isStale(camera)) { for (const l of LABELS) { const st = lstate[l.id]; if (st) { st.shown = false; st.okFrames = 0 } hideEl(labelEls[l.id]) } return }
     if (now - blockers.at > 300) {
       blockers.at = now
       blockers.boxes = Array.from(document.querySelectorAll<HTMLElement>('[data-block]')).filter((el) => el.offsetParent !== null).map((el) => {

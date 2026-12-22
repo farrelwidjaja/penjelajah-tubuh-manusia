@@ -150,6 +150,14 @@ export class SoftRenderer {
     this.info.render.frame++
   }
 
+  /** Benar bila gambar terakhir belum memakai posisi kamera ini (kamera sedang terbang dan gambar belum menyusul).
+   *  Label memakai ini supaya tidak menunjuk organ pada gambar lama. */
+  isStale(camera: THREE.Camera) {
+    camera.updateMatrixWorld()
+    const key = camera.matrixWorld.elements.map((v) => v.toFixed(3)).join(',') + '|' + camera.projectionMatrix.elements.map((v) => v.toFixed(4)).join(',')
+    return key !== this.lastKey
+  }
+
   /** Render sekarang juga (dipakai halaman uji). */
   renderNow() {
     if (this.lastScene && this.lastCamera) { this.force = true; this.render(this.lastScene, this.lastCamera) }
