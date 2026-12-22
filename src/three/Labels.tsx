@@ -11,7 +11,7 @@ import { REGISTRY, md } from './materials.ts'
 
 export { LABEL_AT } from './labelAnchors.ts'
 import { LABELS, labelEls, type LabelDef } from '../ui/LabelLayer.tsx'
-import { FACE_MIN, FACE_DIR } from './labelAnchors.ts'
+import { FACE_MIN, FACE_DIR, MIRROR } from './labelAnchors.ts'
 
 function inTourSys(id: string, sys: string) {
   const o = ORGAN_MAP[id]
@@ -42,8 +42,6 @@ const pickAt: Record<string, number> = {}
 /** Titik label pilihan bila lebih dari satu titik terlihat (dipakai untuk label tangan kiri/kanan yang terdesak ke seberang). */
 const preferAt: Record<string, { ai: number; at: number }> = {}
 const visAt: Record<string, number[]> = {}
-/** Label yang titik cadangannya adalah kembaran di sisi tubuh seberang. */
-const MIRROR = new Set(['tulang-tangan'])
 const anchorsOf = (l: LabelDef) => (l.alts ? [l.at, ...l.alts] : [l.at])
 let facingReady = false
 function buildFacing(scene: THREE.Object3D) {
@@ -210,6 +208,8 @@ export function LabelTracker() {
         if (l.organ === 'mata') { if (outer >= 2 && (opOf['mata'] ?? 0) < 0.4) ok = false }
         else if (rank < outer) ok = false
         if (l.organ === 'otak' && skullCovers) ok = false
+        // tulang ibu jari hanya diberi label bila tangan atau ibu jari sendiri sedang dipilih, supaya tidak berdesakan dengan label tulang tangan
+        if (l.organ === 'ibu-jari' && !(s.selected && partOf('ibu-jari', s.selected))) ok = false
       } else {
         ok = Math.max(...(l.keys ?? []).map((k) => opKey[k] ?? 0)) > 0.4 && outer === 0
         if (l.only && s.system !== l.only) ok = false

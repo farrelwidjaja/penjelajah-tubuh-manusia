@@ -116,8 +116,14 @@ export const LABEL_ALT: Record<string, V3[]> = {
   hati: [[-0.0904, 1.14, -0.0347]],
   'vena-kava': [[-0.021, 1.2, -0.0247]],
   lambung: [[0.0698, 1.13, 0.0086]],
-  // tangan kanan, dipakai bila label tangan kiri terdesak ke seberang tubuh
-  'tulang-tangan': [[-0.3343, 0.84, 0.0342]],
+}
+
+/** Label anggota gerak yang punya kembaran di sisi tubuh seberang. Bila garis penunjuknya terdesak melintang badan
+ *  (misalnya sisi kanan layar ponsel tertutup tombol kamera), label pindah ke kembarannya. */
+export const MIRROR = new Set(['klavikula', 'skapula', 'humerus', 'radius', 'ulna', 'tulang-tangan', 'patela', 'tibia', 'fibula', 'trisep', 'deltoid', 'kuadrisep', 'hamstring', 'betis'])
+for (const id of MIRROR) {
+  const a = LABEL_AT[id]
+  if (a && !LABEL_ALT[id]) LABEL_ALT[id] = [[-a[0], a[1], a[2]]]
 }
 
 export const EXTRA_AT: Record<string, V3> = {
