@@ -70,10 +70,20 @@ export function closeSystem() {
   s.cam({ kind: 'reset' })
 }
 
-/** Tombol "Kembalikan tampilan": organ dilepas, panel organ ditutup, kamera kembali ke tampilan awal utuh. */
+/**
+ * Tombol "Kembalikan tampilan": kembali ke bingkai awal persis seperti saat situs dibuka,
+ * dari keadaan apa pun (fokus organ, sistem, kuis, ganti model). Saat tur berjalan, kamera
+ * kembali ke bingkai pemberhentian yang sedang dibuka.
+ */
 export function resetView() {
   const s = useStore.getState()
-  if (s.selected && !s.tour.active) s.select(null)
+  if (s.tour.active) { goTour(s.tour.step); return }
+  if (s.selected) s.select(null)
+  if (s.system) s.setSystem(null)
+  s.setLayers({ kulit: true, otot: true, tulang: true, organ: true, pembuluh: true, saraf: true })
+  s.setXray(false)
+  useStore.setState({ digest: { playing: false, t: 0 }, nerve: { t0: null }, breath: 'normal', hovered: null })
+  if (s.sheet === 'organ' || s.sheet === 'system') useStore.setState({ sheet: null })
   s.cam({ kind: 'reset' })
 }
 
@@ -119,7 +129,8 @@ export function focusOrgan(id: string) {
   if (o.layer === 'organ') s.setLayers({ kulit: false, otot: false, tulang: false, organ: true })
   else if (o.layer === 'tulang') s.setLayers({ kulit: false, otot: false, tulang: true })
   else if (o.layer === 'otot') s.setLayers({ kulit: false, otot: true })
-  else s.setLayer(o.layer, true)
+  // pembuluh dan saraf letaknya di bawah kulit dan otot: keduanya disembunyikan supaya yang dicari langsung terlihat
+  else s.setLayers({ kulit: false, otot: false, [o.layer]: true })
   if (!s.system) s.setXray(false)
   useStore.getState().select(id)
 }

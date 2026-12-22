@@ -227,3 +227,11 @@ export function splitBy(g0: THREE.BufferGeometry, n: number, classify: (c: THREE
     return r
   })
 }
+
+/** Geser setiap titik geometri dengan fungsi, lalu hitung ulang normal. */
+export function warp(g: THREE.BufferGeometry, fn: (x: number, y: number, z: number) => V3): THREE.BufferGeometry {
+  const pos = g.attributes.position
+  for (let i = 0; i < pos.count; i++) { const p = fn(pos.getX(i), pos.getY(i), pos.getZ(i)); pos.setXYZ(i, p[0], p[1], p[2]) }
+  g.computeVertexNormals()
+  return g
+}

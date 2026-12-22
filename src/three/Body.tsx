@@ -87,7 +87,7 @@ export function Body() {
           const mesh = o as THREE.Mesh
           if (!mesh.isMesh) return
           const d = md(mesh.material as THREE.Material)
-          if (d.layer !== 'organ' || (d.sex && d.sex !== s.sex) || !d.organ || THIN_OCC.has(d.organ)) return
+          if ((d.layer !== 'organ' && d.layer !== 'tulang') || (d.sex && d.sex !== s.sex) || !d.organ || THIN_OCC.has(d.organ)) return
           if (partOf(d.organ, s.selected) || partOf(s.selected, d.organ)) return
           cands.push(o)
         })

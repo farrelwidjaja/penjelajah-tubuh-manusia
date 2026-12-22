@@ -22,7 +22,7 @@ const lstate: Record<string, LState> = {}
 const occluded: Record<string, boolean> = {}
 let occAt = 0
 /** Bagian tipis yang tidak dianggap menghalangi label. */
-const THIN = new Set(['rusuk', 'pembuluh', 'saraf', 'tulang', 'tulang-belakang', 'ureter', 'kerongkongan', 'adrenal', 'hipofisis', 'gonad', 'diafragma', 'skrotum'])
+const THIN = new Set(['pembuluh', 'saraf', 'ureter', 'kerongkongan', 'limfa'])
 const ray = new THREE.Raycaster()
 
 const hideEl = (el: HTMLDivElement | null | undefined) => { if (el) { el.style.opacity = '0'; el.style.pointerEvents = 'none'; el.dataset.shown = '0' } }
@@ -71,29 +71,33 @@ export function LabelTracker() {
     const sys = s.system ? SYSTEM_MAP[s.system] : null
     const camDist = camPos.current.distanceTo(new THREE.Vector3(0, 0.92, 0))
     const near = Math.min(camDist, 3)
-    const toCam = new THREE.Vector3()
 
-    // label yang titiknya tertutup bagian lain disembunyikan (dicek beberapa kali per detik)
-    if (now - occAt > 220) {
+    // Label hanya tampil bila titiknya benar-benar terlihat: sinar dari kamera ke titik itu harus pertama kali
+    // mengenai organ itu sendiri. Dengan begitu label otot depan hilang saat tubuh dilihat dari belakang, dan label
+    // organ dalam tidak menembus tengkorak, rusuk, atau paru-paru. Dicek beberapa kali per detik.
+    if (now - occAt > 200) {
       occAt = now
       const body = scene.getObjectByName('tubuh')
       const meshes: THREE.Object3D[] = []
       body?.traverse((o) => {
         const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
-        if ((o as THREE.Mesh).isMesh && m && m.visible && md(m).cur > 0.85 && !THIN.has(md(m).organ ?? md(m).part ?? '')) meshes.push(o)
+        if (!(o as THREE.Mesh).isMesh || !m || !m.visible) return
+        const d = md(m)
+        if (d.cur * d.alphaMul < 0.6 || THIN.has(d.organ ?? d.part ?? '')) return
+        meshes.push(o)
       })
       for (const l of LABELS) {
+        if (l.organ ? (opOf[l.organ] ?? 0) < 0.05 : false) { occluded[l.id] = true; continue }
         const target = new THREE.Vector3(...l.at)
         const dir = target.clone().sub(camPos.current)
         const len = dir.length()
         ray.set(camPos.current, dir.normalize())
-        ray.far = len - 0.012
-        const hits = ray.intersectObjects(meshes, false)
-        occluded[l.id] = hits.some((h) => {
-          const d = md((h.object as THREE.Mesh).material as THREE.Material)
-          const own = l.organ ? partOf(d.organ, l.organ) || partOf(l.organ, d.organ) : l.keys?.includes(d.key)
-          return !own && h.distance < len - 0.03
-        })
+        ray.far = len + 0.03
+        const hit = ray.intersectObjects(meshes, false)[0]
+        if (!hit) { occluded[l.id] = false; continue }
+        const d = md((hit.object as THREE.Mesh).material as THREE.Material)
+        const own = l.organ ? partOf(d.organ, l.organ) || partOf(l.organ, d.organ) || (l.organ === 'tulang-belakang' && !!d.organ?.startsWith('ruas')) : !!l.keys?.includes(d.key)
+        occluded[l.id] = !(hit.distance > len - 0.004 || (own && hit.distance > len - 0.02))
       }
     }
 
@@ -117,12 +121,8 @@ export function LabelTracker() {
         if (l.only && s.system !== l.only) ok = false
         if (sys && l.sys !== s.system && !(l.id === 'x-adrenal' && s.system === 'kemih')) ok = false
       }
-      if (occluded[l.id] && l.layer !== 'kulit') ok = false
+      if (occluded[l.id]) ok = false
       // sisi tubuh yang membelakangi kamera: labelnya tidak ditampilkan
-      if (l.normal) {
-        toCam.set(camPos.current.x - l.at[0], 0, camPos.current.z - l.at[2]).normalize()
-        if ((toCam.x * l.normal[0] + toCam.z * l.normal[1]) < 0.08) ok = false
-      }
       v.current.set(...l.at)
       const dist = v.current.distanceTo(camPos.current)
       v.current.project(camera)
@@ -136,7 +136,7 @@ export function LabelTracker() {
       v.current.set(right.x * halfW(l.at[1]), l.at[1], right.z * halfW(l.at[1])).project(camera)
       const ex = Math.abs((v.current.x * 0.5 + 0.5) * size.width + ox - bx)
       const fade = THREE.MathUtils.clamp(1 - (dist - near * 0.9) / (near * 0.9), 0.45, 1)
-      if (focus) ok = (opOf[l.organ!] ?? 0) > 0.05 && Math.abs(v.current.z) <= 1 && !(l.normal && (toCam.x * l.normal[0] + toCam.z * l.normal[1]) < -0.25) && !occluded[l.id]
+      if (focus) ok = (opOf[l.organ!] ?? 0) > 0.05 && Math.abs(v.current.z) <= 1 && !occluded[l.id]
       if (!ok) { st.okFrames = 0; continue }
       const child = !!l.organ && !!ORGAN_MAP[l.organ]?.induk
       const pri = (focus ? 1000 : 0) + (l.organ && s.hovered === l.organ ? 500 : 0) + (sys && l.organ && sys.organ.includes(l.organ) ? 200 : 0) + (l.wajib ? 20 : 0) + (l.organ ? 0 : -5) + (child && !(s.selected && partOf(l.organ, s.selected)) ? -60 : 0) - dist * 10

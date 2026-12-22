@@ -53,12 +53,12 @@ export const SYSTEMS: SystemInfo[] = [
   {
     id: 'endokrin', nama: 'Endokrin',
     ringkas: 'Kelenjar hipofisis, tiroid, adrenal, pankreas, dan kelenjar kelamin (ovarium atau testis) mengirim pesan kimia bernama hormon lewat darah. Pesannya lebih lambat dari saraf, tetapi efeknya bisa bertahan lama.',
-    organ: ['hipofisis', 'tiroid', 'paratiroid', 'timus', 'adrenal', 'pankreas', 'testis', 'ovarium'], lapisan: ['organ'], bagian: [],
+    organ: ['hipotalamus', 'hipofisis', 'pineal', 'tiroid', 'paratiroid', 'timus', 'adrenal', 'pankreas', 'testis', 'ovarium'], lapisan: ['organ'], bagian: [],
   },
   {
     id: 'reproduksi', nama: 'Reproduksi',
     ringkas: 'Organ yang memungkinkan manusia memiliki keturunan. Isinya berbeda pada laki-laki dan perempuan. Testis membuat sperma, ovarium melepas sel telur, dan pada perempuan rahim menjadi tempat janin tumbuh.',
-    organ: ['testis', 'epididimis', 'vas-deferens', 'prostat', 'penis', 'skrotum', 'ovarium', 'tuba-falopi', 'uterus', 'vagina', 'kelenjar-susu'], lapisan: ['organ'], bagian: [],
+    organ: ['testis', 'epididimis', 'vas-deferens', 'vesikula-seminalis', 'prostat', 'kelenjar-bulbouretral', 'penis', 'skrotum', 'ovarium', 'tuba-falopi', 'uterus', 'serviks', 'vagina', 'vulva', 'kelenjar-susu'], lapisan: ['organ'], bagian: [],
   },
   {
     id: 'limfatik', nama: 'Limfatik',

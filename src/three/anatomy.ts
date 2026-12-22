@@ -100,7 +100,9 @@ export function bloodPaths(): FlowPath[] {
     // lengan: arteri brakialis bercabang di siku menjadi arteri radialis dan ulnaris, lalu masuk ke lengkung telapak
     const armA = armPath(s, 0.012, 0.012)
     const wristA = handPoint([0, -0.008, 0.004]); const wA: V3 = [wristA[0] * s, wristA[1], wristA[2]]
-    out.push({ id: `lengan-a-${sn}`, kind: 'arteri', r: 0.0042, pts: armA.slice(0, 6) })
+    // arteri subklavia naik melengkung di atas rusuk pertama di belakang tulang selangka, menjadi arteri aksila di ketiak, lalu arteri brakialis di sisi dalam lengan atas
+    armA[5] = [s * 0.25, 1.15, 0.008]
+    out.push({ id: `lengan-a-${sn}`, kind: 'arteri', r: 0.0042, pts: [s === 1 ? [0.02, 1.402, -0.002] : [-0.01, 1.406, 0.012], [s * 0.04, 1.428, 0.006], [s * 0.075, 1.437, 0.006], [s * 0.11, 1.428, 0.004], [s * 0.142, 1.405, 0.0], [s * 0.172, 1.365, -0.004], [s * 0.203, 1.305, 0.0], [s * 0.229, 1.235, 0.006], armA[5]] })
     const radA = handPoint([0.022, -0.008, 0.004]); const ulnA = handPoint([-0.022, -0.008, 0.004])
     out.push({ id: `radialis-${sn}`, kind: 'arteri', r: 0.003, pts: [armA[5], [s * 0.285, 1.04, 0.008], [s * 0.306, 0.95, 0.022], [radA[0] * s, radA[1], radA[2]]] })
     out.push({ id: `ulnaris-${sn}`, kind: 'arteri', r: 0.003, pts: [armA[5], [s * 0.27, 1.04, 0.004], [s * 0.29, 0.95, 0.012], [ulnA[0] * s, ulnA[1], ulnA[2]]] })
@@ -112,7 +114,7 @@ export function bloodPaths(): FlowPath[] {
     const radV = handPoint([0.024, -0.006, -0.008]); const ulnV = handPoint([-0.024, -0.006, -0.008])
     out.push({ id: `sefalika-${sn}`, kind: 'vena', r: 0.0032, pts: [[radV[0] * s, radV[1], radV[2]], [s * 0.31, 0.96, 0.02], [s * 0.292, 1.05, 0.006], armV[5]] })
     out.push({ id: `basilika-${sn}`, kind: 'vena', r: 0.0032, pts: [[ulnV[0] * s, ulnV[1], ulnV[2]], [s * 0.288, 0.96, 0.004], [s * 0.272, 1.05, -0.012], armV[5]] })
-    out.push({ id: `lengan-v-${sn}`, kind: 'vena', r: 0.0045, pts: armV.slice(0, 6).reverse() })
+    out.push({ id: `lengan-v-${sn}`, kind: 'vena', r: 0.0045, pts: ([[s * 0.022, 1.41, 0.012], [s * 0.05, 1.43, 0.016], [s * 0.085, 1.437, 0.014], [s * 0.12, 1.425, 0.008], [s * 0.15, 1.4, -0.004], [s * 0.178, 1.362, -0.012], [s * 0.208, 1.315, -0.018], [s * 0.24, 1.24, -0.022], armV[5]] as V3[]).reverse() })
     // tungkai: arteri femoralis turun ke lutut lalu bercabang ke depan dan belakang tungkai bawah, sampai ke punggung kaki
     const legA = legPath(s, 0.012, 0.014)
     out.push({ id: `kaki-a-${sn}`, kind: 'arteri', r: 0.0052, pts: legA.slice(0, 5) })
@@ -127,7 +129,10 @@ export function bloodPaths(): FlowPath[] {
     out.push({ id: `pulmo-a-${sn}`, kind: 'vena', r: 0.0055, pts: [[0.008, 1.32, 0.05], [s * 0.03, 1.35, 0.03], [s * 0.07, 1.33, 0.01]] })
     out.push({ id: `pulmo-v-${sn}`, kind: 'arteri', r: 0.005, pts: [[s * 0.07, 1.3, -0.005], [s * 0.035, 1.3, 0.0], [0.02, 1.3, 0.015]] })
     // ginjal
-    if (s === 1) out.push({ id: 'porta', kind: 'vena', r: 0.0048, pts: [[0.01, 1.02, 0.03], [0.0, 1.05, 0.02], [-0.012, 1.08, 0.012], [-0.028, 1.105, 0.012], [-0.045, 1.12, 0.02]] })
+    // vena porta: terbentuk di belakang leher pankreas dari vena limpa dan vena usus, naik ke hilum hati, lalu bercabang kanan dan kiri di dalam hati
+    if (s === 1) out.push({ id: 'porta', kind: 'vena', r: 0.0048, pts: [[0.004, 1.03, 0.026], [-0.004, 1.06, 0.0], [-0.016, 1.088, -0.002], [-0.03, 1.112, 0.004], [-0.046, 1.126, 0.008], [-0.075, 1.136, 0.004]] })
+    if (s === 1) out.push({ id: 'porta-kiri', kind: 'vena', r: 0.0034, pts: [[-0.03, 1.112, 0.004], [-0.018, 1.13, 0.016], [0.0, 1.145, 0.026]] })
+    if (s === 1) out.push({ id: 'porta-limpa', kind: 'vena', r: 0.0036, pts: [[0.096, 1.128, -0.044], [0.06, 1.106, -0.034], [0.02, 1.08, -0.016], [-0.004, 1.06, 0.0]] })
     out.push({ id: `renalis-${sn}`, kind: 'arteri', r: 0.003, pts: [[0.012 + s * 0.004, 1.08, -0.04], [s * 0.04, 1.078, -0.05], [s * 0.052, 1.075, -0.055]] })
   }
   return out
@@ -195,9 +200,9 @@ export function nervePaths(): { id: string; pts: V3[]; r: number; taper?: number
     }
     // saraf vagus: dari batang otak turun di leher di samping arteri karotis, ke jantung, paru, dan lambung
     out.push({ id: `vagus-${sn}`, r: 0.0018, pts: [[s * 0.01, 1.61, -0.025], [s * 0.022, 1.56, -0.006], [s * 0.024, 1.47, 0.01], [s * 0.02, 1.4, 0.0], [s * 0.022, 1.33, -0.02], [s * 0.012, 1.24, -0.03], [s * 0.012, 1.19, -0.018], [s * 0.03, 1.165, 0.0]] })
-    // saraf optik: dari bola mata ke belakang, bersilang di depan tangkai hipofisis, lalu masuk ke otak
+    // saraf optik: dari belakang bola mata ke belakang dan ke tengah, bersilang (kiasma) tepat di depan tangkai hipofisis, lalu jalur optik masuk ke otak
     const e = EYE(s)
-    out.push({ id: `optik-${sn}`, r: 0.0021, pts: [[e[0] * 0.95, e[1], e[2] - 0.01], [s * 0.019, 1.641, 0.042], [s * 0.004, 1.645, 0.024], [-s * 0.012, 1.651, 0.008], [-s * 0.02, 1.66, -0.008]] })
+    out.push({ id: `optik-${sn}`, r: 0.0021, pts: [[e[0] * 0.97, e[1], e[2] - 0.0095], [s * 0.022, 1.6385, 0.049], [s * 0.011, 1.6405, 0.031], [s * 0.003, 1.642, 0.0205], [-s * 0.006, 1.643, 0.014], [-s * 0.014, 1.6445, 0.005], [-s * 0.019, 1.646, -0.004]] })
   }
   return out
 }
@@ -232,7 +237,7 @@ export const REFLEX_BACK: V3[] = armNerve(-1).slice(0, 6)
 // ---------- saluran cerna ----------
 export const ESOPHAGUS: V3[] = [[0, 1.585, 0.06], [0, 1.565, 0.015], [0, 1.52, -0.012], [0, 1.42, -0.03], [0.005, 1.3, -0.035], [0.02, 1.21, -0.02], [0.04, 1.178, -0.004], [0.052, 1.168, 0.006]]
 /** Lambung bentuk J: fundus, badan, antrum, pilorus. */
-export const STOMACH: V3[] = [[0.066, 1.168, 0.0], [0.084, 1.14, 0.022], [0.084, 1.106, 0.036], [0.062, 1.08, 0.045], [0.03, 1.074, 0.048], [0.006, 1.084, 0.042], [-0.014, 1.098, 0.032]]
+export const STOMACH: V3[] = [[0.068, 1.17, 0.002], [0.08, 1.146, 0.02], [0.074, 1.114, 0.034], [0.054, 1.09, 0.043], [0.028, 1.079, 0.047], [0.006, 1.085, 0.042], [-0.014, 1.098, 0.032]]
 /** Duodenum melengkung seperti huruf C mengelilingi kepala pankreas. */
 export const DUODENUM: V3[] = [[-0.014, 1.098, 0.032], [-0.034, 1.092, 0.022], [-0.048, 1.072, 0.012], [-0.046, 1.045, 0.01], [-0.026, 1.034, 0.012], [0.0, 1.036, 0.012], [0.02, 1.046, 0.014]]
 
