@@ -164,7 +164,7 @@ export function CameraRig() {
       enableDamping
       dampingFactor={0.09}
       minDistance={0.2}
-      maxDistance={5}
+      maxDistance={9}
       rotateSpeed={0.7}
       zoomSpeed={0.8}
       panSpeed={0.7}
