@@ -96,6 +96,8 @@ export class SoftRenderer {
   private idNames: string[] = []
   private idIndex = new Map<string, number>()
   private lastKey = ''
+  /** Jumlah bagian tubuh yang ikut tergambar pada gambar terakhir; 0 berarti tubuh belum tampil. */
+  private drawnBody = 0
   private lastTime = 0
   private force = true
   private lastScene: THREE.Scene | null = null
@@ -155,7 +157,7 @@ export class SoftRenderer {
   isStale(camera: THREE.Camera) {
     camera.updateMatrixWorld()
     const key = camera.matrixWorld.elements.map((v) => v.toFixed(3)).join(',') + '|' + camera.projectionMatrix.elements.map((v) => v.toFixed(4)).join(',')
-    return key !== this.lastKey
+    return key !== this.lastKey || this.drawnBody === 0
   }
 
   /** Render sekarang juga (dipakai halaman uji). */
@@ -187,6 +189,9 @@ export class SoftRenderer {
       ids[i] = -1
     }
     scene.updateMatrixWorld()
+    let nb = 0
+    scene.getObjectByName('tubuh')?.traverseVisible((o) => { if ((o as THREE.Mesh).isMesh) nb++ })
+    this.drawnBody = nb
     const vp = new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     const camPos = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld)
 
