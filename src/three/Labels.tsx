@@ -159,13 +159,15 @@ export function LabelTracker() {
       const el = labelEls[c.l.id]
       const st = lstate[c.l.id]
       if (!el) continue
+      // titik yang terlalu dekat dengan titik label lain yang sudah tampil tidak diberi label, supaya tidak berdesakan
+      if (finals.some((f) => Math.hypot(f.c.x - c.x, f.c.y - c.y) < 22)) { st.okFrames = 0; continue }
       if (!st.w || now - st.measuredAt > 1000) { st.w = el.offsetWidth || 90; st.h = el.offsetHeight || 28; st.measuredAt = now }
       const w = st.w, h = st.h
       const side = Math.abs(c.x - c.bx) < 6 ? (c.l.at[0] >= 0 ? 1 : -1) * (camPos.current.z >= 0 ? -1 : 1) : Math.sign(c.x - c.bx)
       // calon posisi: ke samping luar tubuh dulu, makin jauh, lalu ke atas dan ke bawah
       const opts: [number, number][] = []
       const out = Math.max(16, c.ex - Math.abs(c.x - c.bx) + 14)
-      for (const g of [out, out + 45, out + 95]) for (const dy of [0, -(h + 6), h + 6]) opts.push([side * (w / 2 + g), dy])
+      for (const g of [out, out + 45, out + 95, out + 150]) for (const dy of [0, -(h + 6), h + 6, -2 * (h + 6), 2 * (h + 6)]) opts.push([side * (w / 2 + g), dy])
       const outB = Math.max(16, c.ex + Math.abs(c.x - c.bx) + 14)
       for (const g of [outB, outB + 45]) for (const dy of [0, -(h + 6), h + 6]) opts.push([-side * (w / 2 + g), dy])
       for (const g of [16, 50]) opts.push([side * (w / 2 + g), 0])

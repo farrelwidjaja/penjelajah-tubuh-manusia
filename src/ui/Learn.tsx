@@ -105,7 +105,7 @@ export function LearnSheet() {
           </label>
           {terms.length ? (
             <dl className="glossary">
-              {terms.map((g) => <div key={g.kata} className="term"><dt>{g.kata}</dt><dd><Teks s={g.arti} /></dd></div>)}
+              {terms.map((g) => <div key={g.kata} className="term"><dt>{g.kata}<span className="sr-only">: </span></dt><dd><Teks s={g.arti} /></dd></div>)}
             </dl>
           ) : (
             <div className="empty">

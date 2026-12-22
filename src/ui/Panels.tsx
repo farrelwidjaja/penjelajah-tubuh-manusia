@@ -62,7 +62,7 @@ export function OrganPanel() {
         <h3>Angka nyata</h3>
         <dl className="facts">
           {o.angka.map((a) => (
-            <div key={a.label} className="fact"><dt>{a.label}</dt><dd><Teks s={a.nilai} /></dd></div>
+            <div key={a.label} className="fact"><dt>{a.label}<span className="sr-only">: </span></dt><dd><Teks s={a.nilai} /></dd></div>
           ))}
         </dl>
       </section>
@@ -166,6 +166,7 @@ function BreathControls() {
   const breath = useStore((s) => s.breath)
   const rate = useAnim((a) => a.breathRate, 200)
   const hold = useAnim((a) => a.holdLeft, 200)
+  const step = useAnim((a) => a.breathStep, 200)
   const set = (b: 'normal' | 'dalam' | 'tahan') => useStore.setState({ breath: b, breathT0: performance.now() / 1000 })
   return (
     <section className="card anim-card">
@@ -176,7 +177,7 @@ function BreathControls() {
         <button className="seg-btn" aria-pressed={breath === 'tahan'} onClick={() => set(breath === 'tahan' ? 'normal' : 'tahan')}>{breath === 'tahan' ? 'Lepaskan' : 'Tahan napas'}</button>
       </div>
       <p className="readout" aria-live="polite">
-        {breath === 'tahan' ? <><strong>{hold}</strong>{' '}<span>detik lagi menahan napas</span></> : breath === 'dalam' ? <><strong>1</strong>{' '}<span>tarikan napas dalam, pelan</span></> : <><strong>{rate}</strong>{' '}<span>napas per menit</span></>}
+        {breath === 'tahan' ? <><strong>{hold}</strong>{' '}<span>detik lagi menahan napas</span></> : breath === 'dalam' ? <><strong>6</strong>{' '}<span>napas dalam per menit, berulang sampai Biasa dipilih</span><span className="breath-step" aria-hidden="true">{['Tarik napas', 'Tahan sebentar', 'Buang napas pelan'][step]}</span></> : <><strong>{rate}</strong>{' '}<span>napas per menit</span></>}
       </p>
       <p className="small">Saat menarik napas, diafragma turun dan mendatar sehingga paru-paru mengembang. Saat membuang napas, diafragma naik kembali. Napas biasa saat istirahat sekitar <span className="nw">12 sampai 20 kali</span> per menit.</p>
     </section>

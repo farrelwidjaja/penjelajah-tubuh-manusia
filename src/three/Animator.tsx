@@ -42,12 +42,12 @@ export function Animator() {
       animState.holdLeft = 0
       holdStart.current = 0
     } else if (s.breath === 'dalam') {
-      const e = now - s.breathT0
+      // napas dalam berulang terus (6 kali per menit) sampai pengguna memilih Biasa atau Tahan napas
+      const e = (now - s.breathT0) % 10
       amp = 2.2
-      if (e < 3.5) b = 0.5 - 0.5 * Math.cos((e / 3.5) * Math.PI)
-      else if (e < 4.3) b = 1
-      else if (e < 8.3) b = 0.5 + 0.5 * Math.cos(((e - 4.3) / 4) * Math.PI)
-      else { useStore.setState({ breath: 'normal' }) }
+      if (e < 4) { b = 0.5 - 0.5 * Math.cos((e / 4) * Math.PI); animState.breathStep = 0 }
+      else if (e < 5) { b = 1; animState.breathStep = 1 }
+      else { b = 0.5 + 0.5 * Math.cos(((e - 5) / 5) * Math.PI); animState.breathStep = 2 }
       animState.breathRate = 6
     } else {
       const e = now - s.breathT0

@@ -40,7 +40,7 @@ export function setSex(sex: Sex) {
   const keep = s.selected && inModel(s.selected, sex) ? s.selected : null
   useStore.setState({ sex, hovered: null })
   if (s.selected && !keep) s.select(null)
-  if (s.tour.active) { goTour(s.tour.step); return }
+  if (s.tour.active) { tourSex = sex; goTour(s.tour.step); return }
   if (keep) s.cam({ kind: 'fly', organ: keep })
   else if (s.system && viewOf(s.system, sex)) s.cam({ kind: 'view', ...viewOf(s.system, sex)! })
   else s.cam({ kind: 'reset' })
@@ -87,8 +87,13 @@ export function resetView() {
   s.cam({ kind: 'reset' })
 }
 
+/** Model yang dipilih pengguna sebelum tur. Tur boleh berganti model untuk pemberhentian tertentu,
+ *  tetapi tidak menyimpannya; saat tur selesai model semula dikembalikan. */
+let tourSex: Sex | null = null
+
 export function startTour() {
   const s = useStore.getState()
+  tourSex = s.sex
   if (s.system) closeSystem()
   useStore.setState({ tour: { active: true, step: 0 }, sheet: null, selected: null, welcome: false })
   setWelcomeSeen(true)
@@ -98,7 +103,7 @@ export function startTour() {
 export function goTour(step: number) {
   const stop = TOUR[step]
   const s = useStore.getState()
-  if (stop.sex && stop.sex !== s.sex) { save('model', stop.sex); useStore.setState({ sex: stop.sex }) }
+  if (stop.sex && stop.sex !== s.sex) useStore.setState({ sex: stop.sex, hovered: null })
   const layers = Object.fromEntries(stop.lapisan.map((l) => [l, true]))
   s.setLayers(layers, true)
   s.setXray(!!stop.xray)
@@ -110,6 +115,8 @@ export function goTour(step: number) {
 export function endTour(resetView = true) {
   const s = useStore.getState()
   useStore.setState({ tour: { active: false, step: 0 }, selected: null })
+  if (tourSex && tourSex !== s.sex) useStore.setState({ sex: tourSex, hovered: null })
+  tourSex = null
   s.setLayers({ kulit: true, otot: true, tulang: true, organ: true, pembuluh: true, saraf: true })
   s.setXray(false)
   if (resetView) s.cam({ kind: 'reset' })
@@ -118,11 +125,11 @@ export function endTour(resetView = true) {
 /** Memilih organ dari daftar atau pencarian: semua lapisan yang menutupinya dimatikan,
  *  sehingga organ benar-benar tampak dan keadaan lapisan tetap jujur. */
 export function focusOrgan(id: string) {
+  if (useStore.getState().tour.active) endTour(false)
   const s0 = useStore.getState()
   // organ milik model lain: pindah model dulu
   const sx = ORGAN_MAP[id].sex
   if (sx && sx !== s0.sex) { save('model', sx); useStore.setState({ sex: sx, hovered: null }) }
-  if (s0.tour.active) endTour(false)
   if (s0.system && !SYSTEM_MAP[s0.system].organ.includes(id)) closeSystem()
   const s = useStore.getState()
   const o = ORGAN_MAP[id]

@@ -53,7 +53,7 @@ function Gambar({ id }: { id: InsetId }) {
       <path d="M150 85 v60 q0 15 15 15 q15 0 15 -15 v-60" stroke={yel} strokeWidth="5" fill="none" />
       <path d="M200 35 q25 0 25 25 v100" stroke={yel} strokeWidth="5" fill="none" />
       <path d="M240 20 v150" stroke="#c9a46a" strokeWidth="8" fill="none" />
-      <text x="20" y="85" {...t}>1</text><text x="110" y="35" {...t}>2</text><text x="185" y="150" {...t}>3</text><text x="250" y="100" {...t}>4</text>
+      <text x="38" y="49" {...t}>1</text><text x="110" y="35" {...t}>2</text><text x="185" y="150" {...t}>3</text><text x="250" y="100" {...t}>4</text>
     </svg>
   )
   if (id === 'alveoli') return (
@@ -63,7 +63,7 @@ function Gambar({ id }: { id: InsetId }) {
       <path d="M95 90 L120 60 M95 90 L120 125 M95 90 L150 95" stroke={pink} strokeWidth="6" />
       <path d="M100 40 q40 -20 70 -5 q40 20 60 60 q10 40 -30 60 q-40 20 -90 10" stroke={red} strokeWidth="3" fill="none" />
       <path d="M110 150 q50 20 90 -10" stroke={blue} strokeWidth="3" fill="none" />
-      <text x="40" y="80" {...t}>1</text><text x="146" y="99" {...t}>2</text><text x="235" y="95" {...t}>3</text><text x="250" y="150" {...t}>4</text>
+      <text x="40" y="80" {...t}>1</text><text x="197" y="44" {...t}>2</text><text x="235" y="95" {...t}>3</text><text x="250" y="150" {...t}>4</text>
       <path d="M240 140 l14 0 l-4 -4 M254 140 l-4 4" stroke={ink} fill="none" />
     </svg>
   )

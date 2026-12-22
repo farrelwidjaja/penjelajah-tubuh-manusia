@@ -129,7 +129,7 @@ export function LayerControls() {
               <label className={'layer-toggle' + (st.tampak ? '' : ' is-hidden')}>
                 <input type="checkbox" checked={layers[l.id]} onChange={(e) => setLayer(l.id, e.target.checked)} />
                 <span className="sw" style={{ background: l.warna }} aria-hidden="true" />
-                <span className="layer-name">{l.nama}<span className="layer-state">{st.teks}</span></span>
+                <span className="layer-name">{l.nama}{' '}<span className="layer-state">{st.teks}</span></span>
               </label>
             </li>
           )
