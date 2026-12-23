@@ -145,4 +145,6 @@ export const FACE_DIR: Record<string, [number, number, number]> = {
   // otot depan hanya diberi label bila tubuh dilihat dari depan atau samping depan, otot belakang hanya dari belakang
   pektoralis: [0, 0.1, 1], 'otot-perut': [0, 0, 1], kuadrisep: [0, 0, 1],
   latisimus: [0, 0, -1], gluteus: [0, 0, -1], hamstring: [0, 0, -1], betis: [0, 0, -1], trisep: [0, 0, -1],
+  // organ wajah menghadap depan: dari belakang kepala labelnya tidak ditampilkan walau kepala tembus pandang
+  mata: [0, 0, 1], hidung: [0, 0, 1], lidah: [0, 0, 1],
 }

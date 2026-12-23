@@ -347,7 +347,7 @@ export function LabelTracker() {
       if (tourSys && (l.organ ? s.selected !== l.organ && !inTourSys(l.organ, tourSys) : l.sys !== tourSys)) ok = false
       // arah hadap organ tetap menentukan untuk otot, tulang, dan kulit (bagian depan dan belakang adalah benda berbeda);
       // organ dalam, pembuluh, dan saraf cukup memakai titik permukaan yang terlihat
-      const fn = sf && l.layer !== 'otot' && l.layer !== 'tulang' && l.layer !== 'kulit' ? null : faceOf(l, ai)
+      const fn = sf && l.layer !== 'otot' && l.layer !== 'tulang' && l.layer !== 'kulit' && !(l.id in FACE_DIR) && !(l.id in FACE_MIN) ? null : faceOf(l, ai)
       if (fn && fn.dot(camPos.current.clone().sub(new THREE.Vector3(...AT)).normalize()) < (FACE_MIN[l.id] ?? -0.12)) ok = false
       // sisi tubuh yang membelakangi kamera: labelnya tidak ditampilkan
       v.current.set(...AT)
