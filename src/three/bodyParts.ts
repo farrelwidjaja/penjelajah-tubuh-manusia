@@ -47,7 +47,7 @@ const C = {
 /** Daun telinga: lempeng berlekuk dengan lingkar luar (heliks) melengkung dari depan atas ke belakang lalu turun ke cuping, tonjolan kecil (tragus) di depan liang. */
 function earPinna(s: 1 | -1, k: number): THREE.BufferGeometry[] {
   const g: THREE.BufferGeometry[] = []
-  const X = (back: number) => s * (0.0805 + 0.0055 * back * k)
+  const X = (back: number) => s * (0.0755 + 0.0055 * back * k)
   const shell = warp(blob([0.0024, 0.0185 * k, 0.0105 * k], (n) => (n.x * s > 0.3 && Math.hypot(n.y, n.z) < 0.7 ? -0.0011 : 0), 20, 16), (x, y, z) => {
     const back = Math.max(0, -z / (0.0105 * k))
     return [X(back) + x, 1.6415 + y, -0.0085 + z]
@@ -500,34 +500,29 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   const mMata = mat('mata', C.mataPutih, 'organ', { organ: 'mata', roughness: 0.25 })
   const mIris = mat('mata-iris', C.iris, 'organ', { organ: 'mata', roughness: 0.3 })
   const mPupil = mat('mata-pupil', C.pupil, 'organ', { organ: 'mata', roughness: 0.2 })
-  const eyes: THREE.BufferGeometry[] = [], iris: THREE.BufferGeometry[] = [], pupil: THREE.BufferGeometry[] = [], cone: THREE.BufferGeometry[] = []
+  const eyes: THREE.BufferGeometry[] = [], iris: THREE.BufferGeometry[] = [], pupil: THREE.BufferGeometry[] = []
   for (const s of [1, -1] as const) {
-    eyes.push(moved(new THREE.SphereGeometry(0.011, 20, 14), EYE(s)))
+    eyes.push(moved(new THREE.SphereGeometry(0.0098, 22, 16), EYE(s)))
     const look: V3 = [Math.PI / 2, 0, 0]
-    iris.push(moved(new THREE.SphereGeometry(0.01115, 20, 6, 0, Math.PI * 2, 0, 0.5), EYE(s), look))
-    pupil.push(moved(new THREE.SphereGeometry(0.0113, 16, 4, 0, Math.PI * 2, 0, 0.22), EYE(s), look))
-    // isi rongga mata: otot penggerak bola mata dan lemak berbentuk kerucut di belakang bola mata, sehingga bola mata
-    // tampak duduk di rongganya dan saraf optik tidak tampak seperti tangkai
-    const e = EYE(s)
-    cone.push(taperTube([[e[0], e[1], e[2] - 0.004], [e[0] * 0.95, e[1] + 0.0006, e[2] - 0.012], [e[0] * 0.9, e[1] + 0.001, e[2] - 0.019]], (t) => 0.0108 * (1 - 0.55 * t), 12, 16))
+    iris.push(moved(new THREE.SphereGeometry(0.00995, 20, 6, 0, Math.PI * 2, 0, 0.5), EYE(s), look))
+    pupil.push(moved(new THREE.SphereGeometry(0.0101, 16, 4, 0, Math.PI * 2, 0, 0.22), EYE(s), look))
   }
   // kelopak mata: cincin jaringan di tepi depan bola mata, sehingga yang tampak hanya bagian depan bola mata di celah kelopak,
   // bukan bola utuh yang menonjol seperti mata boneka
   const lids: THREE.BufferGeometry[] = []
   for (const s of [1, -1] as const) {
     const e = EYE(s)
-    const lid = new THREE.TorusGeometry(0.0098, 0.0036, 10, 28)
+    const lid = new THREE.TorusGeometry(0.0086, 0.0026, 10, 28)
     lid.scale(1, 0.72, 1)
-    lids.push(moved(lid, [e[0], e[1], e[2] + 0.0068]))
+    lids.push(moved(lid, [e[0], e[1], e[2] + 0.0062]))
   }
   add('mata-kelopak', merge(lids), mat('mata-kelopak', '#c98d7a', 'organ', { organ: 'mata', roughness: 0.6 }))
   // rongga mata: mangkuk jaringan yang membungkus bola mata kecuali tudung depannya, sehingga dari samping pun bola mata
   // tampak duduk di rongganya dan hanya bagian depannya yang terlihat
   const cups: THREE.BufferGeometry[] = []
-  for (const s of [1, -1] as const) cups.push(moved(new THREE.SphereGeometry(0.0119, 22, 14, 0, Math.PI * 2, 0.95, Math.PI - 0.95), EYE(s), [Math.PI / 2, 0, 0]))
+  for (const s of [1, -1] as const) cups.push(moved(new THREE.SphereGeometry(0.0106, 22, 14, 0, Math.PI * 2, 0.95, Math.PI - 0.95), EYE(s), [Math.PI / 2, 0, 0]))
   add('mata-mangkuk', merge(cups), mat('mata-mangkuk', '#b07463', 'organ', { organ: 'mata', roughness: 0.7 }))
   add('mata', merge(eyes), mMata); add('mata-iris', merge(iris), mIris); add('mata-pupil', merge(pupil), mPupil)
-  add('mata-rongga', merge(cone), mat('mata-rongga', '#c27f6c', 'organ', { organ: 'mata', roughness: 0.6 }))
 
   // tiroid
   const mTiroid = mat('tiroid', C.tiroid, 'organ', { organ: 'tiroid', roughness: 0.5 })
@@ -545,7 +540,7 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   add('telinga', merge(([1, -1] as const).flatMap((s) => {
     const g: THREE.BufferGeometry[] = []
     g.push(...earPinna(s, 0.86))
-    g.push(taperTube([[s * 0.083, 1.6395, -0.003], [s * 0.076, 1.6395, -0.005], [s * 0.068, 1.639, -0.007], [s * 0.061, 1.638, -0.008]], (t) => 0.0034 - 0.0012 * t, 12, 10)) // liang telinga
+    g.push(taperTube([[s * 0.078, 1.6395, -0.003], [s * 0.073, 1.6395, -0.005], [s * 0.068, 1.639, -0.007], [s * 0.061, 1.638, -0.008]], (t) => 0.0034 - 0.0012 * t, 12, 10)) // liang telinga
     g.push(moved(new THREE.CylinderGeometry(0.0042, 0.0042, 0.0006, 16), [s * 0.0605, 1.638, -0.008], [0, 0, Math.PI / 2])) // gendang telinga
     g.push(taperTube([[s * 0.06, 1.638, -0.008], [s * 0.0565, 1.6385, -0.007], [s * 0.0535, 1.637, -0.006]], () => 0.0011, 6, 6)) // tulang pendengaran
     const spiral: V3[] = []
@@ -562,8 +557,8 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   {
     const nose = warp(new THREE.SphereGeometry(1, 22, 18), (x, y, z) => {
       const t = (1 - y) / 2 // 0 di pangkal, 1 di dasar
-      const w = 0.95 * (0.0066 + 0.0068 * Math.pow(t, 1.6) + (t > 0.72 ? 0.004 * Math.sin((t - 0.72) / 0.28 * Math.PI / 2) * (Math.abs(x) > 0.5 ? 1 : 0.4) : 0))
-      const zf = 0.094 + 0.0165 * Math.pow(t, 1.3) - (t > 0.9 ? 0.011 * (t - 0.9) / 0.1 : 0)
+      const w = 1.05 * (0.0066 + 0.0068 * Math.pow(t, 1.6) + (t > 0.72 ? 0.004 * Math.sin((t - 0.72) / 0.28 * Math.PI / 2) * (Math.abs(x) > 0.5 ? 1 : 0.4) : 0))
+      const zf = 0.094 + 0.0185 * Math.pow(t, 1.3) - (t > 0.9 ? 0.011 * (t - 0.9) / 0.1 : 0)
       const zb = 0.078 + 0.004 * t
       return [x * w, 1.648 - 0.038 * t + (t > 0.85 ? 0.002 : 0), zb + (zf - zb) * (z + 1) / 2]
     })
@@ -576,9 +571,9 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
     add('hidung-lubang', merge(nostril), mat('hidung-lubang', '#5a2a26', 'organ', { organ: 'hidung', roughness: 0.8 }))
   }
   // lidah: badan lidah di dasar mulut, ujung di belakang gigi depan, pangkal melengkung turun ke tenggorokan
-  add('lidah', warp(blob([0.0152, 0.0076, 0.0225], (n) => (n.y > 0.3 ? 0.0009 * Math.sin(n.x * 40) * Math.sin(n.z * 40) : 0) - (n.y > 0.6 && Math.abs(n.x) < 0.12 ? 0.0015 : 0), 32, 20), (x, y, z) => {
+  add('lidah', warp(blob([0.0152, 0.0095, 0.0195], (n) => (n.y > 0.3 ? 0.0009 * Math.sin(n.x * 40) * Math.sin(n.z * 40) : 0) - (n.y > 0.6 && Math.abs(n.x) < 0.12 ? 0.0015 : 0), 32, 20), (x, y, z) => {
     const back = Math.max(0, (-z - 0.008) / 0.022) // 0 di depan, 1 di pangkal
-    return [x * (1 - 0.25 * Math.max(0, z / 0.0225)) * (1 - 0.12 * back), 1.5905 + y * (1 + 0.8 * back) - 0.02 * back * back, 0.047 + z - 0.006 * back]
+    return [x * (1 - 0.25 * Math.max(0, z / 0.0195)) * (1 - 0.12 * back), 1.5905 + y * (1 + 0.8 * back) - 0.02 * back * back, 0.047 + z - 0.006 * back]
   }), mat('lidah', '#d8726c', 'organ', { organ: 'lidah', roughness: 0.6 }))
   // limfatik: kelenjar getah bening berkelompok di leher, ketiak, dada, perut, dan lipat paha
   add('kelenjar-getah-bening', merge(LYMPH_NODES.map(([x, y, z, r]) => moved(blob([r, r * 0.8, r * 0.9]), [x, y, z]))), mat('kelenjar-getah-bening', '#86c98a', 'organ', { organ: 'kelenjar-getah-bening', roughness: 0.5 }))

@@ -14,7 +14,7 @@ export const LABEL_AT: Record<string, V3> = {
   femur: [0.108, 0.72, 0.024],
   ginjal: [0.0942, 1.096, -0.0693],
   paru: [-0.085, 1.34, 0.06],
-  mata: [0.0322, 1.638, 0.0855],
+  mata: [0.0318, 1.638, 0.0782],
   'tulang-belakang': [0, 1.0603, -0.0369],
   rusuk: [0.125, 1.29, 0.03],
   'usus-besar': [-0.095, 1.005, 0.0535],
@@ -72,7 +72,7 @@ export const LABEL_AT: Record<string, V3> = {
   'vena-porta': [-0.052, 1.129, 0.008],
   'arteri-femoralis': [0.083, 0.7, 0.033],
   'sumsum-tulang-belakang': [0, 1.21, -0.1051],
-  'saraf-optik': [-0.003, 1.644, 0.0205],
+  'saraf-optik': [0.012, 1.641, 0.037],
   'saraf-vagus': [0.0232, 1.36, -0.0085],
   'pleksus-brakialis': [0.0787, 1.4218, -0.0274],
   'saraf-skiatik': [0.0935, 0.79, -0.0466],
@@ -95,7 +95,7 @@ export const LABEL_AT: Record<string, V3> = {
   'kelenjar-getah-bening': [0.145, 1.355, 0.006],
   'timus': [0.0085, 1.395, 0.0766],
   'tonsil': [0.0309, 1.589, 0.0357],
-  'telinga': [0.0824, 1.645, -0.008],
+  'telinga': [0.0774, 1.645, -0.008],
   'hidung': [0, 1.626, 0.1035],
   'lidah': [0, 1.5935, 0.068],
   hipofisis: [0.0035, 1.6361, 0.0166],
@@ -145,6 +145,9 @@ export const FACE_DIR: Record<string, [number, number, number]> = {
   sternum: [0, 0.2, 1],
   // saraf optik berjalan dari bola mata ke belakang; dari belakang kepala ia tertutup otak, jadi labelnya hanya dari depan atau samping
   'saraf-optik': [0, 0, 1],
+  // diafragma dilihat dari belakang tertutup hati, ginjal, dan lambung; dari sana bagian yang tampak mudah dikira hati,
+  // jadi labelnya hanya diberi dari depan atau samping (misalnya di pencarian Ginjal yang dilihat dari belakang)
+  diafragma: [0, 0.2, 1],
   // otot depan hanya diberi label bila tubuh dilihat dari depan atau samping depan, otot belakang hanya dari belakang
   pektoralis: [0, 0.1, 1], 'otot-perut': [0, 0, 1], kuadrisep: [0, 0, 1],
   latisimus: [0, 0, -1], gluteus: [0, 0, -1], hamstring: [0, 0, -1], betis: [0, 0, -1], trisep: [0, 0, -1],

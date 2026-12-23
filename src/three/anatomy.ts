@@ -15,7 +15,7 @@ export const J = {
 }
 export const L = (p: V3, side: 1 | -1): V3 => [p[0] * side, p[1], p[2]]
 /** Pusat bola mata; s = 1 mata kiri. */
-export const EYE = (s: 1 | -1): V3 => [s * 0.0295, 1.638, 0.0745]
+export const EYE = (s: 1 | -1): V3 => [s * 0.0295, 1.638, 0.069]
 /** Tinggi pusat ginjal; ginjal kanan sedikit lebih rendah karena ada hati di atasnya. */
 export const KIDNEY_Y = (s: 1 | -1) => (s === 1 ? 1.096 : 1.082)
 
@@ -212,7 +212,8 @@ export function nervePaths(): { id: string; pts: V3[]; r: number; taper?: number
     out.push({ id: `vagus-${sn}`, r: 0.0018, pts: [[s * 0.01, 1.61, -0.025], [s * 0.022, 1.56, -0.006], [s * 0.024, 1.47, 0.01], [s * 0.02, 1.4, 0.0], [s * 0.022, 1.33, -0.02], [s * 0.012, 1.24, -0.03], [s * 0.012, 1.19, -0.018], [s * 0.03, 1.165, 0.0]] })
     // saraf optik: dari belakang bola mata ke belakang dan ke tengah, bersilang (kiasma) tepat di depan tangkai hipofisis, lalu jalur optik masuk ke otak
     const e = EYE(s)
-    out.push({ id: `optik-${sn}`, r: 0.0021, pts: [[e[0] * 0.97, e[1], e[2] - 0.0095], [s * 0.022, 1.6385, 0.049], [s * 0.011, 1.6405, 0.031], [s * 0.003, 1.642, 0.0205], [-s * 0.006, 1.643, 0.014], [-s * 0.014, 1.6445, 0.005], [-s * 0.019, 1.646, -0.004]] })
+    // saraf optik pendek: dari belakang bola mata ke persilangan saraf optik di tengah kepala (sekitar 4 cm), tidak berlanjut ke belakang
+    out.push({ id: `optik-${sn}`, r: 0.0019, pts: [[e[0] * 0.97, e[1], e[2] - 0.0088], [s * 0.021, 1.6392, 0.048], [s * 0.011, 1.641, 0.037], [s * 0.003, 1.642, 0.031], [0, 1.6425, 0.029]] })
   }
   return out
 }

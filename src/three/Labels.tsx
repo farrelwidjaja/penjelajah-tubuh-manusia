@@ -457,9 +457,9 @@ export function LabelTracker() {
     // bagian wajah yang tidak boleh dilintasi garis label kepala: kedua mata, ujung hidung, mulut, dan kedua telinga
     const eyePts: { x: number; y: number; r: number; id: string }[] = []
     const FACE_PTS: [string, [number, number, number], number][] = [
-      ['mata', [0.0295, 1.638, 0.079], 0.012], ['mata', [-0.0295, 1.638, 0.079], 0.012],
+      ['mata', [0.0295, 1.638, 0.074], 0.011], ['mata', [-0.0295, 1.638, 0.074], 0.011],
       ['hidung', [0, 1.618, 0.103], 0.011], ['lidah', [0, 1.592, 0.072], 0.011],
-      ['telinga', [0.08, 1.642, -0.006], 0.012], ['telinga', [-0.08, 1.642, -0.006], 0.012],
+      ['telinga', [0.076, 1.642, -0.006], 0.012], ['telinga', [-0.076, 1.642, -0.006], 0.012],
     ]
     for (const [id, at, rr] of FACE_PTS) {
       if ((opOf[id] ?? 0) <= 0.3) continue
@@ -509,17 +509,20 @@ export function LabelTracker() {
       opts.push([0, -(h / 2 + 16)], [0, h / 2 + 16])
       // organ perut dan panggul yang dekat garis tengah (hati, lambung, usus, uterus, vagina, kolon sigmoid, vena porta): label diletakkan
       // dekat di sisi terdekat organnya dengan garis pendek mendatar, bukan di luar tubuh dengan garis panjang yang melintasi perut
-      const belly = c.pri < 900 && c.wy > 0.75 && c.wy < 1.17 && Math.abs(c.x - c.bx) < 0.6 * c.ex
+      const belly = (c.pri < 900 || s.tour.active) && c.wy > 0.75 && c.wy < 1.17 && Math.abs(c.x - c.bx) < 0.6 * c.ex
       const nearIdx: number[] = []
       if (belly) {
-        for (const g of [12, 40, 70]) for (const dy of [0, -(h * 0.5 + 4), h * 0.5 + 4]) { nearIdx.push(opts.length); opts.push([side * (w / 2 + g), dy]) }
+        for (const g of [12, 40, 70, 100]) for (const dy of [0, -(h * 0.5 + 4), h * 0.5 + 4, -(h + 8), h + 8]) { nearIdx.push(opts.length); opts.push([side * (w / 2 + g), dy]) }
         // tepat di atas atau di bawah organ, garisnya tegak dan pendek
         for (const dy of [h / 2 + 18, -(h / 2 + 18), h / 2 + 40, -(h / 2 + 40)]) { nearIdx.push(opts.length); opts.push([0, dy]) }
         for (const g of [12, 40]) for (const dy of [0, -(h * 0.5 + 4), h * 0.5 + 4]) { nearIdx.push(opts.length); opts.push([-side * (w / 2 + g), dy]) }
       }
       let chosen = -1
       let box: Box | null = null
-      const base = belly ? nearIdx : opts.map((_, i) => i)
+      // ciri di garis tengah wajah (hidung, lidah): coba dulu tepat di bawah atau di atasnya, lalu dekat di sisinya
+      const headMid = c.wy > 1.5 && headR > 0 && Math.abs(c.x - c.hx) < 0.25 * headR
+      const midOrder = headMid ? [opts.length - 1 - nearIdx.length, opts.length - 2 - nearIdx.length, 26, 27] : []
+      const base = belly ? nearIdx : headMid ? [...midOrder, ...opts.map((_, i) => i).filter((i) => !midOrder.includes(i))] : opts.map((_, i) => i)
       const order = st.cand >= 0 && base.includes(st.cand) ? [st.cand, ...base.filter((i) => i !== st.cand)] : base
       // dua putaran: putaran pertama menolak letak yang garis penunjuknya memotong garis label lain atau melewati titik label lain;
       // bila tidak ada yang lolos, putaran kedua mengizinkannya (garis yang bersilang masih ditukar di bawah)
@@ -536,7 +539,7 @@ export function LabelTracker() {
         if (blockers.boxes.some((p) => hit(p, b))) continue
         // label tidak boleh menutupi titik label lain
         // (label perut di dekat organnya hanya menghindari titik label yang sudah tampil; label berikutnya yang titiknya tertutup mengalah)
-        if ((belly ? finals.map((f) => ({ x: f.c.x, y: f.c.y })) : dots).some((d) => !(d.x === c.x && d.y === c.y) && d.x > b.x0 - 4 && d.x < b.x1 + 4 && d.y > b.y0 - 4 && d.y < b.y1 + 4)) continue
+        if ((belly && c.pri < 900 ? finals.map((f) => ({ x: f.c.x, y: f.c.y })) : dots).some((d) => !(d.x === c.x && d.y === c.y) && d.x > b.x0 - 4 && d.x < b.x1 + 4 && d.y > b.y0 - 4 && d.y < b.y1 + 4)) continue
         // titik penunjuk juga tidak boleh tertutup panel
         if (blockers.boxes.some((p) => c.x > p.x0 && c.x < p.x1 && c.y > p.y0 && c.y < p.y1)) continue
         if (Math.abs(c.ax) < 0.24 && handPts.length) {
@@ -549,7 +552,9 @@ export function LabelTracker() {
         // label kepala: garis keluar mendatar ke sisi wajah tempat titiknya berada, tidak turun atau naik menyilang pipi dan dagu
         if (c.wy > 1.5 && headR > 0 && (strict || c.pri < 900)) {
           const bcy = (b.y0 + b.y1) / 2, bcx = (b.x0 + b.x1) / 2
-          if (Math.abs(bcy - c.y) > Math.max(16, 0.75 * headR)) continue
+          if (Math.abs(bcy - c.y) > Math.max(14, 0.45 * headR) && !(Math.abs(bcx - c.x) < 4)) continue
+          // garis label kepala pendek: paling jauh sekitar dua kali jari-jari kepala di layar
+          { const qx = Math.min(Math.max(c.x, b.x0), b.x1), qy = Math.min(Math.max(c.y, b.y0), b.y1); if (Math.hypot(qx - c.x, qy - c.y) > Math.max(70, 2.2 * headR)) continue }
           if (Math.abs(c.x - c.hx) > 0.3 * headR && Math.sign(bcx - c.x) !== Math.sign(c.x - c.hx)) continue
         }
         if (c.wy > 1.5 && eyePts.length && (strict || c.pri < 900)) {
