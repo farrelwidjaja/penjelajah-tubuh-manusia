@@ -105,8 +105,8 @@ export const LABEL_AT: Record<string, V3> = {
 export const LABEL_ALT: Record<string, V3[]> = {
   ginjal: [[0.075, 1.105, -0.087]],
   bisep: [[0.2575, 1.27, 0.043]],
-  // dari belakang (misalnya pencarian Ginjal) titiknya di lereng belakang kubah kiri, dekat puncaknya, bukan di sisi bawahnya
-  diafragma: [[0.05, 1.2165, -0.026], [0.1018, 1.18, 0]],
+  // dari belakang (misalnya pencarian Ginjal) titiknya di puncak kubah kanan, yang lebih tinggi, tepat di bawah paru-paru
+  diafragma: [[-0.044, 1.236, -0.008], [0.1018, 1.18, 0]],
   'serambi-kiri': [[0.0263, 1.3325, 0.0036]],
   serviks: [[0.0086, 0.912, -0.0224]],
   'kelenjar-bulbouretral': [[0.012, 0.8534, 0.0027]],
