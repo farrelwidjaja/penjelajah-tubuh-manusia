@@ -140,4 +140,9 @@ export const FACE_MIN: Record<string, number> = { 'lobus-frontal': 0.25, 'lobus-
 export const DEEP = ['ginjal', 'pankreas', 'kandung-kemih', 'prostat', 'uterus', 'vagina', 'tuba-falopi', 'ovarium', 'epididimis', 'adrenal', 'hipofisis', 'paratiroid', 'vena-kava', 'aorta', 'vena-porta', 'sumsum-tulang-belakang', 'batang-otak', 'katup-jantung', 'serambi-kiri', 'telinga', 'hidung', 'lidah', 'tonsil', 'timus', 'saraf-optik', 'saraf-vagus', 'trakea', 'bronkus', 'ruas-leher', 'ruas-dada', 'ruas-pinggang', 'kelenjar-getah-bening']
 
 /** Arah hadap yang ditetapkan untuk label organ pipih; dari belakang labelnya disembunyikan. */
-export const FACE_DIR: Record<string, [number, number, number]> = { sternum: [0, 0.2, 1] }
+export const FACE_DIR: Record<string, [number, number, number]> = {
+  sternum: [0, 0.2, 1],
+  // otot depan hanya diberi label bila tubuh dilihat dari depan atau samping depan, otot belakang hanya dari belakang
+  pektoralis: [0, 0.1, 1], 'otot-perut': [0, 0, 1], kuadrisep: [0, 0, 1],
+  latisimus: [0, 0, -1], gluteus: [0, 0, -1], hamstring: [0, 0, -1], betis: [0, 0, -1], trisep: [0, 0, -1],
+}

@@ -43,6 +43,12 @@ const pickAt: Record<string, number> = {}
 const preferAt: Record<string, { ai: number; at: number }> = {}
 const visAt: Record<string, number[]> = {}
 const anchorsOf = (l: LabelDef) => (l.alts ? [l.at, ...l.alts] : [l.at])
+/** Titik contoh pada permukaan organ tiap label (indeks verteks mesh organ itu sendiri). Titik label diambil dari contoh yang
+ *  menghadap kamera dan tidak terhalang, paling dekat ke titik acuan di layar, lalu disimpan dalam koordinat lokal mesh
+ *  sehingga titiknya tetap menempel pada permukaan organ di ruang 3D di semua tingkat zoom, sesudah tur, dan saat organ bergerak. */
+const samples: Record<string, { m: THREE.Mesh; i: number }[]> = {}
+/** Titik permukaan yang sedang dipakai tiap label: mesh dan posisi lokalnya. */
+const surf: Record<string, { m: THREE.Mesh; p: THREE.Vector3 } | null> = {}
 let facingReady = false
 /** Jumlah mesh tubuh saat arah hadap terakhir dihitung. Bila tubuh bertambah (tahap pemuatan terakhir) atau model berganti, arah hadap dihitung ulang. */
 let facingSig = -1
@@ -55,6 +61,16 @@ function buildFacing(scene: THREE.Object3D) {
   body.updateMatrixWorld(true)
   const p = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3()
   for (const l of LABELS) {
+    const own = meshes.filter((m) => {
+      const d = md(m.material as THREE.Material)
+      return l.organ ? partOf(d.organ, l.organ) || (l.organ === 'tulang-belakang' && !!d.organ?.startsWith('ruas')) : !!l.keys?.includes(d.key)
+    })
+    const total = own.reduce((a, m) => a + m.geometry.attributes.position.count, 0)
+    const step = Math.max(1, Math.ceil(total / 500))
+    const list: { m: THREE.Mesh; i: number }[] = []
+    let k = 0
+    for (const m of own) { const c = m.geometry.attributes.position.count; for (let i = 0; i < c; i++, k++) if (k % step === 0) list.push({ m, i }) }
+    samples[l.id] = list
     facing[l.id] = anchorsOf(l).map((a) => {
       const at = new THREE.Vector3(...a)
       let best = Infinity
@@ -104,6 +120,68 @@ const faceOf = (l: LabelDef, ai: number): THREE.Vector3 | null => {
   const a = anchorsOf(l)[ai] ?? l.at
   const len = Math.hypot(a[0], a[2])
   return len > 0.035 ? new THREE.Vector3(a[0] / len, 0, a[2] / len) : null
+}
+
+const ownOf = (l: LabelDef, obj: THREE.Object3D) => {
+  const d = md((obj as THREE.Mesh).material as THREE.Material)
+  return l.organ ? partOf(d.organ, l.organ) || partOf(l.organ, d.organ) || (l.organ === 'tulang-belakang' && !!d.organ?.startsWith('ruas')) : !!l.keys?.includes(d.key)
+}
+const _t = new THREE.Vector3(), _n = new THREE.Vector3(), _nm = new THREE.Matrix3()
+/** Mencari titik permukaan organ yang terlihat paling dekat ke titik acuan di layar. Hasilnya titik pada mesh organ itu sendiri
+ *  (koordinat lokal mesh), atau null bila tidak ada bagian organ di dekatnya yang menghadap kamera tanpa terhalang. */
+function findSurface(l: LabelDef, ref: THREE.Vector3, cam: THREE.Camera, camPos: THREE.Vector3, W: number, H: number, occ: THREE.Object3D[], tries: number) {
+  const list = samples[l.id]
+  if (!list?.length) return undefined
+  _t.copy(ref).project(cam)
+  const rx = _t.x * W / 2, ry = _t.y * H / 2
+  const cand: { m: THREE.Mesh; p: THREE.Vector3; sx: number; sy: number; d: number }[] = []
+  let lastM: THREE.Mesh | null = null
+  for (const sm of list) {
+    const m = sm.m
+    const mat = m.material as THREE.Material
+    if (!m.visible || !mat.visible || md(mat).cur < 0.05) continue
+    if (m !== lastM) { _nm.getNormalMatrix(m.matrixWorld); lastM = m }
+    const p = new THREE.Vector3().fromBufferAttribute(m.geometry.attributes.position, sm.i).applyMatrix4(m.matrixWorld)
+    _n.fromBufferAttribute(m.geometry.attributes.normal, sm.i).applyMatrix3(_nm).normalize()
+    _t.copy(camPos).sub(p).normalize()
+    let dot = _n.dot(_t)
+    if (mat.side === THREE.DoubleSide) dot = Math.abs(dot)
+    if (dot < 0.12) continue
+    _t.copy(p).project(cam)
+    if (Math.abs(_t.x) > 0.97 || Math.abs(_t.y) > 0.97 || _t.z > 1) continue
+    const sx = _t.x * W / 2, sy = _t.y * H / 2
+    cand.push({ m, p, sx, sy, d: Math.hypot(sx - rx, sy - ry) + p.distanceTo(ref) * 400 })
+  }
+  cand.sort((a, b) => a.d - b.d)
+  // titik sebelumnya dipertahankan selama masih terlihat dan tidak jauh lebih buruk, supaya titik tidak melompat-lompat saat kamera berputar
+  const prev = surf[l.id]
+  if (prev && cand.length && prev.m.visible) {
+    const p = prev.p.clone().applyMatrix4(prev.m.matrixWorld)
+    _t.copy(p).project(cam)
+    const d = Math.hypot(_t.x * W / 2 - rx, _t.y * H / 2 - ry) + p.distanceTo(ref) * 400
+    if (Math.abs(_t.x) <= 0.97 && Math.abs(_t.y) <= 0.97 && d <= cand[0].d + 14) {
+      const dir = p.clone().sub(camPos)
+      const len = dir.length()
+      ray.set(camPos, dir.normalize())
+      ray.far = len + 0.01
+      const h = ray.intersectObjects(occ, false)[0]
+      if ((h && ownOf(l, h.object) && h.distance > len - 0.004) || (!h && !occ.includes(prev.m))) return prev
+    }
+  }
+  const tested: { sx: number; sy: number }[] = []
+  for (const c of cand) {
+    if (tested.length >= tries) break
+    if (tested.some((t) => (t.sx - c.sx) ** 2 + (t.sy - c.sy) ** 2 < 49)) continue
+    tested.push(c)
+    const dir = c.p.clone().sub(camPos)
+    const len = dir.length()
+    ray.set(camPos, dir.normalize())
+    ray.far = len + 0.01
+    const h = ray.intersectObjects(occ, false)[0]
+    if (h && ownOf(l, h.object)) return { m: h.object as THREE.Mesh, p: (h.object as THREE.Mesh).worldToLocal(h.point.clone()) }
+    if (!h || h.distance > len - 0.004) return { m: c.m, p: c.m.worldToLocal(c.p.clone()) }
+  }
+  return null
 }
 
 // label disembunyikan seketika, tanpa memudar: label yang memudar tidak lagi digeser mengikuti kamera, sehingga selama
@@ -207,6 +285,16 @@ export function LabelTracker() {
         visAt[l.id] = vis
         occluded[l.id] = chosen < 0
         if (chosen >= 0) pickAt[l.id] = chosen
+        // titik label dipindahkan ke permukaan organ yang benar-benar terlihat, paling dekat ke titik acuannya
+        const focusL = !!l.organ && s.selected === l.organ
+        const rank = l.layer === 'kulit' ? 2 : l.layer === 'otot' ? 1 : 0
+        const skip = !focusL && ((l.organ ? (opOf[l.organ] ?? 0) < 0.4 : false) || (rank < outer && l.organ !== 'mata') || (!!tourSys && (l.organ ? !inTourSys(l.organ, tourSys) : l.sys !== tourSys)))
+        if (skip) { surf[l.id] = null; continue }
+        const ref = new THREE.Vector3(...(list[chosen >= 0 ? chosen : (pickAt[l.id] ?? 0)] ?? l.at))
+        const found = findSurface(l, ref, camera, camPos.current, size.width, size.height, meshes, focusL ? 14 : 7)
+        if (found === undefined) { surf[l.id] = null; continue }
+        surf[l.id] = found
+        occluded[l.id] = !found
       }
     }
 
@@ -220,7 +308,8 @@ export function LabelTracker() {
       const st = (lstate[l.id] ??= { shown: false, okFrames: 0, cand: -1, w: 0, h: 0, measuredAt: 0 })
       const focus = !!l.organ && s.selected === l.organ
       const ai = pickAt[l.id] ?? 0
-      const AT = anchorsOf(l)[ai] ?? l.at
+      const sf = surf[l.id]
+      const AT = sf ? (sf.p.clone().applyMatrix4(sf.m.matrixWorld).toArray() as [number, number, number]) : (anchorsOf(l)[ai] ?? l.at)
       let ok: boolean
       if (l.organ) {
         ok = (opOf[l.organ] ?? 0) > 0.4 && pickOf[l.organ] !== false
@@ -242,7 +331,9 @@ export function LabelTracker() {
       // pemberhentian tur hanya memberi label sistem yang sedang dibahas: organ harus milik sistem itu dan tercantum di daftarnya
       // (atau sistem utamanya), supaya misalnya Bilik kanan tidak ikut muncul di pemberhentian Pernapasan
       if (tourSys && (l.organ ? s.selected !== l.organ && !inTourSys(l.organ, tourSys) : l.sys !== tourSys)) ok = false
-      const fn = faceOf(l, ai)
+      // arah hadap organ tetap menentukan untuk otot, tulang, dan kulit (bagian depan dan belakang adalah benda berbeda);
+      // organ dalam, pembuluh, dan saraf cukup memakai titik permukaan yang terlihat
+      const fn = sf && l.layer !== 'otot' && l.layer !== 'tulang' && l.layer !== 'kulit' ? null : faceOf(l, ai)
       if (fn && fn.dot(camPos.current.clone().sub(new THREE.Vector3(...AT)).normalize()) < (FACE_MIN[l.id] ?? -0.12)) ok = false
       // sisi tubuh yang membelakangi kamera: labelnya tidak ditampilkan
       v.current.set(...AT)

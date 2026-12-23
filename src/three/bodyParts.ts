@@ -578,14 +578,14 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   add('jantung-vena', taperTube([[-0.036, -0.02, -0.01], [-0.04, 0.03, -0.012], [-0.036, 0.09, -0.01]], () => 0.0085, 16, 10), mat('jantung-vena', C.vena, 'organ', { organ: 'jantung', roughness: 0.4 }), { anim: 'jantung', pivot: [0.02, 1.3, 0.035] })
 
   // diafragma
-  const mDia = mat('diafragma', C.diafragma, 'organ', { organ: 'diafragma', roughness: 0.6, side: THREE.DoubleSide, map: textures().otot, alphaMul: 0.82 })
+  const mDia = mat('diafragma', C.diafragma, 'organ', { organ: 'diafragma', roughness: 0.6, side: THREE.DoubleSide, map: textures().otot })
   // kubah otot di bawah paru: puncaknya menyangga dasar paru, tepinya melekat melingkar pada rusuk bawah, tulang dada, dan ruas pinggang;
   // kubah kanan sedikit lebih tinggi karena hati di bawahnya; bagian tengah berupa tendon pusat yang berwarna lebih pucat
   const domeAt = (x: number, y: number, z: number): V3 => {
     const domes = 0.008 * Math.exp(-(((Math.abs(x) - 0.055) / 0.032) ** 2)) * (x < 0 ? 1.15 : 1) - 0.005 * Math.exp(-((x / 0.025) ** 2))
     const back = z < 0 ? -0.024 * (-z / 0.1) ** 1.5 : 0
     // tepi depan melekat tinggi di tulang rusuk bawah dan ujung tulang dada, jadi bagian depan kubah tidak menggantung di depan hati
-    const front = z > 0 ? 0.026 * (z / 0.086) ** 1.4 * (1 - Math.abs(x) / 0.13) : 0
+    const front = 0.05 * THREE.MathUtils.clamp((z + 0.05) / 0.12, 0, 1) ** 0.8 * (1 - 0.3 * Math.abs(x) / 0.13)
     return [x, y + domes * (y / 0.07) - 0.004 * (x / 0.13) + (back + front) * (1 - y / 0.07), z]
   }
   const shapeDome = (g: THREE.BufferGeometry, lift = 0) => {
