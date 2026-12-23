@@ -521,6 +521,11 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
     lids.push(moved(lid, [e[0], e[1], e[2] + 0.0068]))
   }
   add('mata-kelopak', merge(lids), mat('mata-kelopak', '#c98d7a', 'organ', { organ: 'mata', roughness: 0.6 }))
+  // rongga mata: mangkuk jaringan yang membungkus bola mata kecuali tudung depannya, sehingga dari samping pun bola mata
+  // tampak duduk di rongganya dan hanya bagian depannya yang terlihat
+  const cups: THREE.BufferGeometry[] = []
+  for (const s of [1, -1] as const) cups.push(moved(new THREE.SphereGeometry(0.0119, 22, 14, 0, Math.PI * 2, 0.95, Math.PI - 0.95), EYE(s), [Math.PI / 2, 0, 0]))
+  add('mata-mangkuk', merge(cups), mat('mata-mangkuk', '#b07463', 'organ', { organ: 'mata', roughness: 0.7 }))
   add('mata', merge(eyes), mMata); add('mata-iris', merge(iris), mIris); add('mata-pupil', merge(pupil), mPupil)
   add('mata-rongga', merge(cone), mat('mata-rongga', '#c27f6c', 'organ', { organ: 'mata', roughness: 0.6 }))
 
@@ -539,7 +544,7 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   // indra: daun telinga, liang telinga, gendang telinga, dan telinga dalam (rumah siput serta saluran setengah lingkaran) yang tersambung
   add('telinga', merge(([1, -1] as const).flatMap((s) => {
     const g: THREE.BufferGeometry[] = []
-    g.push(...earPinna(s, 1.0))
+    g.push(...earPinna(s, 0.86))
     g.push(taperTube([[s * 0.083, 1.6395, -0.003], [s * 0.076, 1.6395, -0.005], [s * 0.068, 1.639, -0.007], [s * 0.061, 1.638, -0.008]], (t) => 0.0034 - 0.0012 * t, 12, 10)) // liang telinga
     g.push(moved(new THREE.CylinderGeometry(0.0042, 0.0042, 0.0006, 16), [s * 0.0605, 1.638, -0.008], [0, 0, Math.PI / 2])) // gendang telinga
     g.push(taperTube([[s * 0.06, 1.638, -0.008], [s * 0.0565, 1.6385, -0.007], [s * 0.0535, 1.637, -0.006]], () => 0.0011, 6, 6)) // tulang pendengaran
@@ -557,8 +562,8 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   {
     const nose = warp(new THREE.SphereGeometry(1, 22, 18), (x, y, z) => {
       const t = (1 - y) / 2 // 0 di pangkal, 1 di dasar
-      const w = 0.85 * (0.0066 + 0.0068 * Math.pow(t, 1.6) + (t > 0.72 ? 0.004 * Math.sin((t - 0.72) / 0.28 * Math.PI / 2) * (Math.abs(x) > 0.5 ? 1 : 0.4) : 0))
-      const zf = 0.093 + 0.0135 * Math.pow(t, 1.3) - (t > 0.9 ? 0.01 * (t - 0.9) / 0.1 : 0)
+      const w = 0.95 * (0.0066 + 0.0068 * Math.pow(t, 1.6) + (t > 0.72 ? 0.004 * Math.sin((t - 0.72) / 0.28 * Math.PI / 2) * (Math.abs(x) > 0.5 ? 1 : 0.4) : 0))
+      const zf = 0.094 + 0.0165 * Math.pow(t, 1.3) - (t > 0.9 ? 0.011 * (t - 0.9) / 0.1 : 0)
       const zb = 0.078 + 0.004 * t
       return [x * w, 1.648 - 0.038 * t + (t > 0.85 ? 0.002 : 0), zb + (zf - zb) * (z + 1) / 2]
     })
@@ -571,9 +576,9 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
     add('hidung-lubang', merge(nostril), mat('hidung-lubang', '#5a2a26', 'organ', { organ: 'hidung', roughness: 0.8 }))
   }
   // lidah: badan lidah di dasar mulut, ujung di belakang gigi depan, pangkal melengkung turun ke tenggorokan
-  add('lidah', warp(blob([0.0175, 0.0088, 0.026], (n) => (n.y > 0.3 ? 0.0009 * Math.sin(n.x * 40) * Math.sin(n.z * 40) : 0) - (n.y > 0.6 && Math.abs(n.x) < 0.12 ? 0.0015 : 0), 32, 20), (x, y, z) => {
+  add('lidah', warp(blob([0.0152, 0.0076, 0.0225], (n) => (n.y > 0.3 ? 0.0009 * Math.sin(n.x * 40) * Math.sin(n.z * 40) : 0) - (n.y > 0.6 && Math.abs(n.x) < 0.12 ? 0.0015 : 0), 32, 20), (x, y, z) => {
     const back = Math.max(0, (-z - 0.008) / 0.022) // 0 di depan, 1 di pangkal
-    return [x * (1 - 0.25 * Math.max(0, z / 0.026)) * (1 - 0.12 * back), 1.5905 + y * (1 + 0.8 * back) - 0.022 * back * back, 0.047 + z - 0.006 * back]
+    return [x * (1 - 0.25 * Math.max(0, z / 0.0225)) * (1 - 0.12 * back), 1.5905 + y * (1 + 0.8 * back) - 0.02 * back * back, 0.047 + z - 0.006 * back]
   }), mat('lidah', '#d8726c', 'organ', { organ: 'lidah', roughness: 0.6 }))
   // limfatik: kelenjar getah bening berkelompok di leher, ketiak, dada, perut, dan lipat paha
   add('kelenjar-getah-bening', merge(LYMPH_NODES.map(([x, y, z, r]) => moved(blob([r, r * 0.8, r * 0.9]), [x, y, z]))), mat('kelenjar-getah-bening', '#86c98a', 'organ', { organ: 'kelenjar-getah-bening', roughness: 0.5 }))
@@ -645,12 +650,14 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   const mDia = mat('diafragma', C.diafragma, 'organ', { organ: 'diafragma', roughness: 0.6, side: THREE.DoubleSide, map: textures().otot })
   // kubah otot di bawah paru: puncaknya menyangga dasar paru, tepinya melekat melingkar pada rusuk bawah, tulang dada, dan ruas pinggang;
   // kubah kanan sedikit lebih tinggi karena hati di bawahnya; bagian tengah berupa tendon pusat yang berwarna lebih pucat
+  const DOME_TOP = 0.066 * 1.35
   const domeAt = (x: number, y: number, z: number): V3 => {
     const domes = 0.008 * Math.exp(-(((Math.abs(x) - 0.055) / 0.032) ** 2)) * (x < 0 ? 1.15 : 1) - 0.005 * Math.exp(-((x / 0.025) ** 2))
     const back = z < 0 ? -0.024 * (-z / 0.1) ** 1.5 : 0
     // tepi depan melekat tinggi di tulang rusuk bawah dan ujung tulang dada, jadi bagian depan kubah tidak menggantung di depan hati
-    const front = 0.05 * THREE.MathUtils.clamp((z + 0.05) / 0.12, 0, 1) ** 0.8 * (1 - 0.3 * Math.abs(x) / 0.13)
-    return [x, y + domes * (y / 0.07) - 0.004 * (x / 0.13) + (back + front) * (1 - y / 0.07), z]
+    // di sisi kiri dan kanan tepi depan lebih rendah, sehingga dari depan garis atasnya melengkung seperti kubah, bukan lurus mendatar
+    const front = 0.05 * THREE.MathUtils.clamp((z + 0.05) / 0.12, 0, 1) ** 0.8 * (1 - 0.8 * (Math.abs(x) / 0.13) ** 1.5)
+    return [x, y + domes * (y / DOME_TOP) - 0.004 * (x / 0.13) + (back + front) * (1 - y / DOME_TOP), z]
   }
   const shapeDome = (g: THREE.BufferGeometry, lift = 0) => {
     const pa = g.attributes.position
@@ -658,11 +665,23 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
     g.computeVertexNormals()
     return g
   }
-  const prof: [number, number][] = [[0.0, 0.066], [0.03, 0.063], [0.06, 0.055], [0.084, 0.044], [0.101, 0.031], [0.112, 0.017], [0.118, 0.004], [0.12, -0.006]]
+  // kubah dibuat lebih tinggi (puncak 9 cm di atas tepi, dulu 7 cm) supaya dari depan atas, seperti di sistem Pernapasan, puncaknya tetap
+  // menjulang di atas tepi depan dan terbaca sebagai kubah, bukan pita datar
+  const prof: [number, number][] = ([[0.0, 0.066], [0.03, 0.063], [0.06, 0.055], [0.084, 0.044], [0.101, 0.031], [0.112, 0.017], [0.118, 0.004], [0.12, -0.006]] as [number, number][]).map(([r, y]) => [r, y > 0 ? y * 1.35 : y])
   const dense = prof.flatMap(([r, y], i) => (i === 0 ? [[r, y]] : [1, 2, 3, 4].map((k) => [prof[i - 1][0] + (r - prof[i - 1][0]) * k / 4, prof[i - 1][1] + (y - prof[i - 1][1]) * k / 4])))
   const dome = shapeDome(new THREE.LatheGeometry(dense.map(([r, y]) => new THREE.Vector2(r, y)), 64))
+  // bayangan kubah: bagian puncak lebih terang, tepi lebih gelap, supaya dari depan atas lengkung kubahnya terbaca, bukan cakram rata
+  {
+    const pa = dome.attributes.position
+    let y0 = Infinity, y1 = -Infinity
+    for (let i = 0; i < pa.count; i++) { y0 = Math.min(y0, pa.getY(i)); y1 = Math.max(y1, pa.getY(i)) }
+    const col = new Float32Array(pa.count * 3)
+    for (let i = 0; i < pa.count; i++) { const t = Math.pow(THREE.MathUtils.clamp((pa.getY(i) - y0) / (y1 - y0), 0, 1), 0.8); const k = 0.5 + 0.5 * t; col[i * 3] = k; col[i * 3 + 1] = k; col[i * 3 + 2] = k }
+    dome.setAttribute('color', new THREE.BufferAttribute(col, 3))
+    mDia.vertexColors = true
+  }
   add('diafragma', dome, mDia, { anim: 'diafragma', pivot: [0, 1.155, -0.005] })
-  const tendon = shapeDome(new THREE.LatheGeometry([[0.0, 0.07], [0.018, 0.0688], [0.034, 0.0655]].map(([r, y]) => new THREE.Vector2(r, y)), 36), 0.0012)
+  const tendon = shapeDome(new THREE.LatheGeometry([[0.0, 0.07], [0.026, 0.0682], [0.048, 0.0638]].map(([r, y]) => new THREE.Vector2(r, y * 1.35 - 0.0045)), 36), 0.0012)
   { const pa = tendon.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i); pa.setXYZ(i, x * 1.35, pa.getY(i) - 0.003 * Math.abs(x) / 0.045, z * (0.85 + 0.35 * Math.max(0, z / 0.04))) } tendon.computeVertexNormals() }
   add('diafragma-tendon', tendon, mat('diafragma-tendon', '#e7d3c2', 'organ', { organ: 'diafragma', roughness: 0.5, side: THREE.DoubleSide }), { anim: 'diafragma', pivot: [0, 1.155, -0.005] })
 

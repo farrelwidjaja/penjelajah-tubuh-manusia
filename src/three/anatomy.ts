@@ -15,7 +15,7 @@ export const J = {
 }
 export const L = (p: V3, side: 1 | -1): V3 => [p[0] * side, p[1], p[2]]
 /** Pusat bola mata; s = 1 mata kiri. */
-export const EYE = (s: 1 | -1): V3 => [s * 0.0295, 1.638, 0.0775]
+export const EYE = (s: 1 | -1): V3 => [s * 0.0295, 1.638, 0.0745]
 /** Tinggi pusat ginjal; ginjal kanan sedikit lebih rendah karena ada hati di atasnya. */
 export const KIDNEY_Y = (s: 1 | -1) => (s === 1 ? 1.096 : 1.082)
 
@@ -137,7 +137,7 @@ export function bloodPaths(): FlowPath[] {
     out.push({ id: `pulmo-v-${sn}`, kind: 'arteri', r: 0.005, pts: [[s * 0.07, 1.3, -0.005], [s * 0.035, 1.3, 0.0], [0.02, 1.3, 0.015]] })
     // ginjal
     // vena porta: terbentuk di belakang leher pankreas dari vena limpa dan vena usus, naik ke hilum hati, lalu bercabang kanan dan kiri di dalam hati
-    if (s === 1) out.push({ id: 'porta', kind: 'vena', r: 0.0048, pts: [[0.004, 1.03, 0.026], [-0.004, 1.06, 0.0], [-0.016, 1.088, -0.002], [-0.03, 1.112, 0.004], [-0.046, 1.126, 0.008], [-0.075, 1.136, 0.004]] })
+    if (s === 1) out.push({ id: 'porta', kind: 'vena', r: 0.0058, pts: [[0.004, 1.03, 0.026], [-0.004, 1.06, 0.0], [-0.016, 1.088, -0.002], [-0.03, 1.112, 0.004], [-0.046, 1.126, 0.008], [-0.075, 1.136, 0.004]] })
     if (s === 1) out.push({ id: 'porta-kiri', kind: 'vena', r: 0.0034, pts: [[-0.03, 1.112, 0.004], [-0.018, 1.13, 0.016], [0.0, 1.145, 0.026]] })
     if (s === 1) out.push({ id: 'porta-limpa', kind: 'vena', r: 0.0036, pts: [[0.096, 1.128, -0.044], [0.06, 1.106, -0.034], [0.02, 1.08, -0.016], [-0.004, 1.06, 0.0]] })
     out.push({ id: `renalis-${sn}`, kind: 'arteri', r: 0.003, pts: [[0.012 + s * 0.004, 1.08, -0.04], [s * 0.04, 1.078, -0.05], [s * 0.052, 1.075, -0.055]] })

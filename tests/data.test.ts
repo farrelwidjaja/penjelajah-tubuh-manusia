@@ -91,11 +91,11 @@ ok(first('tengkorak') === 'tengkorak', 'tengkorak')
 ok(first('pankreas') === 'pankreas', 'pankreas')
 for (const w of ['kulkas', 'xyzzy', 'mobil', 'qwerty', 'asdf', 'pesawat']) ok(searchOrgans(w).length === 0, `"${w}" tidak menemukan apa-apa`)
 
+// sumber teks tidak boleh memuat spasi tak terputus atau penyambung kata: pembaca layar tertentu membuangnya dan kata menyatu
 {
-  const { displayText, WJ } = await import('../src/lib/text.ts')
-  const d = displayText('jantung seberat sekitar 300 gram berdetak sekitar 100.000 kali sehari')
-  ok(d.replaceAll(WJ, '') === 'jantung seberat sekitar 300 gram berdetak sekitar 100.000 kali sehari', 'teks tampilan sama dengan sumbernya bila penyambung kata dibuang')
-  ok(d.includes('300 ' + WJ + 'gram') && d.includes('sekitar 300') && d.includes('gram berdetak'), 'spasi di sekitar angka tetap spasi biasa')
+  const fs = await import('node:fs')
+  const files = ['src/ui/Panels.tsx', 'src/ui/Chrome.tsx', 'src/ui/Learn.tsx', 'src/ui/Inset.tsx', 'src/data/learn.ts', 'src/data/organs.ts', 'src/data/organsBagian.ts', 'src/data/organsRangkaOtot.ts']
+  for (const f of files) { const t = fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'); ok(!/[\u00a0\u2060\u202f]|\\u00a0|\\u2060/.test(t), `${f} tanpa spasi tak terputus`) }
 }
 console.log(`${pass} lulus, ${fail} gagal`)
 if (fail) process.exit(1)

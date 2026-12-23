@@ -1,3 +1,4 @@
+import { Satu } from './Satu.tsx'
 import { useMemo, useState } from 'react'
 import { ORGANS, ORGAN_MAP } from '../data/organs.ts'
 import { KONSEP, GLOSARIUM, QUIZ, SYSTEMS, PERBANDINGAN, type Soal } from '../data/learn.ts'
@@ -39,8 +40,10 @@ export function OrganList() {
               <li key={o.id}>
                 <button className="list-btn" onClick={() => focusOrgan(o.id)}>
                   <span className="sw" style={{ background: LAYERS.find((l) => l.id === o.layer)!.warna }} />
-                  <span className="list-name">{o.nama}</span>{' '}
-                  <span className="list-sub">{o.fungsi.split(/[,:.]/)[0]}</span>
+                  <Satu teks={`${o.nama}, ${o.fungsi.split(/[,:.]/)[0]}`}>
+                    <span className="list-name">{o.nama}</span>{' '}
+                    <span className="list-sub">{o.fungsi.split(/[,:.]/)[0]}</span>
+                  </Satu>
                 </button>
               </li>
             ))}
@@ -92,7 +95,7 @@ export function LearnSheet() {
               <p className="kicker">{`${i + 1} dari ${KONSEP.length}`}</p>
               <h3>{k.judul}</h3>
               <p><Teks s={k.teks} /></p>
-              <p className="small"><strong>Contoh: </strong><Teks s={k.contoh} /></p>
+              <p className="small"><Satu teks={`Contoh: ${k.contoh}`}><strong>Contoh: </strong>{k.contoh}</Satu></p>
               {k.organ && <button className="btn" onClick={() => focusOrgan(k.organ!)}>Lihat di tubuh</button>}
             </article>
           ))}
@@ -179,9 +182,9 @@ export function QuizSheet() {
         </div>
       ) : (
         <div className="quiz-end">
-          <p className="big-score nw"><strong>{score}</strong>{' '}<span>{`dari ${qs.length}`}</span></p>
+          <p className="big-score nw"><Satu teks={`${score} dari ${qs.length}`}><strong>{score}</strong>{' '}<span>{`dari ${qs.length}`}</span></Satu></p>
           <p className="lead">{score === qs.length ? 'Sempurna! Kamu sudah mengenal tubuhmu dengan sangat baik.' : score >= qs.length * 0.7 ? 'Hebat! Tinggal sedikit lagi untuk nilai sempurna.' : score >= qs.length * 0.4 ? 'Lumayan. Coba jelajahi organnya lagi, lalu ulangi kuis.' : 'Tidak apa-apa, semua orang mulai dari sini. Ikuti tur dulu, lalu coba lagi.'}</p>
-          {best !== null && <p className="small">{`Skor terbaikmu di perangkat ini: ${Math.max(best, score)}\u00a0dari ${qs.length}`}</p>}
+          {best !== null && <p className="small">{`Skor terbaikmu di perangkat ini: ${Math.max(best, score)} dari ${qs.length}`}</p>}
           <div className="row-btns">
             <button className="btn primary" onClick={again}>Main lagi</button>
             <button className="btn" onClick={() => { close(); startTour() }}>Ikuti tur</button>
@@ -215,7 +218,7 @@ export function SettingsSheet() {
         <div className="seg" role="group" aria-label="Kualitas grafis">
           {QUALITIES.map((q) => <button key={q.id} className="seg-btn" aria-pressed={s.quality === q.id} onClick={() => s.setSettings({ quality: q.id })}>{q.nama}</button>)}
         </div>
-        <p className="small">Pilih Rendah bila model terasa patah-patah di ponselmu.{s.softMode ? ' Perangkat ini tidak bisa menampilkan 3D penuh, jadi model memakai mode gambar sederhana.' : ''}</p>
+        <p className="small">{`Pilih Rendah bila model terasa patah-patah di ponselmu.${s.softMode ? ' Perangkat ini tidak bisa menampilkan 3D penuh, jadi model memakai mode gambar sederhana.' : ''}`}</p>
       </section>
       <section>
         <h3>Kurangi gerakan</h3>
@@ -297,8 +300,8 @@ function LearningPath() {
         <ol className="path-list">
           {ids.map((id) => (
             <li key={id}>
-              <button className="link-btn" onClick={() => focusOrgan(id)}>{ORGAN_MAP[id].nama}</button>{' '}
-              <span className="small"><Teks s={firstSentence(ORGAN_MAP[id].fungsi)} /></span>
+              <button className="link-btn" onClick={() => focusOrgan(id)}>{ORGAN_MAP[id].nama}</button>
+              <span className="small"><Satu teks={`: ${firstSentence(ORGAN_MAP[id].fungsi)}`}>{' '}<Teks s={firstSentence(ORGAN_MAP[id].fungsi)} /></Satu></span>
             </li>
           ))}
         </ol>

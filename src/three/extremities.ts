@@ -67,8 +67,8 @@ export function handBone(which: 'tangan' | 'ibu-jari' = 'tangan'): THREE.BufferG
   // lima tulang telapak (metakarpal) dari baris karpal ke pangkal jari, masing-masing dengan kepala bulat
   const MC: [number, number][] = [[0.009, -0.028], [-0.002, -0.029], [-0.012, -0.028], [-0.019, -0.027]]
   // tulang telapak dibuat lebih pendek dan tulang jari lebih tebal serta rapat, supaya rangka tangan tidak tampak seperti jari panjang
-  // yang tipis: metakarpal sekitar 5 cm, ruas jari setebal kira-kira 1 cm di pangkal dan menipis ke ujung
-  const SH = 0.006
+  // yang tipis: metakarpal sekitar 4,5 cm, ruas jari setebal kira-kira 1 cm di pangkal dan menipis ke ujung
+  const SH = 0.012
   FINGERS.forEach((f, i) => {
     const [x, yb] = f
     const [mx, my] = MC[i]
@@ -76,14 +76,16 @@ export function handBone(which: 'tangan' | 'ibu-jari' = 'tangan'): THREE.BufferG
     g.push(moved(new THREE.SphereGeometry(0.0053, 10, 8), [x, yb + 0.002 + SH, 0.002]))
   })
   for (const f of FINGERS) {
-    const curve = along(fingerPts([f[0], f[1] + SH, f[2] * 0.95]))
+    const curve = along(fingerPts([f[0], f[1] + SH, f[2] * 0.9]))
     for (const [a, b] of [[0.03, 0.44], [0.47, 0.75], [0.77, 0.96]]) {
       const pa = curve(a), pb = curve(b)
       g.push(taperTube([[pa.x, pa.y, pa.z], [pb.x, pb.y, pb.z]], () => 0.0045 - 0.0012 * a, 8, 8))
       g.push(moved(new THREE.SphereGeometry(0.0049 - 0.0012 * a, 10, 8), [pb.x, pb.y, pb.z]))
     }
   }
-  const tc = along(THUMB)
+  // ibu jari tulang dibuat lebih pendek dari jari lain: ujungnya kira-kira setinggi pangkal ruas pertama jari telunjuk
+  const tb = THUMB[0]
+  const tc = along(THUMB.map((p, i) => (i === 0 ? p : [tb[0] + (p[0] - tb[0]) * 0.8, tb[1] + (p[1] - tb[1]) * 0.8, tb[2] + (p[2] - tb[2]) * 0.8] as V3)))
   t.push(taperTube([[0.019, -0.027, 0.002], [THUMB[0][0], THUMB[0][1], THUMB[0][2]], [tc(0.3).x, tc(0.3).y, tc(0.3).z]], (t) => 0.0038 - 0.0006 * Math.sin(Math.PI * t), 10, 8)) // metakarpal ibu jari
   t.push(moved(new THREE.SphereGeometry(0.0043, 10, 8), [tc(0.3).x, tc(0.3).y, tc(0.3).z]))
   for (const [a, b] of [[0.35, 0.66], [0.7, 1]]) {

@@ -1,3 +1,4 @@
+import { Satu } from './Satu.tsx'
 import { useEffect, useRef, useState } from 'react'
 import { useStore, PEEL_ORDER } from '../state/store.ts'
 import { LAYERS, SEX_NAMA, type LayerId } from '../data/types.ts'
@@ -79,8 +80,10 @@ export function Search({ autoFocus, onDone }: { autoFocus?: boolean; onDone?: ()
         <div className="search-results" id="hasil-cari" role="listbox" data-block>
           {res.length ? res.map((o, i) => (
             <button key={o.id} role="option" aria-selected={i === active} className={'result' + (i === active ? ' is-active' : '')} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(o.id)}>
-              <span className="result-name">{o.nama}</span>{' '}
-              <span className="result-sub">{o.sex && o.sex !== sex ? `Ada di model ${SEX_NAMA[o.sex]}, pilih untuk berpindah` : LAYERS.find((l) => l.id === o.layer)!.nama}</span>
+              <Satu teks={`${o.nama}, ${o.sex && o.sex !== sex ? `ada di model ${SEX_NAMA[o.sex]}, pilih untuk berpindah` : LAYERS.find((l) => l.id === o.layer)!.nama}`}>
+                <span className="result-name">{o.nama}</span>{' '}
+                <span className="result-sub">{o.sex && o.sex !== sex ? `Ada di model ${SEX_NAMA[o.sex]}, pilih untuk berpindah` : LAYERS.find((l) => l.id === o.layer)!.nama}</span>
+              </Satu>
             </button>
           )) : (
             <div className="empty">
@@ -118,7 +121,7 @@ export function LayerControls() {
   return (
     <div className="layer-controls">
       <label className="peel">
-        <span className="peel-label">Lapisan terluar: <strong>{outerText}</strong></span>
+        <span className="peel-label"><Satu teks={`Lapisan terluar: ${outerText}`}>Lapisan terluar: <strong>{outerText}</strong></Satu></span>
         <input type="range" min={0} max={5} step={1} value={peelVal} aria-valuetext={`Lapisan terluar: ${outerText}`} onChange={(e) => useStore.getState().peel(Number(e.target.value))} />
       </label>
       <ul className="layer-list">
@@ -165,7 +168,7 @@ export function CamControls({ mobile }: { mobile: boolean }) {
   const style = mobile ? { bottom: `calc(${Math.max(cover.bar, 64)}px + 12px)` } : { right: `${cover.right + 16}px` }
   return (
     <div className="cam" data-block style={style} role="group" aria-label="Kendali kamera">
-      <div className="tampak" aria-live="polite">Tampak {tampak === 'depan' || tampak === 'belakang' ? tampak : 'samping ' + tampak}</div>
+      <div className="tampak" aria-live="polite">{`Tampak ${tampak === 'depan' || tampak === 'belakang' ? tampak : 'samping ' + tampak}`}</div>
       <button className="icon-btn cam-btn" aria-label="Perbesar" onClick={() => cam({ kind: 'zoom', dir: 1 })}><IPlus /></button>
       <button className="icon-btn cam-btn" aria-label="Perkecil" onClick={() => cam({ kind: 'zoom', dir: -1 })}><IMinus /></button>
       <button className="icon-btn cam-btn" aria-label="Kembalikan tampilan" onClick={resetView}><IReset /></button>
@@ -277,9 +280,9 @@ export function Welcome({ soft }: { soft: boolean }) {
       <p className="kicker">Selamat datang</p>
       <h2 id="judul-sambutan">Jelajahi tubuh manusia dari kulit sampai saraf</h2>
       <ul className="tips">
-        <li><strong>Putar </strong>model dengan menyeret, <strong>perbesar </strong>dengan cubit atau gulir.</li>
-        <li><strong>Kupas </strong>lapisan: kulit, otot, tulang, organ, pembuluh darah, dan saraf.</li>
-        <li><strong>Klik </strong>organ untuk penjelasan bahasa sederhana dan fakta nyata.</li>
+        <li><Satu teks="Putar model dengan menyeret, perbesar dengan cubit atau gulir."><strong>Putar </strong>model dengan menyeret, <strong>perbesar </strong>dengan cubit atau gulir.</Satu></li>
+        <li><Satu teks="Kupas lapisan: kulit, otot, tulang, organ, pembuluh darah, dan saraf."><strong>Kupas </strong>lapisan: kulit, otot, tulang, organ, pembuluh darah, dan saraf.</Satu></li>
+        <li><Satu teks="Klik organ untuk penjelasan bahasa sederhana dan fakta nyata."><strong>Klik </strong>organ untuk penjelasan bahasa sederhana dan fakta nyata.</Satu></li>
       </ul>
       {soft && <p className="small">Perangkat ini tidak bisa menampilkan 3D penuh, jadi model memakai mode gambar sederhana. Semua fitur tetap bisa dipakai.</p>}
       <p className={'model-state' + (ready ? ' is-ready' : '')} role="status">

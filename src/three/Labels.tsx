@@ -15,6 +15,8 @@ export { LABEL_AT } from './labelAnchors.ts'
 import { LABELS, labelEls, type LabelDef } from '../ui/LabelLayer.tsx'
 import { FACE_MIN, FACE_DIR, MIRROR } from './labelAnchors.ts'
 
+const LABEL_BONUS: Record<string, number> = { 'vena-porta': 60, uterus: 40, vagina: 40 }
+
 function inTourSys(id: string, sys: string) {
   // pemberhentian bisa membatasi labelnya ke organ yang dibahas teksnya
   const stop = useStore.getState().tour.active ? TOUR[useStore.getState().tour.step] : undefined
@@ -248,7 +250,7 @@ export function LabelTracker() {
   const camPos = useRef(new THREE.Vector3())
   useEffect(() => () => { for (const id in labelEls) hideEl(labelEls[id]) }, [])
   // halaman uji otomatis (?periksa) bisa membaca adegan, kamera, dan posisi label
-  useEffect(() => { if (new URLSearchParams(location.search).has('periksa')) (window as unknown as { __periksa: unknown }).__periksa = { scene, camera, useStore, lstate, surf, labelEls, THREE, occluded } }, [scene, camera])
+  useEffect(() => { if (new URLSearchParams(location.search).has('periksa')) (window as unknown as { __periksa: unknown }).__periksa = { scene, camera, useStore, lstate, surf, labelEls, THREE, occluded, ORGAN_MAP, SYSTEM_MAP } }, [scene, camera])
 
   useFrame(() => {
     const s = useStore.getState()
@@ -420,7 +422,9 @@ export function LabelTracker() {
       // saat sebuah organ dipilih (pencarian atau tur), label yang sesistem dan dekat dengannya didahulukan, label jauh di kepala atau kaki mengalah
       const near3 = focusAt ? Math.hypot(AT[0] - focusAt[0], AT[1] - focusAt[1], AT[2] - focusAt[2]) : 0
       const kin = !!focusSys && !!l.organ && !!ORGAN_MAP[l.organ]?.systems.some((x) => focusSys.includes(x))
-      const pri = (kin ? 150 : 0) - near3 * 150 + (focus ? 1000 : 0) + (l.organ && s.hovered === l.organ ? 500 : 0) + (prio && l.organ && prio.organ.includes(l.organ) ? 200 : 0) + (l.wajib ? 20 : 0) + (l.organ ? 0 : -5) + (child && !(s.selected && partOf(l.organ, s.selected)) ? -60 : 0) - dist * 10
+      // organ kecil yang berdesakan dengan tetangganya didahulukan di sistem atau tur yang memuatnya: vena porta (dekat aorta, juga saat
+      // zoom keluar), uterus dan vagina (dekat serviks dan vulva), supaya organ utamanya yang mendapat label
+      const pri = (prio && l.organ && prio.organ.includes(l.organ) ? LABEL_BONUS[l.organ] ?? 0 : 0) + (kin ? 150 : 0) - near3 * 150 + (focus ? 1000 : 0) + (l.organ && s.hovered === l.organ ? 500 : 0) + (prio && l.organ && prio.organ.includes(l.organ) ? 200 : 0) + (l.wajib ? 20 : 0) + (l.organ ? 0 : -5) + (child && !(s.selected && partOf(l.organ, s.selected)) ? -60 : 0) - dist * 10
       cands.push({ l, x, y, bx, ex, hx, pri, alpha: focus ? 1 : fade, ax: AT[0], wy: AT[1] })
     }
     cands.sort((a, b) => b.pri - a.pri)
@@ -503,9 +507,20 @@ export function LabelTracker() {
       for (const g of [outB, outB + 45]) for (const dy of [0, -(h + 6), h + 6]) opts.push([-side * (w / 2 + g), dy])
       for (const g of [16, 50]) opts.push([side * (w / 2 + g), 0])
       opts.push([0, -(h / 2 + 16)], [0, h / 2 + 16])
+      // organ perut dan panggul yang dekat garis tengah (hati, lambung, usus, uterus, vagina, kolon sigmoid, vena porta): label diletakkan
+      // dekat di sisi terdekat organnya dengan garis pendek mendatar, bukan di luar tubuh dengan garis panjang yang melintasi perut
+      const belly = c.pri < 900 && c.wy > 0.75 && c.wy < 1.17 && Math.abs(c.x - c.bx) < 0.6 * c.ex
+      const nearIdx: number[] = []
+      if (belly) {
+        for (const g of [12, 40, 70]) for (const dy of [0, -(h * 0.5 + 4), h * 0.5 + 4]) { nearIdx.push(opts.length); opts.push([side * (w / 2 + g), dy]) }
+        // tepat di atas atau di bawah organ, garisnya tegak dan pendek
+        for (const dy of [h / 2 + 18, -(h / 2 + 18), h / 2 + 40, -(h / 2 + 40)]) { nearIdx.push(opts.length); opts.push([0, dy]) }
+        for (const g of [12, 40]) for (const dy of [0, -(h * 0.5 + 4), h * 0.5 + 4]) { nearIdx.push(opts.length); opts.push([-side * (w / 2 + g), dy]) }
+      }
       let chosen = -1
       let box: Box | null = null
-      const order = st.cand >= 0 && st.cand < opts.length ? [st.cand, ...opts.map((_, i) => i).filter((i) => i !== st.cand)] : opts.map((_, i) => i)
+      const base = belly ? nearIdx : opts.map((_, i) => i)
+      const order = st.cand >= 0 && base.includes(st.cand) ? [st.cand, ...base.filter((i) => i !== st.cand)] : base
       // dua putaran: putaran pertama menolak letak yang garis penunjuknya memotong garis label lain atau melewati titik label lain;
       // bila tidak ada yang lolos, putaran kedua mengizinkannya (garis yang bersilang masih ditukar di bawah)
       for (const strict of [true, false]) {
@@ -520,7 +535,8 @@ export function LabelTracker() {
         if (c.x > b.x0 - 10 && c.x < b.x1 + 10 && c.y > b.y0 - 10 && c.y < b.y1 + 10) continue
         if (blockers.boxes.some((p) => hit(p, b))) continue
         // label tidak boleh menutupi titik label lain
-        if (dots.some((d) => !(d.x === c.x && d.y === c.y) && d.x > b.x0 - 4 && d.x < b.x1 + 4 && d.y > b.y0 - 4 && d.y < b.y1 + 4)) continue
+        // (label perut di dekat organnya hanya menghindari titik label yang sudah tampil; label berikutnya yang titiknya tertutup mengalah)
+        if ((belly ? finals.map((f) => ({ x: f.c.x, y: f.c.y })) : dots).some((d) => !(d.x === c.x && d.y === c.y) && d.x > b.x0 - 4 && d.x < b.x1 + 4 && d.y > b.y0 - 4 && d.y < b.y1 + 4)) continue
         // titik penunjuk juga tidak boleh tertutup panel
         if (blockers.boxes.some((p) => c.x > p.x0 && c.x < p.x1 && c.y > p.y0 && c.y < p.y1)) continue
         if (Math.abs(c.ax) < 0.24 && handPts.length) {

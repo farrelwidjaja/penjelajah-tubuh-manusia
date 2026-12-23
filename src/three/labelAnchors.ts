@@ -14,7 +14,7 @@ export const LABEL_AT: Record<string, V3> = {
   femur: [0.108, 0.72, 0.024],
   ginjal: [0.0942, 1.096, -0.0693],
   paru: [-0.085, 1.34, 0.06],
-  mata: [0.0327, 1.638, 0.0898],
+  mata: [0.0322, 1.638, 0.0855],
   'tulang-belakang': [0, 1.0603, -0.0369],
   rusuk: [0.125, 1.29, 0.03],
   'usus-besar': [-0.095, 1.005, 0.0535],
@@ -68,7 +68,8 @@ export const LABEL_AT: Record<string, V3> = {
   'aorta': [0.019, 1.171, -0.039],
   'arteri-karotis': [0.026, 1.55, 0.0188],
   'arteri-pulmonalis': [0.026, 1.36, 0.0726],
-  'vena-porta': [-0.024, 1.1055, 0.0075],
+  // di ujung vena porta yang masuk ke hilum hati (sisi kanan tubuh), bukan di pangkalnya dekat vena kava dan aorta
+  'vena-porta': [-0.052, 1.129, 0.008],
   'arteri-femoralis': [0.083, 0.7, 0.033],
   'sumsum-tulang-belakang': [0, 1.21, -0.1051],
   'saraf-optik': [-0.003, 1.644, 0.0205],
@@ -96,7 +97,7 @@ export const LABEL_AT: Record<string, V3> = {
   'tonsil': [0.0309, 1.589, 0.0357],
   'telinga': [0.0824, 1.645, -0.008],
   'hidung': [0, 1.626, 0.1035],
-  'lidah': [0, 1.5935, 0.071],
+  'lidah': [0, 1.5935, 0.068],
   hipofisis: [0.0035, 1.6361, 0.0166],
 }
 

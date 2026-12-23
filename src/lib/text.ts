@@ -27,11 +27,3 @@ export function unitChunks(s: string): Chunk[] {
   return out
 }
 
-/** Penyambung kata (U+2060): tidak terlihat dan tidak berbunyi, tetapi melarang patah baris di sebelahnya. */
-export const WJ = '\u2060'
-/** Teks untuk ditampilkan sebagai satu simpul teks: spasi biasa tetap ada, dan di belakang setiap spasi di dalam potongan angka
- *  disisipkan penyambung kata, sehingga "100.000 kali" tidak patah baris. Karena tidak dipecah menjadi beberapa elemen,
- *  pembaca layar membaca satu kalimat utuh dengan spasinya, bukan potongan "sekitar", "100.000 kali", "sehari" yang bisa tergabung. */
-export function displayText(s: string): string {
-  return unitChunks(s).map((c) => (c.nw ? c.t.replace(/ /g, ' ' + WJ) : c.t)).join('')
-}
