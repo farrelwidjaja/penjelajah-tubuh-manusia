@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useStore, reducedMotion, BPM } from '../state/store.ts'
 import { animState } from './animState.ts'
@@ -280,4 +280,24 @@ export function SenseSignal() {
     ref.current.instanceMatrix.needsUpdate = true
   })
   return <instancedMesh ref={ref} args={[geo, mm, 6]} frustumCulled={false} renderOrder={8} />
+}
+
+/** Tulang pelipis sisi seberang dianggap pekat: saat kepala dilihat dari samping, telinga tengah dan dalam sisi kepala seberang beserta
+ *  tulang pelipisnya tidak digambar, sehingga tidak tampak menembus tengkorak tembus pandang di tengah kepala (tur 13). Tidak ada benda
+ *  baru yang digambar, jadi kepala tetap ringan; telinga sisi dekat dan tampilan dari depan atau belakang tidak berubah. */
+export function EarSides() {
+  const scene = useThree((s) => s.scene)
+  const cache = useRef<Record<string, THREE.Object3D | undefined>>({})
+  useFrame(({ camera }) => {
+    const side = Math.abs(camera.position.x) > 0.6 * Math.hypot(camera.position.x, camera.position.z)
+    for (const [n, sx] of [['1', 1], ['2', -1]] as const) {
+      const far = side && sx * camera.position.x < 0
+      for (const key of [`telinga-dalam-${n}`, `telinga-tulang-${n}`]) {
+        let o = cache.current[key]
+        if (!o || !o.parent) o = cache.current[key] = scene.getObjectByName(key)
+        if (o) o.visible = !far
+      }
+    }
+  })
+  return null
 }
