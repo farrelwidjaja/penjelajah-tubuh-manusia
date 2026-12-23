@@ -39,6 +39,7 @@ const blockers: { boxes: Box[]; at: number } = { boxes: [], at: 0 }
 
 type LState = { shown: boolean; okFrames: number; cand: number; w: number; h: number; measuredAt: number }
 const lstate: Record<string, LState> = {}
+let headRelayout = false
 const occluded: Record<string, boolean> = {}
 let occAt = 0
 /** Bagian tipis yang tidak dianggap menghalangi label. */
@@ -180,7 +181,9 @@ function findSurface(l: LabelDef, ref: THREE.Vector3, cam: THREE.Camera, camPos:
     const p = prev.p.clone().applyMatrix4(prev.m.matrixWorld)
     _t.copy(p).project(cam)
     const d = Math.hypot(_t.x * W / 2 - rx, _t.y * H / 2 - ry) + p.distanceTo(ref) * 400
-    if (Math.abs(_t.x) <= 0.97 && Math.abs(_t.y) <= 0.97 && d <= cand[0].d + 14) {
+    // ciri wajah kecil (hidung, lidah, mata) hanya mempertahankan titik lama bila hampir sama baiknya: titik hidung yang terbawa dari saat
+    // kamera masih bergerak (misalnya dari tubuh yang diperbesar ke Indra) dulu tertahan di pangkal hidung dan labelnya tidak kebagian tempat
+    if (Math.abs(_t.x) <= 0.97 && Math.abs(_t.y) <= 0.97 && d <= cand[0].d + (ref.y > 1.55 ? 3 : 14)) {
       const dir = p.clone().sub(camPos)
       const len = dir.length()
       ray.set(camPos, dir.normalize())
@@ -437,6 +440,7 @@ export function LabelTracker() {
     const bodyPx = Math.abs(topY - v.current.y) * 0.5 * size.height
     // di tampilan sistem, organ sistem itu mendapat cukup tempat label walau tubuh tampak kecil (misalnya Usus besar di Pencernaan)
     const cap = Math.max(4, Math.min(W < 480 ? 5 : W < 760 ? 6 : 10, Math.round(bodyPx / 64)), sys ? Math.min(W < 480 ? 5 : W < 760 ? 6 : 8, sys.organ.length) : 0)
+    if (headRelayout) { headRelayout = false; for (const c of cands) if (c.wy > 1.5) lstate[c.l.id].cand = -1 }
     const placed: Box[] = []
     const dots: { x: number; y: number }[] = cands.slice(0, cap + 8).map((c) => ({ x: c.x, y: c.y }))
     // tangan tergantung setinggi panggul: garis penunjuk organ batang tubuh tidak boleh melintasi tangan,
@@ -461,7 +465,7 @@ export function LabelTracker() {
     const FACE_PTS: [string, [number, number, number], number][] = [
       ['mata', [0.0295, 1.638, 0.074], 0.011], ['mata', [-0.0295, 1.638, 0.074], 0.011],
       ['hidung', [0, 1.62, 0.099], 0.01], ['lidah', [0, 1.592, 0.072], 0.011],
-      ['telinga', [0.076, 1.642, -0.006], 0.012], ['telinga', [-0.076, 1.642, -0.006], 0.012],
+      ['telinga', [0.0795, 1.642, -0.007], 0.012], ['telinga', [-0.0795, 1.642, -0.007], 0.012],
     ]
     // dari samping, mata dan telinga di sisi seberang tertutup kepala; titiknya di layar hampir berimpit dengan mata sisi dekat,
     // jadi tidak dihitung sebagai rintangan (dulu label Mata di tur 13 tidak pernah mendapat tempat karena mata seberang)
@@ -528,7 +532,8 @@ export function LabelTracker() {
       const headNear: number[] = []
       if (!belly && c.wy > 1.5 && headR > 70) {
         for (const g of [14, 34, 58]) for (const dy of [0, -(h * 0.5 + 4), h * 0.5 + 4]) { headNear.push(opts.length); opts.push([side * (w / 2 + g), dy]) }
-        for (const dy of [h / 2 + 14, -(h / 2 + 14), h / 2 + 32, -(h / 2 + 32)]) { headNear.push(opts.length); opts.push([0, dy]) }
+        // di atas didahulukan dari di bawah: label Mata di bawah mata jatuh di pipi samping hidung dan bisa merebut tempat label Hidung
+        for (const dy of [-(h / 2 + 14), h / 2 + 14, -(h / 2 + 32), h / 2 + 32]) { headNear.push(opts.length); opts.push([0, dy]) }
         for (const g of [14, 34]) for (const dy of [-(h * 0.5 + 4), h * 0.5 + 4, 0]) { headNear.push(opts.length); opts.push([-side * (w / 2 + g), dy]) }
       }
       let chosen = -1
@@ -573,7 +578,8 @@ export function LabelTracker() {
           if (Math.abs(bcy - c.y) > Math.max(14, 0.45 * headR) && !(Math.abs(bcx - c.x) < 4)) continue
           // garis label kepala pendek: paling jauh sekitar dua kali jari-jari kepala di layar
           { const qx = Math.min(Math.max(c.x, b.x0), b.x1), qy = Math.min(Math.max(c.y, b.y0), b.y1); if (Math.hypot(qx - c.x, qy - c.y) > Math.max(70, 2.2 * headR)) continue }
-          if (Math.abs(c.x - c.hx) > 0.3 * headR && Math.sign(bcx - c.x) !== Math.sign(c.x - c.hx)) continue
+          // (letak tepat di atas atau di bawah titik, garisnya tegak dan pendek, tidak menyeberang wajah, jadi diizinkan)
+          if (Math.abs(c.x - c.hx) > 0.3 * headR && Math.abs(bcx - c.x) >= 4 && Math.sign(bcx - c.x) !== Math.sign(c.x - c.hx)) continue
         }
         if (c.wy > 1.5 && eyePts.length && (strict || c.pri < 900)) {
           const qx = Math.min(Math.max(c.x, b.x0), b.x1), qy = Math.min(Math.max(c.y, b.y0), b.y1)
@@ -624,7 +630,12 @@ export function LabelTracker() {
         const other = anchorsOf(c.l).map((_, i) => i).find((i) => i !== ai0)
         if (other !== undefined) { preferAt[c.l.id] = { ai: other, at: now }; occAt = 0 }
       }
-      if (chosen < 0 || !box) { st.okFrames = 0; continue }
+      if (chosen < 0 || !box) {
+        // label kepala yang tidak kebagian tempat karena label lain masih memegang letak lamanya (misalnya sesudah kamera bergerak dari
+        // tampilan diperbesar ke Indra): pada bingkai berikutnya semua label kepala disusun ulang dari letak terbaiknya
+        if (c.wy > 1.5 && headR > 70) headRelayout = true
+        st.okFrames = 0; continue
+      }
       st.okFrames++
       // jeda kecil sebelum muncul supaya label tidak berkedip
       const wantShow = st.shown || st.okFrames >= 6 || s.softMode

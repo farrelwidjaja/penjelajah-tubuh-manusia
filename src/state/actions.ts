@@ -17,7 +17,8 @@ const SYSTEM_VIEW: Record<SystemId, View> = {
   endokrin: { pusat: [0, 1.3, 0.02], arah: [0.25, 0.1, 1], ukuran: 0.22 },
   reproduksi: { pusat: [0, 0.95, 0.03], arah: [0.25, 0.1, 1], ukuran: 0.2 },
   limfatik: { pusat: [0, 1.22, 0.02], arah: [0.2, 0.1, 1], ukuran: 0.34 },
-  indra: { pusat: [0, 1.6, 0.03], arah: [0.4, 0.1, 1], ukuran: 0.11 },
+  // Indra dilihat benar-benar dari depan, supaya kedua telinga tampak simetris (dulu kamera miring 22 derajat ke kanan)
+  indra: { pusat: [0, 1.6, 0.03], arah: [0, 0.1, 1], ukuran: 0.11 },
 }
 /** Organ reproduksi laki-laki berkumpul di panggul; pada perempuan kelenjar susu di dada ikut terlihat. */
 const REPRO_VIEW: Record<Sex, View> = {

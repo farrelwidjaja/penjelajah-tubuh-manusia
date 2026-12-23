@@ -95,7 +95,7 @@ export const LABEL_AT: Record<string, V3> = {
   'kelenjar-getah-bening': [0.145, 1.355, 0.006],
   'timus': [0.0085, 1.395, 0.0766],
   'tonsil': [0.0309, 1.589, 0.0357],
-  'telinga': [0.0774, 1.645, -0.008],
+  'telinga': [0.0805, 1.645, -0.008],
   'hidung': [0, 1.627, 0.0985],
   'lidah': [0, 1.5935, 0.068],
   hipofisis: [0.0035, 1.6361, 0.0166],

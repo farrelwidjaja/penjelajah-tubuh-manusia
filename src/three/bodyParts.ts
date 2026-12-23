@@ -47,17 +47,19 @@ const C = {
 /** Daun telinga: lempeng berlekuk dengan lingkar luar (heliks) melengkung dari depan atas ke belakang lalu turun ke cuping, tonjolan kecil (tragus) di depan liang. */
 function earPinna(s: 1 | -1, k: number): THREE.BufferGeometry[] {
   const g: THREE.BufferGeometry[] = []
-  const X = (back: number) => s * (0.0755 + 0.0055 * back * k)
+  // daun telinga mekar ke luar sekitar 27 derajat dari pangkal depannya, seperti telinga sungguhan, supaya bentuknya tetap tampak
+  // dari depan (Indra tampak depan) dan tidak hanya terlihat dari tepinya; zw adalah letak depan-belakang di dunia
+  const X = (zw: number) => s * (0.0755 + 0.5 * Math.max(0, 0.001 - zw))
   const shell = warp(blob([0.0024, 0.0185 * k, 0.0105 * k], (n) => (n.x * s > 0.3 && Math.hypot(n.y, n.z) < 0.7 ? -0.0011 : 0), 20, 16), (x, y, z) => {
-    const back = Math.max(0, -z / (0.0105 * k))
-    return [X(back) + x, 1.6415 + y, -0.0085 + z]
+    return [X(-0.0085 + z) + x, 1.6415 + y, -0.0085 + z]
   })
   g.push(shell)
-  const helix: V3[] = [[0, 1.6565, 0.0005], [0, 1.6605, -0.006], [0, 1.6565, -0.0155], [0, 1.6455, -0.0195], [0, 1.632, -0.0175], [0, 1.624, -0.0115]].map(([, y, z]) => [X(Math.max(0, -(z + 0.0085) / 0.0105)), 1.6415 + (y - 1.6415) * k, -0.0085 + (z + 0.0085) * k] as V3)
+  const helix: V3[] = [[0, 1.6565, 0.0005], [0, 1.6605, -0.006], [0, 1.6565, -0.0155], [0, 1.6455, -0.0195], [0, 1.632, -0.0175], [0, 1.624, -0.0115]].map(([, y, z]) => { const zw = -0.0085 + (z + 0.0085) * k; return [X(zw), 1.6415 + (y - 1.6415) * k, zw] as V3 })
   g.push(taperTube(helix, (t) => (0.0021 - 0.0004 * t) * k, 30, 8))
   // cuping: lempeng pipih yang menyatu dengan tepi bawah daun telinga, bukan bola yang menggantung di luar
-  g.push(moved(blob([0.0023, 0.0048 * k, 0.0044 * k]), [s * 0.0768, 1.6415 - 0.0175 * k, -0.0092]))
-  g.push(moved(blob([0.0024, 0.0036, 0.0026]), [s * 0.0772, 1.638, -0.0005 + 0.002 * (k - 1)]))
+  g.push(moved(blob([0.0023, 0.0048 * k, 0.0044 * k]), [X(-0.0092) + s * 0.0009, 1.6415 - 0.0175 * k, -0.0092]))
+  const tz = -0.0005 + 0.002 * (k - 1)
+  g.push(moved(blob([0.0024, 0.0036, 0.0026]), [X(tz) + s * 0.0017, 1.638, tz]))
   return g
 }
 
@@ -558,7 +560,7 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
     g.push(...earPinna(s, 0.86))
     // telinga tengah dan dalam diletakkan rapat di balik liang telinga dan sedikit ke belakang, tepat di balik daun telinga, sehingga
     // dari samping depan (tur 13) daun telinga, liang, gendang, dan rumah siput terbaca sebagai satu telinga, bukan spiral lepas di depannya
-    g.push(taperTube([[s * 0.0752, 1.6395, -0.0065], [s * 0.0728, 1.6395, -0.0085], [s * 0.0702, 1.639, -0.0105], [s * 0.0675, 1.638, -0.012]], () => 0.003, 12, 10)) // liang telinga: mulainya di dalam cekungan daun telinga, tidak menonjol keluar
+    g.push(taperTube([[s * 0.0785, 1.6395, -0.0058], [s * 0.0752, 1.6395, -0.0076], [s * 0.0714, 1.639, -0.0099], [s * 0.0675, 1.638, -0.012]], () => 0.003, 12, 10)) // liang telinga: mulainya di dalam cekungan daun telinga, tidak menonjol keluar
     // gendang telinga selebar ujung liang, sehingga terbaca sebagai ujung liang, bukan cakram lepas di samping daun telinga
     gi.push(moved(new THREE.CylinderGeometry(0.0032, 0.0032, 0.0006, 16), [s * 0.0672, 1.638, -0.012], [0, 0, Math.PI / 2])) // gendang telinga
     gi.push(taperTube([[s * 0.0675, 1.638, -0.012], [s * 0.065, 1.6385, -0.011], [s * 0.0625, 1.637, -0.010]], () => 0.0011, 6, 6)) // tulang pendengaran
