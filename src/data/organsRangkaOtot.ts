@@ -245,7 +245,7 @@ export const RANGKA: Organ[] = [
     masalah: 'Nyeri pangkal paha setelah jatuh pada lansia bisa menandakan patah tulang pinggul dan perlu segera diperiksakan.',
     jaga: 'Latihan keseimbangan dan kekuatan kaki mengurangi risiko jatuh. Cukupi kalsium dan vitamin D.',
     unik: 'Saat lahir, tiap tulang pinggul masih berupa tiga tulang terpisah yang baru menyatu sepenuhnya di masa remaja.',
-    pusat: [0, 0.92, 0.0], arah: [0.3, 0.1, 1], ukuran: 0.13,
+    pusat: [0, 0.93, 0.0], arah: [0, 0.12, 1], ukuran: 0.14,
   }),
   T('patela', 'Tempurung lutut', {
     alias: ['patela', 'patella', 'tempurung lutut'],

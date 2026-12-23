@@ -1,11 +1,8 @@
 import { unitChunks } from '../lib/text.ts'
 
-/** Menampilkan teks sebagai satu simpul teks. Spasi di dalam angka beserta satuannya diganti spasi tak terputus,
- *  supaya tidak terpisah baris tetapi tetap dibaca sebagai spasi oleh pembaca layar (bukan "sekitar25/10"). */
-export function nbspUnits(s: string): string {
-  return unitChunks(s).map((c) => (c.nw ? c.t.replace(/ /g, '\u00a0') : c.t)).join('')
-}
-
+/** Menampilkan teks dengan spasi biasa di mana pun, termasuk di sekitar angka. Potongan angka beserta satuannya
+ *  (misalnya "600 otot", "1 sampai 2", "43 sampai 45 cm") dibungkus elemen yang tidak boleh patah baris lewat CSS,
+ *  bukan dengan spasi tak terputus, sehingga teks aksesibilitas dan teks yang disalin tetap "600 otot", bukan "600otot". */
 export function Teks({ s }: { s: string }) {
-  return <>{nbspUnits(s)}</>
+  return <>{unitChunks(s).map((c, i) => (c.nw ? <span key={i} className="nw">{c.t}</span> : c.t))}</>
 }

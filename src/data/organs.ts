@@ -192,8 +192,9 @@ const raw: Organ[] = [
     ],
     masalah: 'Cegukan adalah kejang singkat diafragma dan biasanya hilang sendiri. Cegukan yang berlangsung lebih dari dua hari sebaiknya diperiksakan.',
     unik: 'Diafragma bekerja otomatis saat kita tidur, tetapi juga bisa dikendalikan sengaja, misalnya saat menahan napas.',
-    pusat: [0, 1.2, 0],
-    arah: [0.3, 0.5, 1],
+    pusat: [0, 1.19, 0],
+    // dilihat hampir mendatar dari depan samping, supaya kubahnya terbaca melengkung di bawah paru, bukan lembar datar dari atas
+    arah: [0.35, 0.04, 1],
     ukuran: 0.13,
     wajib: false,
   },

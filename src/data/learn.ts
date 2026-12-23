@@ -110,7 +110,7 @@ export const TOUR: TourStop[] = ([
     teks: 'Pada model laki-laki, testis di dalam skrotum membuat sperma dan hormon testosteron. Sperma dimatangkan di epididimis, lalu dibawa vas deferens naik ke dalam panggul.' },
   { id: 'repro-p', judul: 'Reproduksi perempuan', organ: 'uterus', sex: 'p', sistem: 'reproduksi', lapisan: ['tulang', 'organ'], xray: true, view: { pusat: [0, 0.94, 0.0], arah: [0.4, 0.12, 1], ukuran: 0.14 },
     teks: 'Pada model perempuan, ovarium melepas satu sel telur di setiap siklus. Tuba falopi menangkapnya, dan rahim menjadi tempat janin tumbuh bila terjadi kehamilan.' },
-  { id: 'panggul', judul: 'Panggul laki-laki dan perempuan', organ: 'panggul', sex: 'p', sistem: 'rangka', lapisan: ['tulang'], view: { pusat: [0, 0.95, 0.0], arah: [0.25, 0.15, 1], ukuran: 0.15 },
+  { id: 'panggul', judul: 'Panggul laki-laki dan perempuan', organ: 'panggul', sex: 'p', sistem: 'rangka', lapisan: ['tulang'], view: { pusat: [0, 0.95, 0.0], arah: [0, 0.15, 1], ukuran: 0.15 },
     teks: 'Panggul perempuan rata-rata lebih lebar dan rongganya lebih bulat untuk jalan lahir. Ganti model dengan sakelar untuk membandingkannya dengan panggul laki-laki.' },
   { id: 'limfatik', judul: 'Limfatik, penyaring dan penjaga', organ: 'kelenjar-getah-bening', sistem: 'limfatik', lapisan: ['organ', 'pembuluh'], view: { pusat: [0, 0.9, 0.0], arah: [0.3, 0.08, 1], ukuran: 0.41 },
     teks: 'Sistem limfatik mengembalikan cairan jaringan ke darah. Sekitar 500 sampai 700 kelenjar getah bening menyaring kuman di sepanjang jalannya.' },

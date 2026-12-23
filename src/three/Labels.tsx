@@ -462,6 +462,13 @@ export function LabelTracker() {
         // di kepala, label tidak diletakkan di seberang wajah, supaya garisnya tidak melintasi mata, hidung, atau telinga
         // yang lain; bila tidak ada tempat di sisinya, label itu tidak ditampilkan pada sudut pandang ini
         if (c.wy > 1.55 && i >= 20 && i < 26 && c.pri < 900) continue
+        // label diletakkan di sisi organnya: titik yang jelas di satu sisi tubuh tidak diberi kotak di seberang (garisnya akan melintang
+        // badan), dan garis penunjuk tidak boleh lebih panjang dari sepertiga lebar layar. Bila tidak ada tempat, label itu mengalah.
+        if (c.pri < 900) {
+          if (i >= 20 && i < 26 && Math.abs(c.x - c.bx) > Math.max(14, 0.3 * c.ex)) continue
+          const qx = Math.min(Math.max(c.x, b.x0), b.x1), qy = Math.min(Math.max(c.y, b.y0), b.y1)
+          if (Math.hypot(qx - c.x, qy - c.y) > Math.max(150, size.width * 0.33)) continue
+        }
         if (strict) {
           const qx = Math.min(Math.max(c.x, b.x0), b.x1), qy = Math.min(Math.max(c.y, b.y0), b.y1)
           const mine = [c.x, c.y, qx, qy] as const

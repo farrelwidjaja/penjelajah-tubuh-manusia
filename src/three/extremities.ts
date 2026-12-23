@@ -25,7 +25,7 @@ export const handPoint = (p: V3): V3 => {
 const toWorld = (g: THREE.BufferGeometry) => { g.applyMatrix4(handBasis()); return g }
 
 /** Jari: x pangkal, y pangkal, panjang. Urutan telunjuk, tengah, manis, kelingking. */
-export const FINGERS: [number, number, number][] = [[0.0245, -0.092, 0.054], [0.0083, -0.096, 0.06], [-0.0083, -0.094, 0.056], [-0.0235, -0.088, 0.045]]
+export const FINGERS: [number, number, number][] = [[0.0245, -0.088, 0.05], [0.0083, -0.091, 0.055], [-0.0083, -0.089, 0.052], [-0.0235, -0.084, 0.042]]
 const fingerPts = (f: [number, number, number]): V3[] => {
   const [x, yb, len] = f
   // jari sedikit merenggang ke ujung (seperti kipas) dan menekuk alami ke arah telapak, sehingga tiap jari terpisah
@@ -74,7 +74,7 @@ export function handBone(which: 'tangan' | 'ibu-jari' = 'tangan'): THREE.BufferG
   })
   for (const f of FINGERS) {
     const curve = along(fingerPts(f))
-    for (const [a, b] of [[0.05, 0.4], [0.45, 0.72], [0.77, 1]]) {
+    for (const [a, b] of [[0.04, 0.43], [0.46, 0.74], [0.77, 0.97]]) {
       const pa = curve(a), pb = curve(b)
       g.push(taperTube([[pa.x, pa.y, pa.z], [pb.x, pb.y, pb.z]], () => 0.0034 - 0.0007 * a, 6, 8))
       g.push(moved(new THREE.SphereGeometry(0.004 - 0.0008 * a, 8, 6), [pb.x, pb.y, pb.z]))
@@ -94,7 +94,7 @@ export function handBone(which: 'tangan' | 'ibu-jari' = 'tangan'): THREE.BufferG
 // ---------- kaki ----------
 /** Jari kaki: x pangkal, z pangkal, panjang, jari-jari. Ibu jari di sisi dalam. */
 // jari kaki jauh lebih pendek daripada jari tangan: ibu jari kaki sekitar 3,5 cm, jari lain 2 sampai 2,5 cm
-export const TOES: [number, number, number, number][] = [[0.089, 0.128, 0.035, 0.0112], [0.102, 0.122, 0.024, 0.0084], [0.112, 0.116, 0.021, 0.0079], [0.12, 0.108, 0.019, 0.0073], [0.127, 0.098, 0.016, 0.0068]]
+export const TOES: [number, number, number, number][] = [[0.089, 0.128, 0.032, 0.0112], [0.102, 0.122, 0.021, 0.0084], [0.112, 0.116, 0.019, 0.0079], [0.12, 0.108, 0.017, 0.0073], [0.127, 0.098, 0.0145, 0.0068]]
 
 export function footFlesh(k: number): THREE.BufferGeometry[] {
   const g: THREE.BufferGeometry[] = []

@@ -5,7 +5,7 @@ import { ORGAN_MAP, partOf } from '../data/organs.ts'
 import { bodyPartStages, builtParts, STAGE_COUNT, type Part } from './bodyParts.ts'
 import { REGISTRY, md } from './materials.ts'
 import { useStore, reducedMotion } from '../state/store.ts'
-import { SYSTEM_MAP } from '../data/learn.ts'
+import { SYSTEM_MAP, TOUR } from '../data/learn.ts'
 import type { LayerId } from '../data/types.ts'
 import { animState } from './animState.ts'
 import { LABELS } from '../ui/LabelLayer.tsx'
@@ -126,12 +126,21 @@ export function Body() {
           target = d.layer === 'kulit' ? Math.min(target, 0.08) : d.organ === 'kelenjar-getah-bening' || d.part === 'limfa' ? Math.min(target, 0.035) : Math.min(target, 0.14)
         } else if (d.layer !== 'kulit' && (d.layer !== 'tulang' || s.system === 'rangka')) target = 1 // anggota sistem tampil utuh walau mode tembus pandang menyala
       }
+      // pemberhentian tur untuk sistem organ hanya menampilkan sistem itu: organ dari sistem lain (misalnya jantung, hati, usus,
+      // dan kandung kemih di pemberhentian Pernapasan) disamarkan hampir hilang, tulang tinggal bayangan tipis sebagai acuan
+      const tourStop = s.tour.active ? TOUR[s.tour.step] : undefined
+      if (tourStop && tourStop.sistem && tourStop.sistem !== 'rangka' && tourStop.sistem !== 'otot' && target > 0 && d.layer !== 'kulit' && !inSystem(m, tourStop.sistem) && !(focus && (d.organ === focus || partOf(d.organ, focus)))) {
+        target = Math.min(target, d.layer === 'tulang' ? 0.12 : 0.04); dimmed = true
+      }
       // bayangan tubuh: saat kulit dimatikan, siluet kulit tetap samar sebagai acuan letak
       if (target === 0 && d.layer === 'kulit' && !(d.sex && d.sex !== s.sex) && (s.system || s.tour.active || s.layers.organ || s.layers.tulang || s.layers.saraf || s.layers.pembuluh)) { target = 0.07; dimmed = true }
       // sistem saraf: tulang belakang dan panggul tampil samar supaya sumsum tulang belakang terbaca berada di dalam salurannya
       if (target === 0 && s.system === 'saraf' && GHOST_SPINE.has(d.key) && !(d.sex && d.sex !== s.sex)) { target = 0.3; dimmed = true }
       const headCtx = s.system === 'indra' || s.system === 'endokrin' || (!!s.selected && HEAD_FOCUS.has(s.selected))
       if (headCtx && HEAD_GHOST.has(d.key) && target < 0.3 && !(d.sex && d.sex !== s.sex)) { target = 0.3; dimmed = true }
+      // saat hipofisis atau hipotalamus dipilih, sela tursika (dengan sayap tulang baji dan klivus yang menyatu ke dasar tengkorak)
+      // ditampilkan padat, supaya kelenjar terlihat duduk di ceruk tulangnya, bukan melayang
+      if ((s.selected === 'hipofisis' || s.selected === 'hipotalamus') && d.key === 'sela-tursika') { target = 1; dimmed = false }
       if (headCtx && d.layer === 'kulit' && target < 0.13 && !(d.sex && d.sex !== s.sex) && !s.tour.active) { target = 0.13; dimmed = true }
       // sumsum tulang belakang dipilih: ruas tulang belakang dan panggul tampil tembus pandang di sekelilingnya
       // cukup pekat (0,5) supaya dari depan sumsum terbaca di belakang badan ruas, di dalam salurannya, bukan di depannya
