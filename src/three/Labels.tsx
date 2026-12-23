@@ -512,7 +512,7 @@ export function LabelTracker() {
       const belly = (c.pri < 900 || s.tour.active) && c.wy > 0.75 && c.wy < 1.17 && Math.abs(c.x - c.bx) < 0.6 * c.ex
       const nearIdx: number[] = []
       if (belly) {
-        for (const g of [12, 40, 70, 100]) for (const dy of [0, -(h * 0.5 + 4), h * 0.5 + 4, -(h + 8), h + 8]) { nearIdx.push(opts.length); opts.push([side * (w / 2 + g), dy]) }
+        for (const g of [12, 40, 70]) for (const dy of [0, -(h * 0.5 + 4), h * 0.5 + 4]) { nearIdx.push(opts.length); opts.push([side * (w / 2 + g), dy]) }
         // tepat di atas atau di bawah organ, garisnya tegak dan pendek
         for (const dy of [h / 2 + 18, -(h / 2 + 18), h / 2 + 40, -(h / 2 + 40)]) { nearIdx.push(opts.length); opts.push([0, dy]) }
         for (const g of [12, 40]) for (const dy of [0, -(h * 0.5 + 4), h * 0.5 + 4]) { nearIdx.push(opts.length); opts.push([-side * (w / 2 + g), dy]) }
