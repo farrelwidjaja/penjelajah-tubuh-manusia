@@ -317,7 +317,7 @@ export function LabelTracker() {
     const focusDef = s.selected ? LABELS.find((x) => x.organ === s.selected) : undefined
     const focusAt = focusDef ? (anchorsOf(focusDef)[pickAt[focusDef.id] ?? 0] ?? focusDef.at) : null
     const focusSys = s.selected ? ORGAN_MAP[s.selected]?.systems ?? null : null
-    const cands: { l: LabelDef; x: number; y: number; bx: number; ex: number; pri: number; alpha: number; ax: number; wy: number }[] = []
+    const cands: { l: LabelDef; x: number; y: number; bx: number; ex: number; hx: number; pri: number; alpha: number; ax: number; wy: number }[] = []
     for (const l of LABELS) {
       const st = (lstate[l.id] ??= { shown: false, okFrames: 0, cand: -1, w: 0, h: 0, measuredAt: 0 })
       const focus = !!l.organ && s.selected === l.organ
@@ -367,6 +367,10 @@ export function LabelTracker() {
       const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0)
       v.current.set(right.x * halfW(AT[1]), AT[1], right.z * halfW(AT[1])).project(camera)
       const ex = Math.abs((v.current.x * 0.5 + 0.5) * size.width + ox - bx)
+      // pusat kepala (bukan garis tengah wajah): untuk titik yang tepat di garis tengah wajah, seperti Hidung atau Lidah,
+      // label diletakkan di sisi tempat wajah menghadap, supaya garisnya tidak melintasi wajah ke seberang
+      v.current.set(0, AT[1], 0).project(camera)
+      const hx = (v.current.x * 0.5 + 0.5) * size.width + ox
       const fade = THREE.MathUtils.clamp(1 - (dist - near * 0.9) / (near * 0.9), 0.45, 1)
       if (focus) ok = inFrame && (opOf[l.organ!] ?? 0) > 0.05 && Math.abs(v.current.z) <= 1 && !occluded[l.id] && !(fn && fn.dot(camPos.current.clone().sub(new THREE.Vector3(...AT)).normalize()) < (FACE_MIN[l.id] ?? -0.12))
       if (!ok) { st.okFrames = 0; continue }
@@ -375,7 +379,7 @@ export function LabelTracker() {
       const near3 = focusAt ? Math.hypot(AT[0] - focusAt[0], AT[1] - focusAt[1], AT[2] - focusAt[2]) : 0
       const kin = !!focusSys && !!l.organ && !!ORGAN_MAP[l.organ]?.systems.some((x) => focusSys.includes(x))
       const pri = (kin ? 150 : 0) - near3 * 150 + (focus ? 1000 : 0) + (l.organ && s.hovered === l.organ ? 500 : 0) + (prio && l.organ && prio.organ.includes(l.organ) ? 200 : 0) + (l.wajib ? 20 : 0) + (l.organ ? 0 : -5) + (child && !(s.selected && partOf(l.organ, s.selected)) ? -60 : 0) - dist * 10
-      cands.push({ l, x, y, bx, ex, pri, alpha: focus ? 1 : fade, ax: AT[0], wy: AT[1] })
+      cands.push({ l, x, y, bx, ex, hx, pri, alpha: focus ? 1 : fade, ax: AT[0], wy: AT[1] })
     }
     cands.sort((a, b) => b.pri - a.pri)
     // jumlah label dibatasi supaya model tidak tertutup tulisan
@@ -435,7 +439,7 @@ export function LabelTracker() {
       if (finals.some((f) => c.x > f.box.x0 - 4 && c.x < f.box.x1 + 4 && c.y > f.box.y0 - 4 && c.y < f.box.y1 + 4)) { st.okFrames = 0; continue }
       if (!st.w || now - st.measuredAt > 1000) { st.w = el.offsetWidth || 90; st.h = el.offsetHeight || 28; st.measuredAt = now }
       const w = st.w, h = st.h
-      const side = Math.abs(c.x - c.bx) < 6 ? (c.ax >= 0 ? 1 : -1) * (camPos.current.z >= 0 ? -1 : 1) : Math.sign(c.x - c.bx)
+      const side = Math.abs(c.x - c.bx) >= 6 ? Math.sign(c.x - c.bx) : c.wy > 1.5 && Math.abs(c.x - c.hx) >= 4 ? Math.sign(c.x - c.hx) : (c.ax >= 0 ? 1 : -1) * (camPos.current.z >= 0 ? -1 : 1)
       // calon posisi: ke samping luar tubuh dulu, makin jauh, lalu ke atas dan ke bawah
       const opts: [number, number][] = []
       const out = Math.max(16, c.ex - Math.abs(c.x - c.bx) + 14)
