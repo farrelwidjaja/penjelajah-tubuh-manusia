@@ -8,6 +8,7 @@ import { ORGAN_MAP, partOf } from '../data/organs.ts'
 import { SYSTEM_MAP, TOUR } from '../data/learn.ts'
 import { useStore } from '../state/store.ts'
 import { REGISTRY, md } from './materials.ts'
+import { computeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh'
 
 export { LABEL_AT } from './labelAnchors.ts'
 import { LABELS, labelEls, type LabelDef } from '../ui/LabelLayer.tsx'
@@ -34,6 +35,17 @@ let occAt = 0
 /** Bagian tipis yang tidak dianggap menghalangi label. */
 const THIN = new Set(['pembuluh', 'saraf', 'ureter', 'kerongkongan', 'limfa'])
 const ray = new THREE.Raycaster()
+;(ray as THREE.Raycaster & { firstHitOnly?: boolean }).firstHitOnly = true
+/** Pohon pembatas (BVH) dibuat untuk tiap geometri penghalang supaya pemeriksaan sinar cepat. Dibuat bertahap,
+ *  beberapa milidetik per bingkai, tanpa mengubah geometri aslinya (indirect). */
+function ensureBVH(m: THREE.Mesh, until: number) {
+  const g = m.geometry as THREE.BufferGeometry & { boundsTree?: unknown }
+  if (!g.boundsTree) {
+    if (performance.now() > until || !g.attributes?.position) return
+    computeBoundsTree.call(g, { indirect: true } as Parameters<typeof computeBoundsTree>[0])
+  }
+  if (m.raycast !== acceleratedRaycast) m.raycast = acceleratedRaycast
+}
 /** Arah hadap permukaan tiap titik label, diambil dari normal permukaan organnya sendiri yang paling dekat.
  *  Label hanya tampil bila permukaan itu menghadap kamera, jadi label otot depan tidak muncul dari belakang. */
 const facing: Record<string, (THREE.Vector3 | null)[]> = {}
@@ -253,11 +265,13 @@ export function LabelTracker() {
       body?.traverse((o) => { if ((o as THREE.Mesh).isMesh) sig++ })
       if (s.ready && (!facingReady || sig !== facingSig)) { facingReady = buildFacing(scene); if (facingReady) facingSig = sig }
       const meshes: THREE.Object3D[] = []
+      const until = now + 12
       body?.traverse((o) => {
         const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
         if (!(o as THREE.Mesh).isMesh || !m || !m.visible) return
         const d = md(m)
         if (d.cur * d.alphaMul < 0.6 || THIN.has(d.organ ?? d.part ?? '')) return
+        ensureBVH(o as THREE.Mesh, until)
         meshes.push(o)
       })
       for (const l of LABELS) {
