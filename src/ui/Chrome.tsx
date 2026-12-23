@@ -121,7 +121,7 @@ export function LayerControls() {
   return (
     <div className="layer-controls">
       <label className="peel">
-        <span className="peel-label"><Satu teks={`Lapisan terluar: ${outerText}`}>Lapisan terluar: <strong>{outerText}</strong></Satu></span>
+        <span className="peel-label"><Satu teks={`Lapisan terluar: ${outerText}`}>Lapisan terluar: <span className="tb">{outerText}</span></Satu></span>
         <input type="range" min={0} max={5} step={1} value={peelVal} aria-valuetext={`Lapisan terluar: ${outerText}`} onChange={(e) => useStore.getState().peel(Number(e.target.value))} />
       </label>
       <ul className="layer-list">
@@ -280,9 +280,9 @@ export function Welcome({ soft }: { soft: boolean }) {
       <p className="kicker">Selamat datang</p>
       <h2 id="judul-sambutan">Jelajahi tubuh manusia dari kulit sampai saraf</h2>
       <ul className="tips">
-        <li><Satu teks="Putar model dengan menyeret, perbesar dengan cubit atau gulir."><strong>Putar </strong>model dengan menyeret, <strong>perbesar </strong>dengan cubit atau gulir.</Satu></li>
-        <li><Satu teks="Kupas lapisan: kulit, otot, tulang, organ, pembuluh darah, dan saraf."><strong>Kupas </strong>lapisan: kulit, otot, tulang, organ, pembuluh darah, dan saraf.</Satu></li>
-        <li><Satu teks="Klik organ untuk penjelasan bahasa sederhana dan fakta nyata."><strong>Klik </strong>organ untuk penjelasan bahasa sederhana dan fakta nyata.</Satu></li>
+        <li><Satu teks="Putar model dengan menyeret, perbesar dengan cubit atau gulir."><span className="tb">Putar </span>model dengan menyeret, <span className="tb">perbesar </span>dengan cubit atau gulir.</Satu></li>
+        <li><Satu teks="Kupas lapisan: kulit, otot, tulang, organ, pembuluh darah, dan saraf."><span className="tb">Kupas </span>lapisan: kulit, otot, tulang, organ, pembuluh darah, dan saraf.</Satu></li>
+        <li><Satu teks="Klik organ untuk penjelasan bahasa sederhana dan fakta nyata."><span className="tb">Klik </span>organ untuk penjelasan bahasa sederhana dan fakta nyata.</Satu></li>
       </ul>
       {soft && <p className="small">Perangkat ini tidak bisa menampilkan 3D penuh, jadi model memakai mode gambar sederhana. Semua fitur tetap bisa dipakai.</p>}
       <p className={'model-state' + (ready ? ' is-ready' : '')} role="status">

@@ -152,7 +152,7 @@ function BloodControls() {
           <button key={p.id} className="seg-btn" aria-pressed={pace === p.id} onClick={() => useStore.setState({ pace: p.id })}>{p.nama}</button>
         ))}
       </div>
-      <p className="readout nw" aria-live="polite"><Satu teks={`${bpm} detak per menit`}><strong>{bpm}</strong>{' '}<span>detak per menit</span></Satu></p>
+      <p className="readout nw" aria-live="polite"><Satu teks={`${bpm} detak per menit`}><span className="tb">{bpm}</span>{' '}<span>detak per menit</span></Satu></p>
       <p className="small">{`Target sekitar ${BPM[pace]} detak per menit. Saat bergerak, otot butuh lebih banyak oksigen, jadi jantung berdetak lebih cepat.`}</p>
       <ul className="legend">
         <li><span className="sw red" />Merah: darah kaya oksigen keluar dari jantung lewat arteri.</li>
@@ -178,7 +178,7 @@ function BreathControls() {
         <button className="seg-btn" aria-pressed={breath === 'tahan'} onClick={() => set(breath === 'tahan' ? 'normal' : 'tahan')}>{breath === 'tahan' ? 'Lepaskan' : 'Tahan napas'}</button>
       </div>
       <p className="readout" aria-live="polite">
-        {breath === 'tahan' ? <Satu teks={`${hold} detik lagi menahan napas`}><strong>{hold}</strong>{' '}<span>detik lagi menahan napas</span></Satu> : breath === 'dalam' ? <><Satu teks="6 napas dalam per menit, berulang sampai Biasa dipilih"><strong>6</strong>{' '}<span>napas dalam per menit, berulang sampai Biasa dipilih</span></Satu><span className="breath-step" aria-hidden="true">{['Tarik napas', 'Tahan sebentar', 'Buang napas pelan'][step]}</span></> : <Satu teks={`${rate} napas per menit`}><strong>{rate}</strong>{' '}<span>napas per menit</span></Satu>}
+        {breath === 'tahan' ? <Satu teks={`${hold} detik lagi menahan napas`}><span className="tb">{hold}</span>{' '}<span>detik lagi menahan napas</span></Satu> : breath === 'dalam' ? <><Satu teks="6 napas dalam per menit, berulang sampai Biasa dipilih"><span className="tb">6</span>{' '}<span>napas dalam per menit, berulang sampai Biasa dipilih</span></Satu><span className="breath-step" aria-hidden="true">{['Tarik napas', 'Tahan sebentar', 'Buang napas pelan'][step]}</span></> : <Satu teks={`${rate} napas per menit`}><span className="tb">{rate}</span>{' '}<span>napas per menit</span></Satu>}
       </p>
       <p className="small">Saat menarik napas, diafragma turun dan mendatar sehingga paru-paru mengembang. Saat membuang napas, diafragma naik kembali. Napas biasa saat istirahat sekitar 12 sampai 20 kali per menit.</p>
     </section>

@@ -95,7 +95,7 @@ export function LearnSheet() {
               <p className="kicker">{`${i + 1} dari ${KONSEP.length}`}</p>
               <h3>{k.judul}</h3>
               <p><Teks s={k.teks} /></p>
-              <p className="small"><Satu teks={`Contoh: ${k.contoh}`}><strong>Contoh: </strong>{k.contoh}</Satu></p>
+              <p className="small"><Satu teks={`Contoh: ${k.contoh}`}><span className="tb">Contoh: </span>{k.contoh}</Satu></p>
               {k.organ && <button className="btn" onClick={() => focusOrgan(k.organ!)}>Lihat di tubuh</button>}
             </article>
           ))}
@@ -182,7 +182,7 @@ export function QuizSheet() {
         </div>
       ) : (
         <div className="quiz-end">
-          <p className="big-score nw"><Satu teks={`${score} dari ${qs.length}`}><strong>{score}</strong>{' '}<span>{`dari ${qs.length}`}</span></Satu></p>
+          <p className="big-score nw"><Satu teks={`${score} dari ${qs.length}`}><span className="tb">{score}</span>{' '}<span>{`dari ${qs.length}`}</span></Satu></p>
           <p className="lead">{score === qs.length ? 'Sempurna! Kamu sudah mengenal tubuhmu dengan sangat baik.' : score >= qs.length * 0.7 ? 'Hebat! Tinggal sedikit lagi untuk nilai sempurna.' : score >= qs.length * 0.4 ? 'Lumayan. Coba jelajahi organnya lagi, lalu ulangi kuis.' : 'Tidak apa-apa, semua orang mulai dari sini. Ikuti tur dulu, lalu coba lagi.'}</p>
           {best !== null && <p className="small">{`Skor terbaikmu di perangkat ini: ${Math.max(best, score)} dari ${qs.length}`}</p>}
           <div className="row-btns">
