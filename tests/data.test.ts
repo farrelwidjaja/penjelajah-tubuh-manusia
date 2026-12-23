@@ -91,5 +91,11 @@ ok(first('tengkorak') === 'tengkorak', 'tengkorak')
 ok(first('pankreas') === 'pankreas', 'pankreas')
 for (const w of ['kulkas', 'xyzzy', 'mobil', 'qwerty', 'asdf', 'pesawat']) ok(searchOrgans(w).length === 0, `"${w}" tidak menemukan apa-apa`)
 
+{
+  const { displayText, WJ } = await import('../src/lib/text.ts')
+  const d = displayText('jantung seberat sekitar 300 gram berdetak sekitar 100.000 kali sehari')
+  ok(d.replaceAll(WJ, '') === 'jantung seberat sekitar 300 gram berdetak sekitar 100.000 kali sehari', 'teks tampilan sama dengan sumbernya bila penyambung kata dibuang')
+  ok(d.includes('300 ' + WJ + 'gram') && d.includes('sekitar 300') && d.includes('gram berdetak'), 'spasi di sekitar angka tetap spasi biasa')
+}
 console.log(`${pass} lulus, ${fail} gagal`)
 if (fail) process.exit(1)

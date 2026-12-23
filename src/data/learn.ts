@@ -87,20 +87,24 @@ export type TourStop = {
   sistem?: SystemId
   /** Sudut kamera khusus bila bingkai organ terlalu sempit. */
   view?: { pusat: [number, number, number]; arah: [number, number, number]; ukuran: number }
+  /** Hanya organ ini yang diberi label (pemberhentian tanpa sistem, misalnya Kulit). */
+  labelHanya?: string[]
+  /** Organ sistem ini yang tidak dibahas teks pemberhentiannya, jadi tidak diberi label. */
+  labelTanpa?: string[]
 }
 
 export const TOUR: TourStop[] = ([
-  { id: 'kulit', judul: 'Kulit, pelindung terluar', organ: 'kulit', lapisan: ['kulit', 'otot', 'tulang', 'organ', 'pembuluh', 'saraf'],
+  { id: 'kulit', judul: 'Kulit, pelindung terluar', organ: 'kulit', lapisan: ['kulit', 'otot', 'tulang', 'organ', 'pembuluh', 'saraf'], labelHanya: ['kulit'],
     teks: 'Kita mulai dari luar. Kulit adalah organ terbesar, luasnya sekitar 2 m² pada orang dewasa. Ia menahan kuman, menjaga air tubuh, dan merasakan sentuhan.' },
   { id: 'otot', judul: 'Otot, mesin penggerak', organ: 'bisep', sistem: 'otot', lapisan: ['otot', 'tulang'], view: { pusat: [0.02, 0.88, 0.0], arah: [1, 0.08, 0.02], ukuran: 0.42 },
     teks: 'Kulit dikupas, tampaklah otot. Dari samping terlihat bisep di depan lengan atas yang menekuk siku, dan trisep di belakangnya yang meluruskan lengan. Otot hanya bisa menarik, jadi selalu bekerja berpasangan, seperti otot paha depan dan paha belakang, sementara otot bokong dan betis mendorong kita berjalan.' },
   { id: 'tulang', judul: 'Tulang, rangka penyangga', organ: 'femur', sistem: 'rangka', lapisan: ['tulang'], view: { pusat: [0, 0.88, 0.0], arah: [0.25, 0.06, 1], ukuran: 0.41 },
     teks: 'Di bawah otot ada 206 tulang. Tulang paha atau femur adalah yang terpanjang dan terkuat, sekitar seperempat tinggi badan.' },
-  { id: 'jantung', judul: 'Jantung, pompa tanpa henti', organ: 'jantung', sistem: 'peredaran', lapisan: ['tulang', 'organ', 'pembuluh'], xray: true, view: { pusat: [0.01, 1.25, 0.01], arah: [0.25, 0.08, 1], ukuran: 0.215 },
+  { id: 'jantung', judul: 'Jantung, pompa tanpa henti', organ: 'jantung', sistem: 'peredaran', lapisan: ['tulang', 'organ', 'pembuluh'], xray: true, view: { pusat: [0.01, 1.25, 0.01], arah: [0.25, 0.08, 1], ukuran: 0.215 }, labelTanpa: ['limpa'],
     teks: 'Di balik tulang rusuk, jantung seberat sekitar 300 gram berdetak sekitar 100.000 kali sehari. Lihat aliran merah keluar dan biru kembali.' },
   { id: 'paru', judul: 'Paru-paru, pertukaran udara', organ: 'paru', sistem: 'pernapasan', lapisan: ['tulang', 'organ'], xray: true, view: { pusat: [0, 1.25, 0.01], arah: [0.25, 0.08, 1], ukuran: 0.215 },
     teks: 'Paru-paru menampung sekitar 300 juta alveoli, kantong udara mungil tempat oksigen masuk ke darah. Diafragma di bawahnya menjadi penggeraknya.' },
-  { id: 'otak', judul: 'Otak, pusat kendali', organ: 'otak', sistem: 'saraf', lapisan: ['organ', 'saraf'], view: { pusat: [0, 1.6, 0.0], arah: [0.55, 0.12, 1], ukuran: 0.1 },
+  { id: 'otak', judul: 'Otak, pusat kendali', organ: 'otak', sistem: 'saraf', lapisan: ['organ', 'saraf'], view: { pusat: [0, 1.6, 0.0], arah: [0.55, 0.12, 1], ukuran: 0.1 }, labelTanpa: ['mata'],
     teks: 'Otak seberat sekitar 1,4 kg berisi sekitar 86 miliar sel saraf. Dari sini perintah dikirim lewat sumsum tulang belakang ke seluruh tubuh.' },
   { id: 'cerna', judul: 'Pencernaan, perjalanan makanan', organ: 'usus-halus', sistem: 'pencernaan', lapisan: ['tulang', 'organ'], xray: true, view: { pusat: [0, 1.17, 0.03], arah: [0.25, 0.08, 1], ukuran: 0.235 },
     teks: 'Makanan melewati lambung, lalu usus halus sepanjang sekitar 6 meter yang menyerap zat makanan, kemudian usus besar yang menyerap air.' },
@@ -114,7 +118,7 @@ export const TOUR: TourStop[] = ([
     teks: 'Panggul perempuan rata-rata lebih lebar dan rongganya lebih bulat untuk jalan lahir. Ganti model dengan sakelar untuk membandingkannya dengan panggul laki-laki.' },
   { id: 'limfatik', judul: 'Limfatik, penyaring dan penjaga', organ: 'kelenjar-getah-bening', sistem: 'limfatik', lapisan: ['organ', 'pembuluh'], view: { pusat: [0, 0.9, 0.0], arah: [0.3, 0.08, 1], ukuran: 0.41 },
     teks: 'Sistem limfatik mengembalikan cairan jaringan ke darah. Sekitar 500 sampai 700 kelenjar getah bening menyaring kuman di sepanjang jalannya.' },
-  { id: 'indra', judul: 'Indra pendengaran', organ: 'telinga', sistem: 'indra', lapisan: ['organ', 'saraf'], view: { pusat: [0.02, 1.6, 0.0], arah: [1, 0.15, 0.5], ukuran: 0.075 },
+  { id: 'indra', judul: 'Indra pendengaran', organ: 'telinga', sistem: 'indra', lapisan: ['organ', 'saraf'], view: { pusat: [0.02, 1.6, 0.0], arah: [1, 0.15, 0.5], ukuran: 0.075 }, labelTanpa: ['saraf-optik'],
     teks: 'Telinga mengubah getaran suara menjadi sinyal listrik. Rumah siput di telinga dalam berisi ribuan sel rambut halus yang tidak tumbuh kembali bila rusak.' },
   { id: 'endokrin', judul: 'Hipofisis, kelenjar induk', organ: 'hipofisis', sistem: 'endokrin', lapisan: ['organ'], view: { pusat: [0, 1.6, 0.0], arah: [0.8, 0.1, 0.6], ukuran: 0.075 },
     teks: 'Kelenjar sebesar kacang di dasar otak ini memerintah kelenjar lain lewat hormon, sehingga dijuluki kelenjar induk.' },

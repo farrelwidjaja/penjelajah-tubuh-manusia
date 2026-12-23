@@ -95,8 +95,8 @@ export const LABEL_AT: Record<string, V3> = {
   'timus': [0.0085, 1.395, 0.0766],
   'tonsil': [0.0309, 1.589, 0.0357],
   'telinga': [0.0824, 1.645, -0.008],
-  'hidung': [0, 1.628, 0.1077],
-  'lidah': [0, 1.5928, 0.0795],
+  'hidung': [0, 1.626, 0.1035],
+  'lidah': [0, 1.5935, 0.071],
   hipofisis: [0.0035, 1.6361, 0.0166],
 }
 
@@ -142,6 +142,8 @@ export const DEEP = ['ginjal', 'pankreas', 'kandung-kemih', 'prostat', 'uterus',
 /** Arah hadap yang ditetapkan untuk label organ pipih; dari belakang labelnya disembunyikan. */
 export const FACE_DIR: Record<string, [number, number, number]> = {
   sternum: [0, 0.2, 1],
+  // saraf optik berjalan dari bola mata ke belakang; dari belakang kepala ia tertutup otak, jadi labelnya hanya dari depan atau samping
+  'saraf-optik': [0, 0, 1],
   // otot depan hanya diberi label bila tubuh dilihat dari depan atau samping depan, otot belakang hanya dari belakang
   pektoralis: [0, 0.1, 1], 'otot-perut': [0, 0, 1], kuadrisep: [0, 0, 1],
   latisimus: [0, 0, -1], gluteus: [0, 0, -1], hamstring: [0, 0, -1], betis: [0, 0, -1], trisep: [0, 0, -1],

@@ -535,7 +535,8 @@ export const KELENJAR_INDRA: Organ[] = [
     masalah: 'Sakit kepala menetap disertai gangguan penglihatan di sisi luar, atau perubahan tubuh yang tidak biasa, sebaiknya diperiksakan.',
     jaga: 'Tidur cukup, karena hormon pertumbuhan paling banyak dilepas saat tidur nyenyak.',
     unik: 'Hipofisis duduk di sebuah ceruk tulang bernama sela tursika yang bentuknya mirip pelana kuda.',
-    pusat: [0, 1.634, 0.012], arah: [0.8, 0.1, 0.6], ukuran: 0.03,
+    // sama dengan pemberhentian tur Hipofisis, supaya hasil pencarian menunjukkan kelenjar di bawah hipotalamus dengan cara yang sama
+    pusat: [0, 1.6, 0.0], arah: [0.8, 0.1, 0.6], ukuran: 0.075,
   }),
   B('hipotalamus', 'Hipotalamus', {
     layer: 'organ', systems: ['endokrin', 'saraf'], alias: ['hipotalamus', 'hypothalamus', 'pusat pengatur'],

@@ -8,6 +8,7 @@ import { ORGAN_MAP, partOf } from '../data/organs.ts'
 import { SYSTEM_MAP, TOUR } from '../data/learn.ts'
 import { useStore } from '../state/store.ts'
 import { REGISTRY, md } from './materials.ts'
+import { focusSystem } from './focusCtx.ts'
 import { computeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh'
 
 export { LABEL_AT } from './labelAnchors.ts'
@@ -15,6 +16,10 @@ import { LABELS, labelEls, type LabelDef } from '../ui/LabelLayer.tsx'
 import { FACE_MIN, FACE_DIR, MIRROR } from './labelAnchors.ts'
 
 function inTourSys(id: string, sys: string) {
+  // pemberhentian bisa membatasi labelnya ke organ yang dibahas teksnya
+  const stop = useStore.getState().tour.active ? TOUR[useStore.getState().tour.step] : undefined
+  if (stop?.labelHanya) return stop.labelHanya.includes(id)
+  if (stop?.labelTanpa?.includes(id)) return false
   const o = ORGAN_MAP[id]
   if (!o || !o.systems.includes(sys as never)) return false
   const list = SYSTEM_MAP[sys as keyof typeof SYSTEM_MAP]?.organ ?? []
@@ -177,12 +182,17 @@ function findSurface(l: LabelDef, ref: THREE.Vector3, cam: THREE.Camera, camPos:
       ray.set(camPos, dir.normalize())
       ray.far = len + 0.01
       const h = ray.intersectObjects(occ, false)[0]
-      if ((h && ownOf(l, h.object) && h.distance > len - 0.004) || (!h && !occ.includes(prev.m))) return prev
+      if (((h && ownOf(l, h.object) && h.distance > len - 0.004) || (!h && !occ.includes(prev.m))) && interior(l, p, cam, W, H, interiorPool(l, occ)) >= 3) return prev
     }
   }
   const tested: { sx: number; sy: number }[] = []
+  // titik pertama yang terlihat dipakai sebagai cadangan; yang dicari adalah titik di bagian dalam siluet organ di layar,
+  // supaya titik tidak jatuh di tepi organ dan tampak menempel di organ tetangga (misalnya Vena porta di vena kava)
+  let edge: { m: THREE.Mesh; p: THREE.Vector3 } | null = null
+  let edgeScore = -1
+  const pool = interiorPool(l, occ)
   for (const c of cand) {
-    if (tested.length >= tries) break
+    if (tested.length >= tries * 2) break
     if (tested.some((t) => (t.sx - c.sx) ** 2 + (t.sy - c.sy) ** 2 < 49)) continue
     tested.push(c)
     const dir = c.p.clone().sub(camPos)
@@ -190,10 +200,40 @@ function findSurface(l: LabelDef, ref: THREE.Vector3, cam: THREE.Camera, camPos:
     ray.set(camPos, dir.normalize())
     ray.far = len + 0.01
     const h = ray.intersectObjects(occ, false)[0]
-    if (h && ownOf(l, h.object)) return { m: h.object as THREE.Mesh, p: (h.object as THREE.Mesh).worldToLocal(h.point.clone()) }
-    if (!h || h.distance > len - 0.004) return { m: c.m, p: c.m.worldToLocal(c.p.clone()) }
+    let hitP: { m: THREE.Mesh; p: THREE.Vector3 } | null = null
+    if (h && ownOf(l, h.object)) hitP = { m: h.object as THREE.Mesh, p: (h.object as THREE.Mesh).worldToLocal(h.point.clone()) }
+    else if (!h || h.distance > len - 0.004) hitP = { m: c.m, p: c.m.worldToLocal(c.p.clone()) }
+    if (!hitP) continue
+    const n3 = interior(l, c.p, cam, W, H, pool, 3)
+    if (n3 >= 3) return hitP
+    // organ tipis (pembuluh, saraf) lebih sempit dari 6 piksel: titik dipilih yang paling di tengah tabungnya
+    const score = interior(l, c.p, cam, W, H, pool, 1.5) * 10 + n3
+    if (!edge || score > edgeScore) { edge = hitP; edgeScore = score }
+    if (tested.length >= tries && edge) break
   }
-  return null
+  return edge
+}
+
+/** Mesh yang diuji sinar untuk memeriksa bagian dalam siluet: penghalang ditambah mesh organ itu sendiri (yang tipis sekalipun). */
+function interiorPool(l: LabelDef, occ: THREE.Object3D[]) {
+  const own = new Set<THREE.Object3D>()
+  for (const sm of samples[l.id] ?? []) if (sm.m.visible && (sm.m.material as THREE.Material).visible && md(sm.m.material as THREE.Material).cur >= 0.05) own.add(sm.m)
+  for (const o of occ) own.delete(o)
+  return [...occ, ...own]
+}
+const _rc = new THREE.Raycaster()
+const _nd = new THREE.Vector2()
+/** Berapa dari empat titik layar di sekitar p (R piksel ke atas, bawah, kiri, kanan) yang juga mengenai organ itu sendiri lebih dulu. */
+function interior(l: LabelDef, p: THREE.Vector3, cam: THREE.Camera, W: number, H: number, pool: THREE.Object3D[], R = 3) {
+  _t.copy(p).project(cam)
+  let own = 0
+  for (const [dx, dy] of [[R, 0], [-R, 0], [0, R], [0, -R]]) {
+    _nd.set(_t.x + (dx * 2) / W, _t.y + (dy * 2) / H)
+    _rc.setFromCamera(_nd, cam)
+    const h = _rc.intersectObjects(pool, false)[0]
+    if (h && ownOf(l, h.object)) own++
+  }
+  return own
 }
 
 // label disembunyikan seketika, tanpa memudar: label yang memudar tidak lagi digeser mengikuti kamera, sehingga selama
@@ -207,6 +247,8 @@ export function LabelTracker() {
   const v = useRef(new THREE.Vector3())
   const camPos = useRef(new THREE.Vector3())
   useEffect(() => () => { for (const id in labelEls) hideEl(labelEls[id]) }, [])
+  // halaman uji otomatis (?periksa) bisa membaca adegan, kamera, dan posisi label
+  useEffect(() => { if (new URLSearchParams(location.search).has('periksa')) (window as unknown as { __periksa: unknown }).__periksa = { scene, camera, useStore, lstate, surf, labelEls, THREE, occluded } }, [scene, camera])
 
   useFrame(() => {
     const s = useStore.getState()
@@ -248,8 +290,8 @@ export function LabelTracker() {
     const skullCovers = (opOf['tengkorak'] ?? 0) > 0.9 && !s.xray
     const sys = s.system ? SYSTEM_MAP[s.system] : null
     // pada tur, sistem pemberhentian itu didahulukan labelnya
-    const tourSys = s.tour.active ? TOUR[s.tour.step]?.sistem : undefined
-    const prio = sys ?? (tourSys ? SYSTEM_MAP[tourSys] : null)
+    const tourSys = s.tour.active ? TOUR[s.tour.step]?.sistem ?? (TOUR[s.tour.step]?.labelHanya ? 'hanya' : undefined) : focusSystem(s)
+    const prio = sys ?? (tourSys ? SYSTEM_MAP[tourSys as keyof typeof SYSTEM_MAP] ?? null : null)
     const camDist = camPos.current.distanceTo(new THREE.Vector3(0, 0.92, 0))
     const near = Math.min(camDist, 3)
 
@@ -387,7 +429,8 @@ export function LabelTracker() {
     const topY = v.current.y
     v.current.set(0, 0.0, 0).project(camera)
     const bodyPx = Math.abs(topY - v.current.y) * 0.5 * size.height
-    const cap = Math.max(4, Math.min(W < 480 ? 5 : W < 760 ? 6 : 10, Math.round(bodyPx / 64)))
+    // di tampilan sistem, organ sistem itu mendapat cukup tempat label walau tubuh tampak kecil (misalnya Usus besar di Pencernaan)
+    const cap = Math.max(4, Math.min(W < 480 ? 5 : W < 760 ? 6 : 10, Math.round(bodyPx / 64)), sys ? Math.min(W < 480 ? 5 : W < 760 ? 6 : 8, sys.organ.length) : 0)
     const placed: Box[] = []
     const dots: { x: number; y: number }[] = cands.slice(0, cap + 8).map((c) => ({ x: c.x, y: c.y }))
     // tangan tergantung setinggi panggul: garis penunjuk organ batang tubuh tidak boleh melintasi tangan,
@@ -402,12 +445,24 @@ export function LabelTracker() {
     }
     // kedua mata sebagai rintangan: garis dan kotak label kepala lain (Hidung, Telinga, Hipofisis, Lidah) tidak boleh
     // melintasi atau menutupi mata, supaya garis tidak menyeberang wajah dan label Hidung tidak menimpa mata
-    const eyePts: { x: number; y: number; r: number }[] = []
-    if ((opOf['mata'] ?? 0) > 0.3) for (const sx of [1, -1]) {
-      v.current.set(sx * 0.0295, 1.638, 0.079)
+    // jari-jari kepala di layar, untuk aturan garis label kepala
+    v.current.set(0, 1.645, 0).project(camera)
+    const hy0 = v.current.y
+    v.current.set(0, 1.745, 0).project(camera)
+    const headR = Math.abs(v.current.y - hy0) * 0.5 * size.height
+    // bagian wajah yang tidak boleh dilintasi garis label kepala: kedua mata, ujung hidung, mulut, dan kedua telinga
+    const eyePts: { x: number; y: number; r: number; id: string }[] = []
+    const FACE_PTS: [string, [number, number, number], number][] = [
+      ['mata', [0.0295, 1.638, 0.079], 0.012], ['mata', [-0.0295, 1.638, 0.079], 0.012],
+      ['hidung', [0, 1.618, 0.103], 0.011], ['lidah', [0, 1.592, 0.072], 0.011],
+      ['telinga', [0.08, 1.642, -0.006], 0.012], ['telinga', [-0.08, 1.642, -0.006], 0.012],
+    ]
+    for (const [id, at, rr] of FACE_PTS) {
+      if ((opOf[id] ?? 0) <= 0.3) continue
+      v.current.set(...at)
       const d = v.current.distanceTo(camPos.current)
       v.current.project(camera)
-      if (Math.abs(v.current.z) <= 1) eyePts.push({ x: (v.current.x * 0.5 + 0.5) * size.width + ox, y: (-v.current.y * 0.5 + 0.5) * size.height + oy, r: Math.max(5, (0.012 / d) * size.height * 1.6) })
+      if (Math.abs(v.current.z) <= 1) eyePts.push({ id, x: (v.current.x * 0.5 + 0.5) * size.width + ox, y: (-v.current.y * 0.5 + 0.5) * size.height + oy, r: Math.max(6, (rr / d) * size.height * (id === 'mata' ? 2.1 : 1.6)) })
     }
     const segNear = (x1: number, y1: number, x2: number, y2: number, p: { x: number; y: number }) => {
       const dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy
@@ -475,9 +530,17 @@ export function LabelTracker() {
         // di kepala, label tidak diletakkan di seberang wajah, supaya garisnya tidak melintasi mata, hidung, atau telinga
         // yang lain; bila tidak ada tempat di sisinya, label itu tidak ditampilkan pada sudut pandang ini
         if (c.wy > 1.55 && i >= 20 && i < 26 && c.pri < 900) continue
-        if (c.wy > 1.5 && c.l.organ !== 'mata' && eyePts.length && (strict || c.pri < 900)) {
+        // label kepala: garis keluar mendatar ke sisi wajah tempat titiknya berada, tidak turun atau naik menyilang pipi dan dagu
+        if (c.wy > 1.5 && headR > 0 && (strict || c.pri < 900)) {
+          const bcy = (b.y0 + b.y1) / 2, bcx = (b.x0 + b.x1) / 2
+          if (Math.abs(bcy - c.y) > Math.max(16, 0.75 * headR)) continue
+          if (Math.abs(c.x - c.hx) > 0.3 * headR && Math.sign(bcx - c.x) !== Math.sign(c.x - c.hx)) continue
+        }
+        if (c.wy > 1.5 && eyePts.length && (strict || c.pri < 900)) {
           const qx = Math.min(Math.max(c.x, b.x0), b.x1), qy = Math.min(Math.max(c.y, b.y0), b.y1)
-          if (eyePts.some((p) => Math.hypot(p.x - c.x, p.y - c.y) > p.r && (segNear(c.x, c.y, qx, qy, p) < p.r || (p.x > b.x0 - p.r && p.x < b.x1 + p.r && p.y > b.y0 - p.r && p.y < b.y1 + p.r)))) continue
+          // bagian wajah milik label itu sendiri tidak dihitung (untuk Mata hanya mata yang ditunjuk; mata satunya tetap penghalang)
+          const mine = (p: { x: number; y: number; r: number; id: string }) => Math.hypot(p.x - c.x, p.y - c.y) <= p.r * 1.2 || (p.id === c.l.organ && p.id !== 'mata')
+          if (eyePts.some((p) => !mine(p) && (segNear(c.x, c.y, qx, qy, p) < p.r || (p.x > b.x0 - p.r && p.x < b.x1 + p.r && p.y > b.y0 - p.r && p.y < b.y1 + p.r)))) continue
         }
         // label diletakkan di sisi organnya: titik yang jelas di satu sisi tubuh tidak diberi kotak di seberang (garisnya akan melintang
         // badan), dan garis penunjuk tidak boleh lebih panjang dari sepertiga lebar layar. Bila tidak ada tempat, label itu mengalah.

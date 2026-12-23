@@ -160,13 +160,16 @@ export function CamControls({ mobile }: { mobile: boolean }) {
   const cover = useStore((s) => s.cover)
   const sheet = useStore((s) => s.sheet)
   const cam = useStore((s) => s.cam)
+  const tampak = useStore((s) => s.tampak)
+  const seberang = tampak === 'depan' ? 'belakang' : tampak === 'belakang' ? 'depan' : tampak === 'kiri' ? 'samping kanan' : 'samping kiri'
   const style = mobile ? { bottom: `calc(${Math.max(cover.bar, 64)}px + 12px)` } : { right: `${cover.right + 16}px` }
   return (
     <div className="cam" data-block style={style} role="group" aria-label="Kendali kamera">
+      <div className="tampak" aria-live="polite">Tampak {tampak === 'depan' || tampak === 'belakang' ? tampak : 'samping ' + tampak}</div>
       <button className="icon-btn cam-btn" aria-label="Perbesar" onClick={() => cam({ kind: 'zoom', dir: 1 })}><IPlus /></button>
       <button className="icon-btn cam-btn" aria-label="Perkecil" onClick={() => cam({ kind: 'zoom', dir: -1 })}><IMinus /></button>
       <button className="icon-btn cam-btn" aria-label="Kembalikan tampilan" onClick={resetView}><IReset /></button>
-      <button className="icon-btn cam-btn" aria-label="Balik ke sisi seberang, depan atau belakang" onClick={() => cam({ kind: 'flip' })}><IFlip /></button>
+      <button className="icon-btn cam-btn" aria-label={`Balik ke sisi seberang: tampak ${seberang}`} title={`Balik ke tampak ${seberang}`} onClick={() => cam({ kind: 'flip' })}><IFlip /></button>
       {(!mobile || !sheet) && <button className="icon-btn cam-btn" aria-label={autoRotate ? 'Matikan putar otomatis' : 'Nyalakan putar otomatis'} aria-pressed={autoRotate} onClick={() => useStore.getState().setSettings({ autoRotate: !autoRotate })}><IRotate /></button>}
     </div>
   )

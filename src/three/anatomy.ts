@@ -15,7 +15,7 @@ export const J = {
 }
 export const L = (p: V3, side: 1 | -1): V3 => [p[0] * side, p[1], p[2]]
 /** Pusat bola mata; s = 1 mata kiri. */
-export const EYE = (s: 1 | -1): V3 => [s * 0.0295, 1.638, 0.079]
+export const EYE = (s: 1 | -1): V3 => [s * 0.0295, 1.638, 0.0775]
 /** Tinggi pusat ginjal; ginjal kanan sedikit lebih rendah karena ada hati di atasnya. */
 export const KIDNEY_Y = (s: 1 | -1) => (s === 1 ? 1.096 : 1.082)
 
@@ -180,7 +180,8 @@ export function nervePaths(): { id: string; pts: V3[]; r: number; taper?: number
   const out: { id: string; pts: V3[]; r: number; taper?: number }[] = [{ id: 'sumsum', pts: SPINAL_CORD, r: 0.0055, taper: 0.78 }]
   // cauda equina: berkas akar saraf yang turun di dalam saluran tulang pinggang
   // sumsum berakhir runcing (konus) setinggi ruas pinggang 1 sampai 2; di bawahnya akar-akar saraf turun terurai seperti ekor kuda
-  for (const dx of [-0.0065, -0.0048, -0.0032, -0.0016, 0, 0.0016, 0.0032, 0.0048, 0.0065]) out.push({ id: `cauda-${dx}`, r: 0.00085, pts: [[dx * 0.15, 1.082, -0.0815], [dx * 0.55, 1.05, -0.0795], [dx * 0.9, 1.0, -0.08], [dx * 1.1, 0.96, -0.078], [dx * 1.5, 0.925, -0.072]] })
+  // untaian dibuat cukup tebal dan merenggang supaya dari belakang terbaca sebagai berkas helai pucat yang terpisah, bukan lanjutan sumsum
+  for (const dx of [-0.0084, -0.0063, -0.0042, -0.0021, 0, 0.0021, 0.0042, 0.0063, 0.0084]) out.push({ id: `cauda-${dx}`, r: 0.0011, pts: [[dx * 0.12, 1.08, -0.0815], [dx * 0.6, 1.05, -0.0805], [dx * 0.95, 1.0, -0.081], [dx * 1.15, 0.96, -0.079], [dx * 1.6, 0.925, -0.073]] })
   out.push({ id: 'filum', r: 0.0006, pts: [[0, 1.072, -0.081], [0, 1.0, -0.08], [0, 0.93, -0.072]] }) // filum terminale
   for (const s of [1, -1] as const) {
     const sn = s === 1 ? 'kiri' : 'kanan'

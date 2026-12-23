@@ -64,7 +64,8 @@ export function Animator() {
       if (g) g.scale.set(1 + 0.045 * x, 1 + 0.06 * x, 1 + 0.05 * x)
     }
     const dia = animGroups['diafragma']
-    if (dia) { dia.position.y = 1.155 - 0.011 * x; dia.scale.set(1, 1 - 0.22 * x, 1) }
+    // diafragma turun saat menarik napas tetapi tetap berbentuk kubah (dulu dipipihkan sampai 22% sehingga tampak seperti cakram datar)
+    if (dia) { dia.position.y = 1.155 - 0.014 * x; dia.scale.set(1, 1 - 0.06 * x, 1) }
     for (const g of Object.values(animGroups)) if (g && g.userData.anim === 'rusuk') g.scale.set(1 + 0.012 * x, 1 + 0.004 * x, 1 + 0.02 * x)
   })
   return null

@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { ORGAN_MAP, partOf } from '../data/organs.ts'
 import { bodyPartStages, builtParts, STAGE_COUNT, type Part } from './bodyParts.ts'
 import { REGISTRY, md } from './materials.ts'
+import { focusSystem } from './focusCtx.ts'
 import { useStore, reducedMotion } from '../state/store.ts'
 import { SYSTEM_MAP, TOUR } from '../data/learn.ts'
 import type { LayerId } from '../data/types.ts'
@@ -129,7 +130,8 @@ export function Body() {
       // pemberhentian tur untuk sistem organ hanya menampilkan sistem itu: organ dari sistem lain (misalnya jantung, hati, usus,
       // dan kandung kemih di pemberhentian Pernapasan) disamarkan hampir hilang, tulang tinggal bayangan tipis sebagai acuan
       const tourStop = s.tour.active ? TOUR[s.tour.step] : undefined
-      if (tourStop && tourStop.sistem && tourStop.sistem !== 'rangka' && tourStop.sistem !== 'otot' && target > 0 && d.layer !== 'kulit' && !inSystem(m, tourStop.sistem) && !(focus && (d.organ === focus || partOf(d.organ, focus)))) {
+      const ctxSys = tourStop?.sistem ?? focusSystem(s)
+      if (ctxSys && ctxSys !== 'rangka' && ctxSys !== 'otot' && target > 0 && d.layer !== 'kulit' && !inSystem(m, ctxSys) && !(focus && (d.organ === focus || partOf(d.organ, focus)))) {
         target = Math.min(target, d.layer === 'tulang' ? 0.12 : 0.04); dimmed = true
       }
       // bayangan tubuh: saat kulit dimatikan, siluet kulit tetap samar sebagai acuan letak
@@ -144,7 +146,8 @@ export function Body() {
       if (headCtx && d.layer === 'kulit' && target < 0.13 && !(d.sex && d.sex !== s.sex) && !s.tour.active) { target = 0.13; dimmed = true }
       // sumsum tulang belakang dipilih: ruas tulang belakang dan panggul tampil tembus pandang di sekelilingnya
       // cukup pekat (0,5) supaya dari depan sumsum terbaca di belakang badan ruas, di dalam salurannya, bukan di depannya
-      if (target > 0.5 && s.selected === 'sumsum-tulang-belakang' && GHOST_SPINE.has(d.key)) { target = d.key === 'panggul' || d.key === 'panggul-p' ? 0.3 : 0.5; dimmed = true }
+      // ruas pinggang dan panggul lebih tipis lagi, supaya untaian cauda equina di bawah ujung sumsum terlihat dari belakang
+      if (target > 0.5 && s.selected === 'sumsum-tulang-belakang' && GHOST_SPINE.has(d.key)) { target = d.key === 'panggul' || d.key === 'panggul-p' ? 0.22 : d.key === 'ruas-pinggang' ? 0.28 : 0.5; dimmed = true }
       if (target > 0.12 && s.selected === 'sumsum-tulang-belakang' && d.layer === 'tulang' && !GHOST_SPINE.has(d.key)) { target = 0.12; dimmed = true }
       if (target > 0.3 && camZ > 0.3 && BACK_NERVE.has(d.key) && !(focus && (d.organ === focus || partOf(d.organ, focus)))) { target = 0.3 }
       if (focusOcc.has(m) && target > 0) { target = Math.min(target, 0.16); dimmed = true }

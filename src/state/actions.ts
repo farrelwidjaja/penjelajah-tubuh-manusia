@@ -7,8 +7,11 @@ import { ORGAN_MAP } from '../data/organs.ts'
 
 type View = { pusat: [number, number, number]; arah: [number, number, number]; ukuran: number } | null
 const SYSTEM_VIEW: Record<SystemId, View> = {
-  rangka: null, otot: null, saraf: null, peredaran: null,
-  pernapasan: { pusat: [0, 1.32, 0.0], arah: [0.25, 0.15, 1], ukuran: 0.17 },
+  // rangka dilihat lurus dari depan, supaya panggul tampak simetris (sudut miring tampilan awal membuat tulang usus kiri tampak lebih besar)
+  rangka: { pusat: [0, 0.88, 0.0], arah: [0, 0.06, 1], ukuran: 0.41 },
+  otot: null, saraf: null, peredaran: null,
+  // dilihat hampir mendatar, supaya diafragma terbaca sebagai kubah melengkung seperti dari dekat, bukan cakram datar dari atas
+  pernapasan: { pusat: [0, 1.3, 0.0], arah: [0.25, 0.04, 1], ukuran: 0.17 },
   pencernaan: { pusat: [0, 1.15, 0.02], arah: [0.2, 0.1, 1], ukuran: 0.3 },
   kemih: { pusat: [0, 0.99, -0.02], arah: [0.3, 0.12, 1], ukuran: 0.17 },
   endokrin: { pusat: [0, 1.3, 0.02], arah: [0.25, 0.1, 1], ukuran: 0.22 },

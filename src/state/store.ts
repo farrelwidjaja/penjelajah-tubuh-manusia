@@ -49,6 +49,8 @@ type State = Settings & {
   /** Kemajuan membangun model: tahap ke-n dari total. */
   loadStage: { n: number; total: number; teks: string }
   softMode: boolean
+  /** Sisi tubuh yang sedang menghadap kamera, untuk penanda Tampak depan atau belakang. */
+  tampak: 'depan' | 'belakang' | 'kiri' | 'kanan'
   quizBest: number | null
   setLayer: (id: LayerId, on: boolean) => void
   setLayers: (l: Partial<Record<LayerId, boolean>>, exclusive?: boolean) => void
@@ -94,6 +96,7 @@ export const useStore = create<State>((set, get) => ({
   ready: false,
   loadStage: { n: 0, total: 5, teks: 'Memuat mesin 3D' },
   softMode: false,
+  tampak: 'depan',
   quizBest: load<number | null>('kuis-terbaik', null),
   setLayer: (id, on) => set((s) => ({ layers: { ...s.layers, [id]: on } })),
   setLayers: (l, exclusive) => set((s) => ({ layers: exclusive ? { kulit: false, otot: false, tulang: false, organ: false, pembuluh: false, saraf: false, ...l } : { ...s.layers, ...l } })),

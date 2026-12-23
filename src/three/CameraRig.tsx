@@ -161,6 +161,10 @@ export function CameraRig() {
       c.target.y = THREE.MathUtils.clamp(c.target.y, 0.0, 1.8)
       c.target.z = THREE.MathUtils.clamp(c.target.z, -0.4, 0.4)
       camInfo.distance = camera.position.distanceTo(c.target)
+      // sisi tubuh yang menghadap kamera (tubuh menghadap +z, sisi kiri tubuh di +x)
+      const az = THREE.MathUtils.radToDeg(Math.atan2(camera.position.x - c.target.x, camera.position.z - c.target.z))
+      const tampak = Math.abs(az) <= 55 ? 'depan' : Math.abs(az) >= 125 ? 'belakang' : az > 0 ? 'kiri' : 'kanan'
+      if (s.tampak !== tampak) useStore.setState({ tampak })
     }
   })
 
