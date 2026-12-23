@@ -36,8 +36,8 @@ let occAt = 0
 const THIN = new Set(['pembuluh', 'saraf', 'ureter', 'kerongkongan', 'limfa'])
 const ray = new THREE.Raycaster()
 ;(ray as THREE.Raycaster & { firstHitOnly?: boolean }).firstHitOnly = true
-/** Pohon pembatas (BVH) dibuat untuk tiap geometri penghalang supaya pemeriksaan sinar cepat. Dibuat bertahap,
- *  beberapa milidetik per bingkai, tanpa mengubah geometri aslinya (indirect). */
+/** Pohon pembatas (BVH) dibuat untuk tiap geometri penghalang supaya pemeriksaan sinar cepat (sekitar 0,2 ms per sinar,
+ *  bukan 20 ms). Seluruh tubuh selesai dalam sekali jalan (sekitar 0,2 detik), tanpa mengubah geometri aslinya (indirect). */
 function ensureBVH(m: THREE.Mesh, until: number) {
   const g = m.geometry as THREE.BufferGeometry & { boundsTree?: unknown }
   if (!g.boundsTree) {
@@ -265,7 +265,7 @@ export function LabelTracker() {
       body?.traverse((o) => { if ((o as THREE.Mesh).isMesh) sig++ })
       if (s.ready && (!facingReady || sig !== facingSig)) { facingReady = buildFacing(scene); if (facingReady) facingSig = sig }
       const meshes: THREE.Object3D[] = []
-      const until = now + 12
+      const until = now + 400
       body?.traverse((o) => {
         const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
         if (!(o as THREE.Mesh).isMesh || !m || !m.visible) return
