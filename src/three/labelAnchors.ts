@@ -72,7 +72,7 @@ export const LABEL_AT: Record<string, V3> = {
   'vena-porta': [-0.052, 1.129, 0.008],
   'arteri-femoralis': [0.083, 0.7, 0.033],
   'sumsum-tulang-belakang': [0, 1.21, -0.1051],
-  'saraf-optik': [0.012, 1.641, 0.037],
+  'saraf-optik': [0.0235, 1.6397, 0.052],
   'saraf-vagus': [0.0232, 1.36, -0.0085],
   'pleksus-brakialis': [0.0787, 1.4218, -0.0274],
   'saraf-skiatik': [0.0935, 0.79, -0.0466],
@@ -96,7 +96,7 @@ export const LABEL_AT: Record<string, V3> = {
   'timus': [0.0085, 1.395, 0.0766],
   'tonsil': [0.0309, 1.589, 0.0357],
   'telinga': [0.0774, 1.645, -0.008],
-  'hidung': [0, 1.626, 0.1035],
+  'hidung': [0, 1.627, 0.0985],
   'lidah': [0, 1.5935, 0.068],
   hipofisis: [0.0035, 1.6361, 0.0166],
 }
@@ -105,7 +105,8 @@ export const LABEL_AT: Record<string, V3> = {
 export const LABEL_ALT: Record<string, V3[]> = {
   ginjal: [[0.075, 1.105, -0.087]],
   bisep: [[0.2575, 1.27, 0.043]],
-  diafragma: [[0.1018, 1.18, 0]],
+  // dari belakang (misalnya pencarian Ginjal) titiknya di lereng belakang kubah kiri, dekat puncaknya, bukan di sisi bawahnya
+  diafragma: [[0.05, 1.2165, -0.026], [0.1018, 1.18, 0]],
   'serambi-kiri': [[0.0263, 1.3325, 0.0036]],
   serviks: [[0.0086, 0.912, -0.0224]],
   'kelenjar-bulbouretral': [[0.012, 0.8534, 0.0027]],
@@ -145,9 +146,6 @@ export const FACE_DIR: Record<string, [number, number, number]> = {
   sternum: [0, 0.2, 1],
   // saraf optik berjalan dari bola mata ke belakang; dari belakang kepala ia tertutup otak, jadi labelnya hanya dari depan atau samping
   'saraf-optik': [0, 0, 1],
-  // diafragma dilihat dari belakang tertutup hati, ginjal, dan lambung; dari sana bagian yang tampak mudah dikira hati,
-  // jadi labelnya hanya diberi dari depan atau samping (misalnya di pencarian Ginjal yang dilihat dari belakang)
-  diafragma: [0, 0.2, 1],
   // otot depan hanya diberi label bila tubuh dilihat dari depan atau samping depan, otot belakang hanya dari belakang
   pektoralis: [0, 0.1, 1], 'otot-perut': [0, 0, 1], kuadrisep: [0, 0, 1],
   latisimus: [0, 0, -1], gluteus: [0, 0, -1], hamstring: [0, 0, -1], betis: [0, 0, -1], trisep: [0, 0, -1],

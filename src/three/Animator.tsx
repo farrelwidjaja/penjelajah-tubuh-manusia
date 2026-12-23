@@ -262,14 +262,14 @@ export function SenseSignal() {
   useFrame(() => {
     const s = useStore.getState()
     if (!ref.current) return
-    // pada tur, pemberhentian indra pendengaran menampilkan sinyal dari telinga
-    const tourStop = s.tour.active ? TOUR[s.tour.step]?.id : null
-    const id = tourStop === 'indra' ? 'dengar' : s.sense.id
-    const show = (s.system === 'indra' || tourStop === 'indra') && !!id
+    // sinyal hanya di tampilan sistem Indra, tempat panelnya menjelaskan sinyal itu; di tur, titik cahaya yang melayang di atas
+    // telinga mudah terbaca sebagai serpihan lepas, jadi tidak ditampilkan
+    const id = s.sense.id
+    const show = !s.tour.active && s.system === 'indra' && !!id
     ref.current.visible = show
     if (!show) return
     const dur = id === 'raba' ? 3.2 : 2.2
-    const e = (performance.now() / 1000 - (tourStop === 'indra' ? 0 : s.sense.t0)) % (dur + 0.8)
+    const e = (performance.now() / 1000 - s.sense.t0) % (dur + 0.8)
     const u = Math.min(1, e / dur)
     for (let k = 0; k < 6; k++) {
       curves[id].getPointAt(Math.max(0, u - k * 0.025), p)

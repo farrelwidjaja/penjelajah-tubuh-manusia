@@ -74,6 +74,7 @@ const pos = QUIZ.map((q) => q.benar)
 ok(new Set(pos).size >= 3, 'posisi jawaban benar tersebar')
 ok(KONSEP.map((k) => k.id).join() === 'sel,jaringan,organ,sistem,homeostasis', '5 kartu konsep')
 ok(GLOSARIUM.length >= 20, 'glosarium minimal 20 istilah')
+for (const g of GLOSARIUM) ok(/[.!?]$/.test(g.arti.trim()), `definisi ${g.kata} di glosarium berakhir tanda baca`)
 
 // pencarian toleran salah ketik
 const first = (q: string) => searchOrgans(q)[0]?.id

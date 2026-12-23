@@ -235,7 +235,7 @@ export const GLOSARIUM: Istilah[] = [
   { kata: 'Uterus', arti: 'Rahim, tempat janin tumbuh selama kehamilan.' },
   { kata: 'Prostat', arti: 'Kelenjar sebesar buah kenari di bawah kandung kemih laki-laki yang membuat sebagian cairan air mani.' },
   { kata: 'Epididimis', arti: 'Saluran berkelok di belakang testis tempat sperma dimatangkan dan disimpan.' },
-  { kata: 'Limfa', arti: 'Cairan bening dari jaringan tubuh yang mengalir di pembuluh limfa dan disaring kelenjar getah bening.' },
+  { kata: 'Limfa', arti: 'Cairan bening dari jaringan tubuh yang mengalir di pembuluh limfa, disaring kelenjar getah bening, lalu kembali ke darah.' },
   { kata: 'Kelenjar getah bening', arti: 'Penyaring kecil berbentuk kacang di sepanjang pembuluh limfa, tempat sel kekebalan berjaga.' },
   { kata: 'Timus', arti: 'Kelenjar di belakang tulang dada tempat sel T dilatih mengenali kuman.' },
   { kata: 'Sel T', arti: 'Jenis sel darah putih yang dilatih di timus untuk mengenali dan melawan sel yang terinfeksi.' },

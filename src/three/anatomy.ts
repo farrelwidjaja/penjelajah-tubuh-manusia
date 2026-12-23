@@ -212,8 +212,9 @@ export function nervePaths(): { id: string; pts: V3[]; r: number; taper?: number
     out.push({ id: `vagus-${sn}`, r: 0.0018, pts: [[s * 0.01, 1.61, -0.025], [s * 0.022, 1.56, -0.006], [s * 0.024, 1.47, 0.01], [s * 0.02, 1.4, 0.0], [s * 0.022, 1.33, -0.02], [s * 0.012, 1.24, -0.03], [s * 0.012, 1.19, -0.018], [s * 0.03, 1.165, 0.0]] })
     // saraf optik: dari belakang bola mata ke belakang dan ke tengah, bersilang (kiasma) tepat di depan tangkai hipofisis, lalu jalur optik masuk ke otak
     const e = EYE(s)
-    // saraf optik pendek: dari belakang bola mata ke persilangan saraf optik di tengah kepala (sekitar 4 cm), tidak berlanjut ke belakang
-    out.push({ id: `optik-${sn}`, r: 0.0019, pts: [[e[0] * 0.97, e[1], e[2] - 0.0088], [s * 0.021, 1.6392, 0.048], [s * 0.011, 1.641, 0.037], [s * 0.003, 1.642, 0.031], [0, 1.6425, 0.029]] })
+    // saraf optik pendek: pangkalnya saja, sekitar 2 cm dari belakang bola mata ke arah tengah kepala, supaya dari samping tidak
+    // tampak sebagai tangkai panjang yang mencapai telinga dalam
+    out.push({ id: `optik-${sn}`, r: 0.0019, pts: [[e[0] * 0.97, e[1], e[2] - 0.0088], [s * 0.025, 1.6394, 0.0545], [s * 0.0205, 1.6402, 0.0475]] })
   }
   return out
 }
@@ -230,7 +231,7 @@ export function sensePaths(): Record<'lihat' | 'dengar' | 'cium' | 'kecap' | 'ra
   const e = EYE(1)
   return {
     lihat: [[e[0], e[1], e[2] - 0.008], [0.019, 1.641, 0.042], [0.004, 1.645, 0.024], [-0.012, 1.651, 0.008], [-0.025, 1.665, -0.02], [-0.028, 1.685, -0.062]],
-    dengar: [[0.054, 1.636, -0.004], [0.034, 1.634, -0.014], [0.012, 1.632, -0.022], [0.03, 1.648, -0.01], [0.058, 1.662, -0.002]],
+    dengar: [[0.0595, 1.636, -0.004], [0.04, 1.634, -0.012], [0.034, 1.634, -0.014], [0.012, 1.632, -0.022], [0.03, 1.648, -0.01], [0.058, 1.662, -0.002]],
     cium: [[0, 1.632, 0.062], [0, 1.645, 0.05], [0.006, 1.652, 0.032], [0.014, 1.662, 0.018]],
     kecap: [[0, 1.582, 0.065], [0.008, 1.59, 0.03], [0.006, 1.61, -0.012], [0.006, 1.63, -0.024], [0.03, 1.665, -0.005]],
     raba: [...armNerve(-1).slice().reverse(), [0, 1.5, -0.048], [0, 1.575, -0.039], [0, 1.62, -0.026], [-0.01, 1.66, -0.012], [-0.03, 1.715, -0.012]],

@@ -16,6 +16,8 @@ import { LABELS, labelEls, type LabelDef } from '../ui/LabelLayer.tsx'
 import { FACE_MIN, FACE_DIR, MIRROR } from './labelAnchors.ts'
 
 const LABEL_BONUS: Record<string, number> = { 'vena-porta': 60, uterus: 40, vagina: 40 }
+// tetangga langsung organ yang dipilih: saat Ginjal dicari, kubah diafragma tepat di atasnya ikut diberi label sebagai acuan letak
+const NEIGHBOR_BONUS: Record<string, Record<string, number>> = { ginjal: { diafragma: 120 } }
 
 function inTourSys(id: string, sys: string) {
   // pemberhentian bisa membatasi labelnya ke organ yang dibahas teksnya
@@ -424,7 +426,7 @@ export function LabelTracker() {
       const kin = !!focusSys && !!l.organ && !!ORGAN_MAP[l.organ]?.systems.some((x) => focusSys.includes(x))
       // organ kecil yang berdesakan dengan tetangganya didahulukan di sistem atau tur yang memuatnya: vena porta (dekat aorta, juga saat
       // zoom keluar), uterus dan vagina (dekat serviks dan vulva), supaya organ utamanya yang mendapat label
-      const pri = (prio && l.organ && prio.organ.includes(l.organ) ? LABEL_BONUS[l.organ] ?? 0 : 0) + (kin ? 150 : 0) - near3 * 150 + (focus ? 1000 : 0) + (l.organ && s.hovered === l.organ ? 500 : 0) + (prio && l.organ && prio.organ.includes(l.organ) ? 200 : 0) + (l.wajib ? 20 : 0) + (l.organ ? 0 : -5) + (child && !(s.selected && partOf(l.organ, s.selected)) ? -60 : 0) - dist * 10
+      const pri = (focusDef?.organ && l.organ ? NEIGHBOR_BONUS[focusDef.organ]?.[l.organ] ?? 0 : 0) + (prio && l.organ && prio.organ.includes(l.organ) ? LABEL_BONUS[l.organ] ?? 0 : 0) + (kin ? 150 : 0) - near3 * 150 + (focus ? 1000 : 0) + (l.organ && s.hovered === l.organ ? 500 : 0) + (prio && l.organ && prio.organ.includes(l.organ) ? 200 : 0) + (l.wajib ? 20 : 0) + (l.organ ? 0 : -5) + (child && !(s.selected && partOf(l.organ, s.selected)) ? -60 : 0) - dist * 10
       cands.push({ l, x, y, bx, ex, hx, pri, alpha: focus ? 1 : fade, ax: AT[0], wy: AT[1] })
     }
     cands.sort((a, b) => b.pri - a.pri)
@@ -458,11 +460,15 @@ export function LabelTracker() {
     const eyePts: { x: number; y: number; r: number; id: string }[] = []
     const FACE_PTS: [string, [number, number, number], number][] = [
       ['mata', [0.0295, 1.638, 0.074], 0.011], ['mata', [-0.0295, 1.638, 0.074], 0.011],
-      ['hidung', [0, 1.618, 0.103], 0.011], ['lidah', [0, 1.592, 0.072], 0.011],
+      ['hidung', [0, 1.62, 0.099], 0.01], ['lidah', [0, 1.592, 0.072], 0.011],
       ['telinga', [0.076, 1.642, -0.006], 0.012], ['telinga', [-0.076, 1.642, -0.006], 0.012],
     ]
+    // dari samping, mata dan telinga di sisi seberang tertutup kepala; titiknya di layar hampir berimpit dengan mata sisi dekat,
+    // jadi tidak dihitung sebagai rintangan (dulu label Mata di tur 13 tidak pernah mendapat tempat karena mata seberang)
+    const sideView = Math.abs(camPos.current.x) > 0.6 * Math.hypot(camPos.current.x, camPos.current.z)
     for (const [id, at, rr] of FACE_PTS) {
       if ((opOf[id] ?? 0) <= 0.3) continue
+      if (sideView && at[0] * camPos.current.x < 0) continue
       v.current.set(...at)
       const d = v.current.distanceTo(camPos.current)
       v.current.project(camera)
@@ -517,13 +523,25 @@ export function LabelTracker() {
         for (const dy of [h / 2 + 18, -(h / 2 + 18), h / 2 + 40, -(h / 2 + 40)]) { nearIdx.push(opts.length); opts.push([0, dy]) }
         for (const g of [12, 40]) for (const dy of [0, -(h * 0.5 + 4), h * 0.5 + 4]) { nearIdx.push(opts.length); opts.push([-side * (w / 2 + g), dy]) }
       }
+      // kepala yang tampak besar (tur Indra, tampilan Indra): label diletakkan dekat titiknya, tepat di samping, di atas, atau di bawahnya,
+      // dengan garis pendek; letak di luar kepala dengan garis panjang yang melintasi wajah baru dicoba bila tidak ada tempat di dekatnya
+      const headNear: number[] = []
+      if (!belly && c.wy > 1.5 && headR > 70) {
+        for (const g of [14, 34, 58]) for (const dy of [0, -(h * 0.5 + 4), h * 0.5 + 4]) { headNear.push(opts.length); opts.push([side * (w / 2 + g), dy]) }
+        for (const dy of [h / 2 + 14, -(h / 2 + 14), h / 2 + 32, -(h / 2 + 32)]) { headNear.push(opts.length); opts.push([0, dy]) }
+        for (const g of [14, 34]) for (const dy of [-(h * 0.5 + 4), h * 0.5 + 4, 0]) { headNear.push(opts.length); opts.push([-side * (w / 2 + g), dy]) }
+      }
       let chosen = -1
       let box: Box | null = null
       // ciri di garis tengah wajah (hidung, lidah): coba dulu tepat di bawah atau di atasnya, lalu dekat di sisinya
       const headMid = c.wy > 1.5 && headR > 0 && Math.abs(c.x - c.hx) < 0.25 * headR
-      const midOrder = headMid ? [opts.length - 1 - nearIdx.length, opts.length - 2 - nearIdx.length, 26, 27] : []
-      const base = belly ? nearIdx : headMid ? [...midOrder, ...opts.map((_, i) => i).filter((i) => !midOrder.includes(i))] : opts.map((_, i) => i)
-      const order = st.cand >= 0 && base.includes(st.cand) ? [st.cand, ...base.filter((i) => i !== st.cand)] : base
+      const midOrder = headMid ? [opts.length - 1 - nearIdx.length - headNear.length, opts.length - 2 - nearIdx.length - headNear.length, 26, 27] : []
+      const rest = opts.map((_, i) => i).filter((i) => !midOrder.includes(i) && !headNear.includes(i))
+      const base = belly ? nearIdx : [...midOrder, ...headNear, ...rest]
+      // letak sebelumnya didahulukan supaya label tidak melompat, kecuali label kepala yang tadinya terpaksa jauh: setiap saat ia
+      // mencoba lagi letak dekat titiknya lebih dulu
+      const sticky = st.cand >= 0 && base.includes(st.cand) && (!headNear.length || headNear.includes(st.cand) || midOrder.includes(st.cand))
+      const order = sticky ? [st.cand, ...base.filter((i) => i !== st.cand)] : base
       // dua putaran: putaran pertama menolak letak yang garis penunjuknya memotong garis label lain atau melewati titik label lain;
       // bila tidak ada yang lolos, putaran kedua mengizinkannya (garis yang bersilang masih ditukar di bawah)
       for (const strict of [true, false]) {
