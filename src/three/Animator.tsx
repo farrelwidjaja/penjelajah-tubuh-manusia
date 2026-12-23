@@ -282,8 +282,8 @@ export function SenseSignal() {
   return <instancedMesh ref={ref} args={[geo, mm, 6]} frustumCulled={false} renderOrder={8} />
 }
 
-/** Tulang pelipis sisi seberang dianggap pekat: saat kepala dilihat dari samping, telinga tengah dan dalam sisi kepala seberang beserta
- *  tulang pelipisnya tidak digambar, sehingga tidak tampak menembus tengkorak tembus pandang di tengah kepala (tur 13). Tidak ada benda
+/** Tulang pelipis sisi seberang dianggap pekat: saat kepala dilihat dari samping, telinga sisi kepala seberang (daun telinga, liang,
+ *  telinga tengah dan dalam) beserta tulang pelipisnya tidak digambar, sehingga tidak tampak menembus tengkorak tembus pandang di tengah kepala (tur 13). Tidak ada benda
  *  baru yang digambar, jadi kepala tetap ringan; telinga sisi dekat dan tampilan dari depan atau belakang tidak berubah. */
 export function EarSides() {
   const scene = useThree((s) => s.scene)
@@ -292,7 +292,7 @@ export function EarSides() {
     const side = Math.abs(camera.position.x) > 0.6 * Math.hypot(camera.position.x, camera.position.z)
     for (const [n, sx] of [['1', 1], ['2', -1]] as const) {
       const far = side && sx * camera.position.x < 0
-      for (const key of [`telinga-dalam-${n}`, `telinga-tulang-${n}`]) {
+      for (const key of [`telinga-${n}`, `telinga-dalam-${n}`, `telinga-tulang-${n}`]) {
         let o = cache.current[key]
         if (!o || !o.parent) o = cache.current[key] = scene.getObjectByName(key)
         if (o) o.visible = !far

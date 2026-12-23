@@ -551,8 +551,9 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
   // supaya dari samping telinga dalam sisi seberang tidak tampak menembus tengkorak tembus pandang (lihat EarSides di Animator)
   const mTelinga = mat('telinga', '#e7c2a0', 'organ', { organ: 'telinga', roughness: 0.45 })
   const earInner: Record<string, THREE.BufferGeometry[]> = { '1': [], '-1': [] }
-  add('telinga', merge(([1, -1] as const).flatMap((s) => {
-    const g: THREE.BufferGeometry[] = []
+  const earOuter: Record<string, THREE.BufferGeometry[]> = { '1': [], '-1': [] }
+  ;([1, -1] as const).forEach((s) => {
+    const g = earOuter[String(s)]
     const gi = earInner[String(s)]
     g.push(...earPinna(s, 0.86))
     // telinga tengah dan dalam diletakkan rapat di balik liang telinga dan sedikit ke belakang, tepat di balik daun telinga, sehingga
@@ -566,8 +567,10 @@ export function* bodyPartStages(): Generator<Stage, Part[]> {
     gi.push(taperTube(spiral, (t) => 0.0019 - 0.0008 * t, 60, 6))
     gi.push(moved(blob([0.003, 0.0035, 0.0035]), [s * 0.0625, 1.6395, -0.0145])) // ruang depan (vestibulum) yang menyatukan rumah siput dan saluran
     for (const [rx, ry] of [[0, 0], [Math.PI / 2, 0], [0, Math.PI / 2]]) gi.push(moved(new THREE.TorusGeometry(0.0036, 0.0008, 6, 18), [s * 0.0628, 1.6435, -0.0175], [rx, ry, 0]))
-    return g
-  })), mTelinga)
+  })
+  // daun telinga dan liang tiap sisi juga bagian tersendiri, supaya dari samping daun telinga sisi seberang ikut tidak digambar
+  add('telinga-1', merge(earOuter['1']), mTelinga)
+  add('telinga-2', merge(earOuter['-1']), mTelinga)
   add('telinga-dalam-1', merge(earInner['1']), mTelinga)
   add('telinga-dalam-2', merge(earInner['-1']), mTelinga)
   // tulang pelipis bagian batu yang membungkus liang telinga, telinga tengah, dan telinga dalam: dibuat tembus pandang supaya
