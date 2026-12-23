@@ -396,6 +396,15 @@ export function LabelTracker() {
       v.current.set(sx * (0.29 + 0.06 * t), 0.93 - 0.18 * t, 0.025).project(camera)
       if (Math.abs(v.current.z) <= 1) handPts.push({ x: (v.current.x * 0.5 + 0.5) * size.width + ox, y: (-v.current.y * 0.5 + 0.5) * size.height + oy })
     }
+    // kedua mata sebagai rintangan: garis dan kotak label kepala lain (Hidung, Telinga, Hipofisis, Lidah) tidak boleh
+    // melintasi atau menutupi mata, supaya garis tidak menyeberang wajah dan label Hidung tidak menimpa mata
+    const eyePts: { x: number; y: number; r: number }[] = []
+    if ((opOf['mata'] ?? 0) > 0.3) for (const sx of [1, -1]) {
+      v.current.set(sx * 0.0295, 1.638, 0.079)
+      const d = v.current.distanceTo(camPos.current)
+      v.current.project(camera)
+      if (Math.abs(v.current.z) <= 1) eyePts.push({ x: (v.current.x * 0.5 + 0.5) * size.width + ox, y: (-v.current.y * 0.5 + 0.5) * size.height + oy, r: Math.max(5, (0.012 / d) * size.height * 1.6) })
+    }
     const segNear = (x1: number, y1: number, x2: number, y2: number, p: { x: number; y: number }) => {
       const dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy
       const t = L2 ? Math.max(0, Math.min(1, ((p.x - x1) * dx + (p.y - y1) * dy) / L2)) : 0
@@ -462,6 +471,10 @@ export function LabelTracker() {
         // di kepala, label tidak diletakkan di seberang wajah, supaya garisnya tidak melintasi mata, hidung, atau telinga
         // yang lain; bila tidak ada tempat di sisinya, label itu tidak ditampilkan pada sudut pandang ini
         if (c.wy > 1.55 && i >= 20 && i < 26 && c.pri < 900) continue
+        if (c.wy > 1.5 && c.l.organ !== 'mata' && eyePts.length && (strict || c.pri < 900)) {
+          const qx = Math.min(Math.max(c.x, b.x0), b.x1), qy = Math.min(Math.max(c.y, b.y0), b.y1)
+          if (eyePts.some((p) => Math.hypot(p.x - c.x, p.y - c.y) > p.r && (segNear(c.x, c.y, qx, qy, p) < p.r || (p.x > b.x0 - p.r && p.x < b.x1 + p.r && p.y > b.y0 - p.r && p.y < b.y1 + p.r)))) continue
+        }
         // label diletakkan di sisi organnya: titik yang jelas di satu sisi tubuh tidak diberi kotak di seberang (garisnya akan melintang
         // badan), dan garis penunjuk tidak boleh lebih panjang dari sepertiga lebar layar. Bila tidak ada tempat, label itu mengalah.
         if (c.pri < 900) {
